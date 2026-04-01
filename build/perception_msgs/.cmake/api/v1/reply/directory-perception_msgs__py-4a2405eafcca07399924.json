@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "perception_msgs__py",
+		"source" : "/workspaces/ObjRecInROS/build/perception_msgs/perception_msgs__py"
+	}
+}

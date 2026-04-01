@@ -1,0 +1,24 @@
+running develop
+running egg_info
+creating camera_bridge.egg-info
+writing camera_bridge.egg-info/PKG-INFO
+writing dependency_links to camera_bridge.egg-info/dependency_links.txt
+writing entry points to camera_bridge.egg-info/entry_points.txt
+writing requirements to camera_bridge.egg-info/requires.txt
+writing top-level names to camera_bridge.egg-info/top_level.txt
+writing manifest file 'camera_bridge.egg-info/SOURCES.txt'
+reading manifest file 'camera_bridge.egg-info/SOURCES.txt'
+writing manifest file 'camera_bridge.egg-info/SOURCES.txt'
+running build_ext
+Creating /workspaces/ObjRecInROS/install/camera_bridge/lib/python3.12/site-packages/camera-bridge.egg-link (link to .)
+Installing rgb_camera_node script to /workspaces/ObjRecInROS/install/camera_bridge/lib/camera_bridge
+
+Installed /workspaces/ObjRecInROS/build/camera_bridge
+running symlink_data
+creating /workspaces/ObjRecInROS/install/camera_bridge/share/ament_index
+creating /workspaces/ObjRecInROS/install/camera_bridge/share/ament_index/resource_index
+creating /workspaces/ObjRecInROS/install/camera_bridge/share/ament_index/resource_index/packages
+symbolically linking /workspaces/ObjRecInROS/build/camera_bridge/resource/camera_bridge -> /workspaces/ObjRecInROS/install/camera_bridge/share/ament_index/resource_index/packages
+symbolically linking /workspaces/ObjRecInROS/build/camera_bridge/package.xml -> /workspaces/ObjRecInROS/install/camera_bridge/share/camera_bridge
+creating /workspaces/ObjRecInROS/install/camera_bridge/share/camera_bridge/launch
+symbolically linking /workspaces/ObjRecInROS/build/camera_bridge/launch/camera_rgb.launch.py -> /workspaces/ObjRecInROS/install/camera_bridge/share/camera_bridge/launch

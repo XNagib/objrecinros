@@ -1,0 +1,8 @@
+Metadata-Version: 2.1
+Name: aruco-detector
+Version: 0.0.1
+Summary: ArUco detector for ObjRecInROS
+Maintainer: Nagib
+Maintainer-email: khnagib93@gmail.com
+License: TODO: License declaration
+Provides-Extra: test

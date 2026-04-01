@@ -1,0 +1,69 @@
+name: objrecinros
+
+services:
+  workspace-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: docker/pc-dev.Dockerfile
+    image: objrecinros-pc-dev:latest
+    network_mode: host
+    privileged: true
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-23}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+      ROS_AUTOMATIC_DISCOVERY_RANGE: ${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+      DISPLAY: ${DISPLAY:-}
+      QT_X11_NO_MITSHM: "1"
+    devices:
+      - "/dev/video0:/dev/video0"
+      - "/dev/video2:/dev/video2"
+    volumes:
+      - .:/workspaces/ObjRecInROS:cached
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /run/udev:/run/udev:ro
+    working_dir: /workspaces/ObjRecInROS
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+  workspace-sim:
+    profiles: ["sim", "viz"]
+    build:
+      context: .
+      dockerfile: docker/pc-sim.Dockerfile
+    image: objrecinros-pc-sim:latest
+    network_mode: host
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-23}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+      ROS_AUTOMATIC_DISCOVERY_RANGE: ${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+      DISPLAY: ${DISPLAY:-}
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - .:/workspaces/ObjRecInROS:cached
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    working_dir: /workspaces/ObjRecInROS
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+
+  pi-runtime:
+    profiles: ["pi"]
+    build:
+      context: .
+      dockerfile: docker/pi-runtime.Dockerfile
+    image: objrecinros-pi-runtime:latest
+    network_mode: host
+    privileged: true
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-23}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+      ROS_AUTOMATIC_DISCOVERY_RANGE: ${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+    volumes:
+      - .:/workspaces/ObjRecInROS
+      - /dev:/dev
+      - /run/udev:/run/udev:ro
+    working_dir: /workspaces/ObjRecInROS
+    stdin_open: true
+    tty: true
+    command: sleep infinity

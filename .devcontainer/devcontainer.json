@@ -1,0 +1,29 @@
+{
+  "name": "ObjRecInROS Dev",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "workspace-dev",
+  "workspaceFolder": "/workspaces/ObjRecInROS",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "remoteUser": "root",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-iot.vscode-ros",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-vscode.cpptools",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml",
+        "redhat.vscode-xml"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "python.defaultInterpreterPath": "/usr/bin/python3",
+        "files.associations": {
+          "*.repos": "yaml"
+        }
+      }
+    }
+  }
+}

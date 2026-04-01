@@ -1,0 +1,6 @@
+Invoking command in '/workspaces/ObjRecInROS/build/perception_msgs': /usr/bin/cmake /workspaces/ObjRecInROS/src/perception_msgs -DCATKIN_INSTALL_INTO_PREFIX_ROOT=0 -DCATKIN_SYMLINK_INSTALL=ON -DCMAKE_INSTALL_PREFIX=/workspaces/ObjRecInROS/install/perception_msgs
+Invoked command in '/workspaces/ObjRecInROS/build/perception_msgs' returned '0': /usr/bin/cmake /workspaces/ObjRecInROS/src/perception_msgs -DCATKIN_INSTALL_INTO_PREFIX_ROOT=0 -DCATKIN_SYMLINK_INSTALL=ON -DCMAKE_INSTALL_PREFIX=/workspaces/ObjRecInROS/install/perception_msgs
+Invoking command in '/workspaces/ObjRecInROS/build/perception_msgs': /usr/bin/cmake --build /workspaces/ObjRecInROS/build/perception_msgs -- -j8 -l8
+Invoked command in '/workspaces/ObjRecInROS/build/perception_msgs' returned '0': /usr/bin/cmake --build /workspaces/ObjRecInROS/build/perception_msgs -- -j8 -l8
+Invoking command in '/workspaces/ObjRecInROS/build/perception_msgs': /usr/bin/cmake --install /workspaces/ObjRecInROS/build/perception_msgs
+Invoked command in '/workspaces/ObjRecInROS/build/perception_msgs' returned '0': /usr/bin/cmake --install /workspaces/ObjRecInROS/build/perception_msgs

@@ -1,0 +1,262 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.5.5 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Found rosidl_default_generators: 1.6.0 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rosidl_adapter: 4.6.7 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+-- Found std_msgs: 5.3.6 (/opt/ros/jazzy/share/std_msgs/cmake)
+-- Found ament_cmake_ros: 0.12.0 (/opt/ros/jazzy/share/ament_cmake_ros/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found python_cmake_module: 0.11.1 (/opt/ros/jazzy/share/python_cmake_module/cmake)
+-- Found PythonExtra: /usr/bin/python3  
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
+-- Configuring done (9.6s)
+-- Generating done (0.0s)
+[33mCMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CATKIN_INSTALL_INTO_PREFIX_ROOT
+    CATKIN_SYMLINK_INSTALL
+
+[0m
+-- Build files have been written to: /workspaces/ObjRecInROS/build/perception_msgs
+[  2%] [34m[1mGenerating type hashes for ROS interfaces[0m
+[  2%] Built target ament_cmake_python_copy_perception_msgs
+running egg_info
+creating perception_msgs.egg-info
+writing perception_msgs.egg-info/PKG-INFO
+writing dependency_links to perception_msgs.egg-info/dependency_links.txt
+writing top-level names to perception_msgs.egg-info/top_level.txt
+writing manifest file 'perception_msgs.egg-info/SOURCES.txt'
+reading manifest file 'perception_msgs.egg-info/SOURCES.txt'
+writing manifest file 'perception_msgs.egg-info/SOURCES.txt'
+[  2%] Built target ament_cmake_python_build_perception_msgs_egg
+[  2%] Built target perception_msgs__rosidl_generator_type_description
+[  4%] [34m[1mGenerating C code for ROS interfaces[0m
+[  6%] [34m[1mGenerating C++ code for ROS interfaces[0m
+[  9%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detections__description.c.o[0m
+[ 11%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detection__description.c.o[0m
+[ 18%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detection__type_support.c.o[0m
+[ 18%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detections__functions.c.o[0m
+[ 18%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detection__functions.c.o[0m
+[ 20%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_c.dir/rosidl_generator_c/perception_msgs/msg/detail/aruco_detections__type_support.c.o[0m
+[ 20%] Built target perception_msgs__cpp
+[ 22%] [32m[1mLinking C shared library libperception_msgs__rosidl_generator_c.so[0m
+[ 22%] Built target perception_msgs__rosidl_generator_c
+[ 25%] [34m[1mGenerating C++ introspection for ROS interfaces[0m
+[ 27%] [34m[1mGenerating C++ type support for eProsima Fast-RTPS[0m
+[ 29%] [34m[1mGenerating C++ type support dispatch for ROS interfaces[0m
+[ 34%] [34m[1mGenerating C introspection for ROS interfaces[0m
+[ 34%] [34m[1mGenerating C type support for eProsima Fast-RTPS[0m
+[ 36%] [34m[1mGenerating C type support dispatch for ROS interfaces[0m
+[ 40%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/perception_msgs/msg/detail/aruco_detections__type_support.cpp.o[0m
+[ 40%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/perception_msgs/msg/detail/aruco_detection__type_support.cpp.o[0m
+[ 43%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/perception_msgs/msg/detail/aruco_detection__type_support.c.o[0m
+[ 45%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/perception_msgs/msg/detail/aruco_detections__type_support.c.o[0m
+[ 47%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/perception_msgs/msg/detail/dds_fastrtps/aruco_detection__type_support.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/perception_msgs/msg/detail/dds_fastrtps/aruco_detections__type_support.cpp.o[0m
+[ 52%] [32m[1mLinking C shared library libperception_msgs__rosidl_typesupport_introspection_c.so[0m
+[ 52%] Built target perception_msgs__rosidl_typesupport_introspection_c
+[ 54%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_c.dir/rosidl_typesupport_c/perception_msgs/msg/aruco_detections__type_support.cpp.o[0m
+[ 56%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_c.dir/rosidl_typesupport_c/perception_msgs/msg/aruco_detection__type_support.cpp.o[0m
+[ 59%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/perception_msgs/msg/detail/aruco_detection__type_support_c.cpp.o[0m
+[ 61%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/perception_msgs/msg/aruco_detection__type_support.cpp.o[0m
+[ 63%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/perception_msgs/msg/detail/aruco_detections__type_support_c.cpp.o[0m
+[ 65%] [32m[1mLinking CXX shared library libperception_msgs__rosidl_typesupport_c.so[0m
+[ 65%] Built target perception_msgs__rosidl_typesupport_c
+[ 68%] [32mBuilding CXX object CMakeFiles/perception_msgs__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/perception_msgs/msg/aruco_detections__type_support.cpp.o[0m
+[ 70%] [32m[1mLinking CXX shared library libperception_msgs__rosidl_typesupport_cpp.so[0m
+[ 72%] [32m[1mLinking CXX shared library libperception_msgs__rosidl_typesupport_introspection_cpp.so[0m
+[ 72%] Built target perception_msgs__rosidl_typesupport_cpp
+[ 72%] Built target perception_msgs__rosidl_typesupport_introspection_cpp
+[ 75%] [32m[1mLinking CXX shared library libperception_msgs__rosidl_typesupport_fastrtps_c.so[0m
+[ 77%] [32m[1mLinking CXX shared library libperception_msgs__rosidl_typesupport_fastrtps_cpp.so[0m
+[ 77%] Built target perception_msgs__rosidl_typesupport_fastrtps_c
+[ 77%] Built target perception_msgs__rosidl_typesupport_fastrtps_cpp
+[ 77%] Built target perception_msgs
+[ 79%] [34m[1mGenerating Python code for ROS interfaces[0m
+[ 79%] Built target perception_msgs__py
+[ 84%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_py.dir/rosidl_generator_py/perception_msgs/msg/_aruco_detection_s.c.o[0m
+[ 84%] [32mBuilding C object CMakeFiles/perception_msgs__rosidl_generator_py.dir/rosidl_generator_py/perception_msgs/msg/_aruco_detections_s.c.o[0m
+[ 86%] [32m[1mLinking C shared library libperception_msgs__rosidl_generator_py.so[0m
+[ 86%] Built target perception_msgs__rosidl_generator_py
+[ 90%] [32mBuilding C object CMakeFiles/perception_msgs_s__rosidl_typesupport_c.dir/rosidl_generator_py/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_c.c.o[0m
+[ 93%] [32mBuilding C object CMakeFiles/perception_msgs_s__rosidl_typesupport_fastrtps_c.dir/rosidl_generator_py/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_fastrtps_c.c.o[0m
+[ 93%] [32mBuilding C object CMakeFiles/perception_msgs_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_introspection_c.c.o[0m
+[ 97%] [32m[1mLinking C shared module rosidl_generator_py/perception_msgs/perception_msgs_s__rosidl_typesupport_c.so[0m
+[ 97%] [32m[1mLinking C shared module rosidl_generator_py/perception_msgs/perception_msgs_s__rosidl_typesupport_introspection_c.so[0m
+[100%] [32m[1mLinking C shared module rosidl_generator_py/perception_msgs/perception_msgs_s__rosidl_typesupport_fastrtps_c.so[0m
+[100%] Built target perception_msgs_s__rosidl_typesupport_c
+[100%] Built target perception_msgs_s__rosidl_typesupport_introspection_c
+[100%] Built target perception_msgs_s__rosidl_typesupport_fastrtps_c
+-- Install configuration: ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/ament_index/resource_index/rosidl_interfaces/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetection.json
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetections.json
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/rosidl_generator_c__visibility_control.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__type_support.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__struct.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__type_support.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__description.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__type_support.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__functions.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__description.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__type_support.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__functions.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__struct.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__functions.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__functions.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/aruco_detection.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/aruco_detections.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/library_path.sh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/library_path.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_generator_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_generator_c.so" to ""
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__rosidl_typesupport_fastrtps_c.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__rosidl_typesupport_fastrtps_c.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_fastrtps_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_fastrtps_c.so" to ""
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__type_support.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__rosidl_typesupport_introspection_c.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__type_support.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__rosidl_typesupport_introspection_c.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/rosidl_typesupport_introspection_c__visibility_control.h
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_introspection_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_introspection_c.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_c.so" to ""
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__builder.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__struct.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__struct.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__type_support.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__traits.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__traits.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__type_support.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__builder.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/aruco_detection.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/rosidl_generator_cpp__visibility_control.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/aruco_detections.hpp
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__rosidl_typesupport_fastrtps_cpp.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__rosidl_typesupport_fastrtps_cpp.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/dds_fastrtps
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_fastrtps_cpp.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_fastrtps_cpp.so" to ""
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg
+-- Up-to-date: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__rosidl_typesupport_introspection_cpp.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__rosidl_typesupport_introspection_cpp.hpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detection__type_support.cpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/include/perception_msgs/perception_msgs/msg/detail/aruco_detections__type_support.cpp
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_introspection_cpp.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_introspection_cpp.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_cpp.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_typesupport_cpp.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/pythonpath.sh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/pythonpath.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs-0.0.1-py3.12.egg-info
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs-0.0.1-py3.12.egg-info/top_level.txt
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs-0.0.1-py3.12.egg-info/dependency_links.txt
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs-0.0.1-py3.12.egg-info/SOURCES.txt
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs-0.0.1-py3.12.egg-info/PKG-INFO
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_c.so
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_introspection_c.so
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_introspection_c.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_c.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/_perception_msgs_s.ep.rosidl_typesupport_fastrtps_c.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detection.py
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detections_s.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detection_s.c
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/__init__.py
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detections.py
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/__init__.py
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_fastrtps_c.so
+Listing '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs'...
+Compiling '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/__init__.py'...
+Listing '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg'...
+Compiling '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/__init__.py'...
+Compiling '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detection.py'...
+Compiling '/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/msg/_aruco_detections.py'...
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_fastrtps_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_fastrtps_c.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_introspection_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_introspection_c.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_c.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/python3.12/site-packages/perception_msgs/perception_msgs_s__rosidl_typesupport_c.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_generator_py.so
+-- Set non-toolchain portion of runtime path of "/workspaces/ObjRecInROS/install/perception_msgs/lib/libperception_msgs__rosidl_generator_py.so" to ""
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetection.idl
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetections.idl
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetection.msg
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/msg/ArucoDetections.msg
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/ament_index/resource_index/package_run_dependencies/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/ament_index/resource_index/parent_prefix_path/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/ament_prefix_path.sh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/ament_prefix_path.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/path.sh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/environment/path.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/local_setup.bash
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/local_setup.sh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/local_setup.zsh
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/local_setup.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/package.dsv
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/ament_index/resource_index/packages/perception_msgs
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_generator_cExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_generator_cExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_typesupport_fastrtps_cExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_introspection_cExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_introspection_cExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_cExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_cExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_generator_cppExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_typesupport_fastrtps_cppExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_introspection_cppExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_cppExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgs__rosidl_typesupport_cppExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_generator_pyExport.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/export_perception_msgs__rosidl_generator_pyExport-noconfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/rosidl_cmake-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/ament_cmake_export_libraries-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/ament_cmake_export_targets-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgsConfig.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/cmake/perception_msgsConfig-version.cmake
+-- Installing: /workspaces/ObjRecInROS/install/perception_msgs/share/perception_msgs/package.xml
