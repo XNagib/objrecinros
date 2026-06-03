@@ -1,6 +1,0 @@
-setup.py
-perception_msgs/__init__.py
-perception_msgs.egg-info/PKG-INFO
-perception_msgs.egg-info/SOURCES.txt
-perception_msgs.egg-info/dependency_links.txt
-perception_msgs.egg-info/top_level.txt

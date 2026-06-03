@@ -44,6 +44,11 @@ Object Recognition in ROS for a mobile robot platform.
 - viz
 - pi
 
+## Recovered notes
+- Pi bring-up notes: `docs/pi_bringup.md`
+- Orbbec/OpenNI depth notes: `docs/depth_orbbec_openni.md`
+- Recovered OpenNI depth experiments: `experiments/depth_openni/`
+
 ## Initial topics
 - /camera/color/image_raw
 - /camera/depth/image_raw

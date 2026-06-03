@@ -1,2 +1,0 @@
-[console_scripts]
-rgb_camera_node = camera_bridge.rgb_camera_node:main

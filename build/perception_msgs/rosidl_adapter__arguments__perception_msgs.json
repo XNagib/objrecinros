@@ -1,7 +1,0 @@
-{
-  "package_name": "perception_msgs",
-  "non_idl_tuples": [
-    "/workspaces/ObjRecInROS/src/perception_msgs:msg/ArucoDetection.msg",
-    "/workspaces/ObjRecInROS/src/perception_msgs:msg/ArucoDetections.msg"
-  ]
-}

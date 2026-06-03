@@ -1,1 +1,0 @@
-/workspaces/ObjRecInROS/build/aruco_detector/launch/aruco_detector.launch.py
