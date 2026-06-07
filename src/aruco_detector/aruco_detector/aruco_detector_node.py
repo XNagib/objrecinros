@@ -86,6 +86,10 @@ class ArucoDetectorNode(Node):
                     det = ArucoDetection()
                     det.header = msg.header
                     det.id = marker_id_int
+                    det.decoded = True
+                    det.decode_status = "decoded"
+                    det.candidate_id = marker_id_int
+                    det.hamming_distance = 0
                     det.detect_ms = float(proc_ms)
                     det.end_to_end_ms = float(end_to_end_ms)
                     det.callback_ms = 0.0  # filled later

@@ -18,6 +18,7 @@ from perception_msgs.msg import ArucoDetections
 
 GREEN = (0, 220, 0)
 WHITE = (245, 245, 245)
+RED = (0, 0, 255)
 
 
 class SutLiveViewerNode(Node):
@@ -80,14 +81,16 @@ class SutLiveViewerNode(Node):
 
         detections = self.latest_detections
         count = 0
+        decoded_count = 0
         age_sec = None
         if detections is not None:
             age_sec = _stamp_delta_sec(self.latest_image_msg, detections)
             if age_sec is None or abs(age_sec) <= self.max_detection_age_sec:
                 count = len(detections.detections)
+                decoded_count = sum(1 for det in detections.detections if bool(getattr(det, "decoded", det.id >= 0)))
                 for det in detections.detections:
                     _draw_detection(overlay, det)
-        _draw_hud(overlay, count, age_sec)
+        _draw_hud(overlay, count, decoded_count, age_sec)
 
         overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
         overlay_msg.header = self.latest_image_msg.header
@@ -106,12 +109,21 @@ def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
     pts = np.asarray(det.corners, dtype=np.float32).reshape(4, 2).astype(np.int32)
     cv2.polylines(image, [pts], True, GREEN, 2, cv2.LINE_AA)
     center = tuple(np.mean(pts, axis=0).astype(int))
-    label = f"SUT id={det.id}" if det.id >= 0 else "SUT candidate"
-    cv2.circle(image, center, 3, GREEN, -1, cv2.LINE_AA)
+    decoded = bool(getattr(det, "decoded", det.id >= 0))
+    if decoded and det.id >= 0:
+        label = f"SUT id={det.id}"
+        center_color = GREEN
+    else:
+        candidate_id = int(getattr(det, "candidate_id", -1))
+        label = "SUT decode_error"
+        if candidate_id >= 0:
+            label += f" cand={candidate_id}"
+        center_color = RED
+    cv2.circle(image, center, 3, center_color, -1, cv2.LINE_AA)
     cv2.putText(
         image,
         label,
-        (max(0, center[0] - 70), max(18, center[1] - 8)),
+        (max(0, center[0] - 105), max(18, center[1] - 8)),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.5,
         GREEN,
@@ -120,11 +132,11 @@ def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
     )
 
 
-def _draw_hud(image: np.ndarray, count: int, age_sec: float | None) -> None:
+def _draw_hud(image: np.ndarray, count: int, decoded_count: int, age_sec: float | None) -> None:
     age_text = "n/a" if age_sec is None else f"{age_sec:.2f}s"
     lines = [
         "ObjRecInROS live overlay",
-        f"SUT-ArUcoNet v1 detections={count} age={age_text}",
+        f"SUT-ArUcoNet v1 detections={count} decoded={decoded_count} decode_error={count - decoded_count} age={age_text}",
         "green=SUT-ArUcoNet v1",
     ]
     y = 24

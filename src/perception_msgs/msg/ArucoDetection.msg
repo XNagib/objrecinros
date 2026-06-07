@@ -1,5 +1,9 @@
 std_msgs/Header header
 int32 id
+bool decoded
+string decode_status
+int32 candidate_id
+int32 hamming_distance
 float32 detect_ms
 float32 callback_ms
 float32 end_to_end_ms

@@ -114,10 +114,15 @@ class SutArucoNetDetectorNode(Node):
             corners = _marker_corners(marker)
             if corners is None:
                 continue
-            marker_id = _marker_id(marker)
+            marker_id = _decoded_marker_id(marker) if decoded else -1
+            candidate_id = _candidate_id(marker)
             det = ArucoDetection()
             det.header = msg.header
             det.id = marker_id
+            det.decoded = decoded
+            det.decode_status = str(marker.get("decode_status", "decoded" if decoded else "decode_failed"))
+            det.candidate_id = candidate_id
+            det.hamming_distance = _hamming_distance(marker)
             det.detect_ms = detect_ms
             det.end_to_end_ms = float(end_to_end_ms)
             det.callback_ms = 0.0
@@ -126,7 +131,7 @@ class SutArucoNetDetectorNode(Node):
             det.center_y = float(center[1])
             det.corners = corners.astype(np.float32).flatten().tolist()
             detections_msg.detections.append(det)
-            _draw_marker(overlay, corners, marker, marker_id)
+            _draw_marker(overlay, corners, marker, marker_id, candidate_id)
 
         callback_ms = (self.get_clock().now() - callback_start).nanoseconds / 1e6
         for det in detections_msg.detections:
@@ -139,10 +144,12 @@ class SutArucoNetDetectorNode(Node):
         self.debug_pub.publish(debug_msg)
 
         if self.log_every_n_frames > 0 and self.frame_count % self.log_every_n_frames == 0:
+            decoded_count = sum(1 for det in detections_msg.detections if det.decoded)
             self.get_logger().info(
                 "SUT frame "
                 f"{self.frame_count}: raw_boxes={int(result.get('detections', 0))}, "
-                f"published={len(detections_msg.detections)}, total_ms={detect_ms:.1f}, "
+                f"published={len(detections_msg.detections)}, decoded={decoded_count}, "
+                f"decode_failed={len(detections_msg.detections) - decoded_count}, total_ms={detect_ms:.1f}, "
                 f"callback_ms={callback_ms:.1f}, end_to_end_ms={end_to_end_ms:.1f}"
             )
 
@@ -162,22 +169,39 @@ def _marker_corners(marker: dict[str, Any]) -> np.ndarray | None:
     return arr
 
 
-def _marker_id(marker: dict[str, Any]) -> int:
+def _decoded_marker_id(marker: dict[str, Any]) -> int:
     value = marker.get("id")
-    if value is None:
-        value = marker.get("candidate_id")
     return int(value) if value is not None else -1
 
 
-def _draw_marker(image: np.ndarray, corners: np.ndarray, marker: dict[str, Any], marker_id: int) -> None:
+def _candidate_id(marker: dict[str, Any]) -> int:
+    value = marker.get("candidate_id")
+    return int(value) if value is not None else -1
+
+
+def _hamming_distance(marker: dict[str, Any]) -> int:
+    value = marker.get("hamming_distance")
+    return int(value) if value is not None else -1
+
+
+def _draw_marker(
+    image: np.ndarray,
+    corners: np.ndarray,
+    marker: dict[str, Any],
+    marker_id: int,
+    candidate_id: int,
+) -> None:
     pts = corners.astype(np.int32)
     cv2.polylines(image, [pts], True, GREEN, 2, cv2.LINE_AA)
     center = tuple(np.mean(pts, axis=0).astype(int))
     decoded = bool(marker.get("decoded", marker.get("id") is not None))
-    label_id = str(marker_id) if marker_id >= 0 else "?"
-    status = "id" if decoded else "candidate"
     det_conf = marker.get("detection_confidence")
-    label = f"SUT {status}={label_id}"
+    if decoded:
+        label = f"SUT id={marker_id}"
+    else:
+        label = "SUT decode_error"
+        if candidate_id >= 0:
+            label += f" cand={candidate_id}"
     if det_conf is not None:
         label += f" det={float(det_conf):.2f}"
     cv2.circle(image, center, 3, GREEN if decoded else RED, -1, cv2.LINE_AA)
