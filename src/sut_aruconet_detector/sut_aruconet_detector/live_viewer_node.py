@@ -82,15 +82,19 @@ class SutLiveViewerNode(Node):
         detections = self.latest_detections
         count = 0
         decoded_count = 0
+        avg_det_conf = 0.0
+        avg_dec_conf = 0.0
         age_sec = None
         if detections is not None:
             age_sec = _stamp_delta_sec(self.latest_image_msg, detections)
             if age_sec is None or abs(age_sec) <= self.max_detection_age_sec:
-                count = len(detections.detections)
-                decoded_count = sum(1 for det in detections.detections if bool(getattr(det, "decoded", det.id >= 0)))
-                for det in detections.detections:
+                visible_detections = list(detections.detections)
+                count = len(visible_detections)
+                decoded_count = sum(1 for det in visible_detections if bool(getattr(det, "decoded", det.id >= 0)))
+                avg_det_conf, avg_dec_conf = _average_confidences(visible_detections)
+                for det in visible_detections:
                     _draw_detection(overlay, det)
-        _draw_hud(overlay, count, decoded_count, age_sec)
+        _draw_hud(overlay, count, decoded_count, avg_det_conf, avg_dec_conf, age_sec)
 
         overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
         overlay_msg.header = self.latest_image_msg.header
@@ -110,6 +114,8 @@ def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
     cv2.polylines(image, [pts], True, GREEN, 2, cv2.LINE_AA)
     center = tuple(np.mean(pts, axis=0).astype(int))
     decoded = bool(getattr(det, "decoded", det.id >= 0))
+    det_conf = float(getattr(det, "detection_confidence", 0.0))
+    dec_conf = float(getattr(det, "decoder_confidence", 0.0))
     if decoded and det.id >= 0:
         label = f"SUT id={det.id}"
         center_color = GREEN
@@ -119,11 +125,12 @@ def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
         if candidate_id >= 0:
             label += f" cand={candidate_id}"
         center_color = RED
+    label += f" det={det_conf:.2f} dec={dec_conf:.2f}"
     cv2.circle(image, center, 3, center_color, -1, cv2.LINE_AA)
     cv2.putText(
         image,
         label,
-        (max(0, center[0] - 105), max(18, center[1] - 8)),
+        (max(0, center[0] - 135), max(18, center[1] - 8)),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.5,
         GREEN,
@@ -132,11 +139,27 @@ def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
     )
 
 
-def _draw_hud(image: np.ndarray, count: int, decoded_count: int, age_sec: float | None) -> None:
+def _average_confidences(detections: list) -> tuple[float, float]:  # noqa: ANN001
+    if not detections:
+        return 0.0, 0.0
+    det_conf = float(np.mean([float(getattr(det, "detection_confidence", 0.0)) for det in detections]))
+    dec_conf = float(np.mean([float(getattr(det, "decoder_confidence", 0.0)) for det in detections]))
+    return det_conf, dec_conf
+
+
+def _draw_hud(
+    image: np.ndarray,
+    count: int,
+    decoded_count: int,
+    avg_det_conf: float,
+    avg_dec_conf: float,
+    age_sec: float | None,
+) -> None:
     age_text = "n/a" if age_sec is None else f"{age_sec:.2f}s"
     lines = [
         "ObjRecInROS live overlay",
         f"SUT-ArUcoNet v1 detections={count} decoded={decoded_count} decode_error={count - decoded_count} age={age_text}",
+        f"avg_conf det={avg_det_conf:.2f} dec={avg_dec_conf:.2f}",
         "green=SUT-ArUcoNet v1",
     ]
     y = 24

@@ -123,6 +123,8 @@ class SutArucoNetDetectorNode(Node):
             det.decode_status = str(marker.get("decode_status", "decoded" if decoded else "decode_failed"))
             det.candidate_id = candidate_id
             det.hamming_distance = _hamming_distance(marker)
+            det.detection_confidence = _marker_float(marker, "detection_confidence")
+            det.decoder_confidence = _marker_float(marker, "decoder_confidence")
             det.detect_ms = detect_ms
             det.end_to_end_ms = float(end_to_end_ms)
             det.callback_ms = 0.0
@@ -145,11 +147,13 @@ class SutArucoNetDetectorNode(Node):
 
         if self.log_every_n_frames > 0 and self.frame_count % self.log_every_n_frames == 0:
             decoded_count = sum(1 for det in detections_msg.detections if det.decoded)
+            avg_det_conf, avg_dec_conf = _average_confidences(detections_msg.detections)
             self.get_logger().info(
                 "SUT frame "
                 f"{self.frame_count}: raw_boxes={int(result.get('detections', 0))}, "
                 f"published={len(detections_msg.detections)}, decoded={decoded_count}, "
-                f"decode_failed={len(detections_msg.detections) - decoded_count}, total_ms={detect_ms:.1f}, "
+                f"decode_failed={len(detections_msg.detections) - decoded_count}, "
+                f"avg_det_conf={avg_det_conf:.2f}, avg_dec_conf={avg_dec_conf:.2f}, total_ms={detect_ms:.1f}, "
                 f"callback_ms={callback_ms:.1f}, end_to_end_ms={end_to_end_ms:.1f}"
             )
 
@@ -184,6 +188,19 @@ def _hamming_distance(marker: dict[str, Any]) -> int:
     return int(value) if value is not None else -1
 
 
+def _marker_float(marker: dict[str, Any], key: str) -> float:
+    value = marker.get(key)
+    return float(value) if value is not None else 0.0
+
+
+def _average_confidences(detections: list[ArucoDetection]) -> tuple[float, float]:
+    if not detections:
+        return 0.0, 0.0
+    det_conf = float(np.mean([det.detection_confidence for det in detections]))
+    dec_conf = float(np.mean([det.decoder_confidence for det in detections]))
+    return det_conf, dec_conf
+
+
 def _draw_marker(
     image: np.ndarray,
     corners: np.ndarray,
@@ -195,15 +212,15 @@ def _draw_marker(
     cv2.polylines(image, [pts], True, GREEN, 2, cv2.LINE_AA)
     center = tuple(np.mean(pts, axis=0).astype(int))
     decoded = bool(marker.get("decoded", marker.get("id") is not None))
-    det_conf = marker.get("detection_confidence")
+    det_conf = _marker_float(marker, "detection_confidence")
+    dec_conf = _marker_float(marker, "decoder_confidence")
     if decoded:
         label = f"SUT id={marker_id}"
     else:
         label = "SUT decode_error"
         if candidate_id >= 0:
             label += f" cand={candidate_id}"
-    if det_conf is not None:
-        label += f" det={float(det_conf):.2f}"
+    label += f" det={det_conf:.2f} dec={dec_conf:.2f}"
     cv2.circle(image, center, 3, GREEN if decoded else RED, -1, cv2.LINE_AA)
     cv2.putText(
         image,
