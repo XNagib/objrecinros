@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import os
+from typing import Any
+
+import cv2
+from cv_bridge import CvBridge
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from rclpy.time import Time
+from sensor_msgs.msg import Image
+
+from perception_msgs.msg import ArucoDetections
+
+
+GREEN = (0, 220, 0)
+WHITE = (245, 245, 245)
+
+
+class SutLiveViewerNode(Node):
+    def __init__(self) -> None:
+        super().__init__("sut_aruconet_live_viewer_node")
+
+        self.declare_parameter("image_topic", "/camera/color/image_raw")
+        self.declare_parameter("detections_topic", "/sut_aruconet/detections")
+        self.declare_parameter("overlay_topic", "/detection/live_overlay")
+        self.declare_parameter("show_window", True)
+        self.declare_parameter("window_name", "ObjRecInROS SUT-ArUcoNet v1")
+        self.declare_parameter("max_detection_age_sec", 0.75)
+
+        self.image_topic = str(self.get_parameter("image_topic").value)
+        self.detections_topic = str(self.get_parameter("detections_topic").value)
+        self.overlay_topic = str(self.get_parameter("overlay_topic").value)
+        self.show_window = _param_bool(self.get_parameter("show_window").value)
+        self.window_name = str(self.get_parameter("window_name").value)
+        self.max_detection_age_sec = float(self.get_parameter("max_detection_age_sec").value)
+
+        if self.show_window and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            self.get_logger().warning("No DISPLAY/WAYLAND_DISPLAY found; disabling OpenCV window.")
+            self.show_window = False
+
+        self.bridge = CvBridge()
+        self.latest_detections: ArucoDetections | None = None
+        self.overlay_pub = self.create_publisher(Image, self.overlay_topic, 10)
+        self.image_sub = self.create_subscription(Image, self.image_topic, self.image_callback, 10)
+        self.det_sub = self.create_subscription(ArucoDetections, self.detections_topic, self.detections_callback, 10)
+
+        self.get_logger().info(
+            f"Live viewer started: image_topic={self.image_topic}, "
+            f"detections_topic={self.detections_topic}, overlay_topic={self.overlay_topic}, "
+            f"show_window={self.show_window}"
+        )
+
+    def detections_callback(self, msg: ArucoDetections) -> None:
+        self.latest_detections = msg
+
+    def image_callback(self, msg: Image) -> None:
+        frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+        overlay = frame.copy()
+
+        detections = self.latest_detections
+        count = 0
+        age_sec = None
+        if detections is not None:
+            age_sec = _stamp_delta_sec(msg, detections)
+            if age_sec is None or abs(age_sec) <= self.max_detection_age_sec:
+                count = len(detections.detections)
+                for det in detections.detections:
+                    _draw_detection(overlay, det)
+        _draw_hud(overlay, count, age_sec)
+
+        overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
+        overlay_msg.header = msg.header
+        self.overlay_pub.publish(overlay_msg)
+
+        if self.show_window:
+            try:
+                cv2.imshow(self.window_name, overlay)
+                cv2.waitKey(1)
+            except cv2.error as exc:
+                self.get_logger().error(f"OpenCV window failed; disabling show_window: {exc}")
+                self.show_window = False
+
+
+def _draw_detection(image: np.ndarray, det) -> None:  # noqa: ANN001
+    pts = np.asarray(det.corners, dtype=np.float32).reshape(4, 2).astype(np.int32)
+    cv2.polylines(image, [pts], True, GREEN, 2, cv2.LINE_AA)
+    center = tuple(np.mean(pts, axis=0).astype(int))
+    label = f"SUT id={det.id}" if det.id >= 0 else "SUT candidate"
+    cv2.circle(image, center, 3, GREEN, -1, cv2.LINE_AA)
+    cv2.putText(
+        image,
+        label,
+        (max(0, center[0] - 70), max(18, center[1] - 8)),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.5,
+        GREEN,
+        2,
+        cv2.LINE_AA,
+    )
+
+
+def _draw_hud(image: np.ndarray, count: int, age_sec: float | None) -> None:
+    age_text = "n/a" if age_sec is None else f"{age_sec:.2f}s"
+    lines = [
+        "ObjRecInROS live overlay",
+        f"SUT-ArUcoNet v1 detections={count} age={age_text}",
+        "green=SUT-ArUcoNet v1",
+    ]
+    y = 24
+    for line in lines:
+        cv2.putText(image, line, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(image, line, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, WHITE, 1, cv2.LINE_AA)
+        y += 22
+
+
+def _stamp_delta_sec(image_msg: Image, detections_msg: ArucoDetections) -> float | None:
+    if detections_msg.header.stamp.sec == 0 and detections_msg.header.stamp.nanosec == 0:
+        return None
+    image_time = Time.from_msg(image_msg.header.stamp)
+    detections_time = Time.from_msg(detections_msg.header.stamp)
+    return (image_time - detections_time).nanoseconds / 1e9
+
+
+def _param_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = SutLiveViewerNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        cv2.destroyAllWindows()
+        rclpy.shutdown()
