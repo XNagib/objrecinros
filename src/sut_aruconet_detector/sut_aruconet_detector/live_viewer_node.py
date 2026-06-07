@@ -8,6 +8,7 @@ from cv_bridge import CvBridge
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from sensor_msgs.msg import Image
 
@@ -27,7 +28,8 @@ class SutLiveViewerNode(Node):
         self.declare_parameter("overlay_topic", "/detection/live_overlay")
         self.declare_parameter("show_window", True)
         self.declare_parameter("window_name", "ObjRecInROS SUT-ArUcoNet v1")
-        self.declare_parameter("max_detection_age_sec", 0.75)
+        self.declare_parameter("max_detection_age_sec", 5.0)
+        self.declare_parameter("image_queue_depth", 1)
 
         self.image_topic = str(self.get_parameter("image_topic").value)
         self.detections_topic = str(self.get_parameter("detections_topic").value)
@@ -35,6 +37,7 @@ class SutLiveViewerNode(Node):
         self.show_window = _param_bool(self.get_parameter("show_window").value)
         self.window_name = str(self.get_parameter("window_name").value)
         self.max_detection_age_sec = float(self.get_parameter("max_detection_age_sec").value)
+        self.image_queue_depth = int(self.get_parameter("image_queue_depth").value)
 
         if self.show_window and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
             self.get_logger().warning("No DISPLAY/WAYLAND_DISPLAY found; disabling OpenCV window.")
@@ -42,8 +45,15 @@ class SutLiveViewerNode(Node):
 
         self.bridge = CvBridge()
         self.latest_detections: ArucoDetections | None = None
+        self.latest_frame: np.ndarray | None = None
+        self.latest_image_msg: Image | None = None
         self.overlay_pub = self.create_publisher(Image, self.overlay_topic, 10)
-        self.image_sub = self.create_subscription(Image, self.image_topic, self.image_callback, 10)
+        self.image_sub = self.create_subscription(
+            Image,
+            self.image_topic,
+            self.image_callback,
+            _image_qos(self.image_queue_depth),
+        )
         self.det_sub = self.create_subscription(ArucoDetections, self.detections_topic, self.detections_callback, 10)
 
         self.get_logger().info(
@@ -54,16 +64,24 @@ class SutLiveViewerNode(Node):
 
     def detections_callback(self, msg: ArucoDetections) -> None:
         self.latest_detections = msg
+        self.render_overlay()
 
     def image_callback(self, msg: Image) -> None:
-        frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
-        overlay = frame.copy()
+        self.latest_frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+        self.latest_image_msg = msg
+        self.render_overlay()
+
+    def render_overlay(self) -> None:
+        if self.latest_frame is None or self.latest_image_msg is None:
+            return
+
+        overlay = self.latest_frame.copy()
 
         detections = self.latest_detections
         count = 0
         age_sec = None
         if detections is not None:
-            age_sec = _stamp_delta_sec(msg, detections)
+            age_sec = _stamp_delta_sec(self.latest_image_msg, detections)
             if age_sec is None or abs(age_sec) <= self.max_detection_age_sec:
                 count = len(detections.detections)
                 for det in detections.detections:
@@ -71,7 +89,7 @@ class SutLiveViewerNode(Node):
         _draw_hud(overlay, count, age_sec)
 
         overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
-        overlay_msg.header = msg.header
+        overlay_msg.header = self.latest_image_msg.header
         self.overlay_pub.publish(overlay_msg)
 
         if self.show_window:
@@ -127,6 +145,14 @@ def _param_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.lower() in {"1", "true", "yes", "on"}
     return bool(value)
+
+
+def _image_qos(depth: int) -> QoSProfile:
+    return QoSProfile(
+        history=HistoryPolicy.KEEP_LAST,
+        depth=max(1, int(depth)),
+        reliability=ReliabilityPolicy.BEST_EFFORT,
+    )
 
 
 def main(args=None) -> None:

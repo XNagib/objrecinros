@@ -11,6 +11,7 @@ import numpy as np
 from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from sensor_msgs.msg import Image
 
@@ -38,6 +39,8 @@ class SutArucoNetDetectorNode(Node):
         self.declare_parameter("max_hamming", 0)
         self.declare_parameter("marker_size", 0.0)
         self.declare_parameter("publish_decode_failures", True)
+        self.declare_parameter("image_queue_depth", 1)
+        self.declare_parameter("log_every_n_frames", 10)
 
         self.image_topic = str(self.get_parameter("image_topic").value)
         self.detections_topic = str(self.get_parameter("detections_topic").value)
@@ -50,6 +53,8 @@ class SutArucoNetDetectorNode(Node):
         self.max_hamming = _param_int(self.get_parameter("max_hamming").value)
         self.marker_size = _param_float(self.get_parameter("marker_size").value)
         self.publish_decode_failures = _param_bool(self.get_parameter("publish_decode_failures").value)
+        self.image_queue_depth = _param_int(self.get_parameter("image_queue_depth").value)
+        self.log_every_n_frames = _param_int(self.get_parameter("log_every_n_frames").value)
 
         model_dir_param = str(self.get_parameter("model_dir").value)
         self.model_dir = Path(model_dir_param) if model_dir_param else _default_model_dir()
@@ -60,7 +65,13 @@ class SutArucoNetDetectorNode(Node):
         self.model = SUTArUcoNet(self.model_dir, device=self.device)
         self.detections_pub = self.create_publisher(ArucoDetections, self.detections_topic, 10)
         self.debug_pub = self.create_publisher(Image, self.debug_topic, 10)
-        self.subscription = self.create_subscription(Image, self.image_topic, self.image_callback, 10)
+        self.frame_count = 0
+        self.subscription = self.create_subscription(
+            Image,
+            self.image_topic,
+            self.image_callback,
+            _image_qos(self.image_queue_depth),
+        )
 
         self.get_logger().info(
             "SUT-ArUcoNet detector started: "
@@ -70,6 +81,7 @@ class SutArucoNetDetectorNode(Node):
         )
 
     def image_callback(self, msg: Image) -> None:
+        self.frame_count += 1
         callback_start = self.get_clock().now()
         frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
         overlay = frame.copy()
@@ -125,6 +137,14 @@ class SutArucoNetDetectorNode(Node):
         debug_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
         debug_msg.header = msg.header
         self.debug_pub.publish(debug_msg)
+
+        if self.log_every_n_frames > 0 and self.frame_count % self.log_every_n_frames == 0:
+            self.get_logger().info(
+                "SUT frame "
+                f"{self.frame_count}: raw_boxes={int(result.get('detections', 0))}, "
+                f"published={len(detections_msg.detections)}, total_ms={detect_ms:.1f}, "
+                f"callback_ms={callback_ms:.1f}, end_to_end_ms={end_to_end_ms:.1f}"
+            )
 
 
 def _default_model_dir() -> Path:
@@ -206,6 +226,14 @@ def _param_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.lower() in {"1", "true", "yes", "on"}
     return bool(value)
+
+
+def _image_qos(depth: int) -> QoSProfile:
+    return QoSProfile(
+        history=HistoryPolicy.KEEP_LAST,
+        depth=max(1, int(depth)),
+        reliability=ReliabilityPolicy.BEST_EFFORT,
+    )
 
 
 def main(args=None) -> None:

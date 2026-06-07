@@ -11,6 +11,10 @@ def generate_launch_description():
         DeclareLaunchArgument("show_window", default_value="true"),
         DeclareLaunchArgument("conf", default_value="0.25"),
         DeclareLaunchArgument("imgsz", default_value="416"),
+        DeclareLaunchArgument("iou", default_value="0.5"),
+        DeclareLaunchArgument("max_hamming", default_value="0"),
+        DeclareLaunchArgument("max_detection_age_sec", default_value="5.0"),
+        DeclareLaunchArgument("log_every_n_frames", default_value="5"),
         Node(
             package="sut_aruconet_detector",
             executable="sut_detector_node",
@@ -24,8 +28,10 @@ def generate_launch_description():
                 "device": LaunchConfiguration("device"),
                 "imgsz": LaunchConfiguration("imgsz"),
                 "conf": LaunchConfiguration("conf"),
-                "iou": 0.5,
-                "max_hamming": 0,
+                "iou": LaunchConfiguration("iou"),
+                "max_hamming": LaunchConfiguration("max_hamming"),
+                "publish_decode_failures": True,
+                "log_every_n_frames": LaunchConfiguration("log_every_n_frames"),
             }],
         ),
         Node(
@@ -38,6 +44,7 @@ def generate_launch_description():
                 "detections_topic": "/sut_aruconet/detections",
                 "overlay_topic": "/detection/live_overlay",
                 "show_window": LaunchConfiguration("show_window"),
+                "max_detection_age_sec": LaunchConfiguration("max_detection_age_sec"),
             }],
         ),
     ])

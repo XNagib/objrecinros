@@ -7,6 +7,9 @@ from launch_ros.actions import Node
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("device_index", default_value="0"),
+        DeclareLaunchArgument("width", default_value="640"),
+        DeclareLaunchArgument("height", default_value="480"),
+        DeclareLaunchArgument("fps", default_value="1.0"),
         Node(
             package="camera_bridge",
             executable="rgb_camera_node",
@@ -17,9 +20,9 @@ def generate_launch_description():
                 "frame_id": "camera_color_optical_frame",
                 "image_topic": "/camera/color/image_raw",
                 "camera_info_topic": "/camera/color/camera_info",
-                "width": 640,
-                "height": 480,
-                "fps": 1.0,
+                "width": LaunchConfiguration("width"),
+                "height": LaunchConfiguration("height"),
+                "fps": LaunchConfiguration("fps"),
             }],
         )
     ])
