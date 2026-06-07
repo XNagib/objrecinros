@@ -6,6 +6,7 @@ from typing import Any
 import cv2
 from cv_bridge import CvBridge
 import numpy as np
+from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
@@ -28,8 +29,8 @@ class SutLiveViewerNode(Node):
         self.declare_parameter("overlay_topic", "/detection/live_overlay")
         self.declare_parameter("show_window", True)
         self.declare_parameter("window_name", "ObjRecInROS SUT-ArUcoNet v1")
-        self.declare_parameter("max_detection_age_sec", 5.0)
-        self.declare_parameter("image_queue_depth", 1)
+        self.declare_parameter("max_detection_age_sec", 5.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("image_queue_depth", 1, ParameterDescriptor(dynamic_typing=True))
 
         self.image_topic = str(self.get_parameter("image_topic").value)
         self.detections_topic = str(self.get_parameter("detections_topic").value)
