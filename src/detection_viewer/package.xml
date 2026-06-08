@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>detection_viewer</name>
+  <version>0.0.1</version>
+  <description>Generic live detection overlay viewer for ObjRecInROS.</description>
+  <maintainer email="khnagib93@gmail.com">Nagib</maintainer>
+  <license>AGPL-3.0</license>
+
+  <depend>cv_bridge</depend>
+  <depend>perception_msgs</depend>
+  <depend>rclpy</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

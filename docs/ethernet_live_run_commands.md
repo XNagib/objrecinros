@@ -443,6 +443,23 @@ camera_age_ms is above 1000 ms
 end_to_end_ms is millions of ms or grows continuously
 ```
 
+## 6.2 Detector Topic Policy
+
+All detector nodes publish the same message type:
+
+```text
+perception_msgs/msg/ArucoDetections
+```
+
+Each detector uses its own topic:
+
+```text
+SUT-ArUcoNet v1: /sut_aruconet/detections
+OpenCV ArUco:    /opencv_aruco/detections
+```
+
+For thesis comparison, multiple detectors can run at the same time because their topics are separate. For robot control, use only one selected detector topic at a time, and require matching camera frame stamps before acting.
+
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
 Use this mode to run SUT inference on the laptop GPU.
@@ -570,7 +587,123 @@ Viewer HUD shows frame_match=exact when boxes are drawn
 Logger prints Performance sut_aruconet_pi_cpu and writes a CSV path
 ```
 
-## 9. Useful Debug Commands
+## 9. Mode C: Laptop OpenCV Detector + Laptop Viewer
+
+Use this mode to run the OpenCV ArUco detector on the laptop.
+
+Do not run the Pi OpenCV detector in this mode.
+
+In WSL:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one:
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
+ros2 launch opencv_aruco_detector opencv_aruco_live.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_output_dir:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics \
+  log_every_n_frames:=1
+```
+
+Expected:
+
+```text
+OpenCV ArUco frame N: published=..., decoded=..., ids=..., detect_ms=...
+Performance opencv_aruco: detection_msgs=..., logger_delta_ms=..., end_to_end_ms=..., csv=...
+Viewer HUD shows OpenCV ArUco and frame_match=exact when boxes are drawn
+OpenCV overlay color is blue
+```
+
+## 10. Mode D: Pi OpenCV Detector + Laptop Viewer
+
+Use this mode to run OpenCV ArUco on the Pi CPU and show/log the result on the laptop.
+
+Do not run the laptop OpenCV detector in this mode.
+
+In a second Pi container terminal:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one:
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///tmp/cyclonedds_wifi.xml
+
+ros2 launch opencv_aruco_detector opencv_aruco_detector.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  image_topic:=/camera/color/image_raw \
+  detections_topic:=/opencv_aruco/detections \
+  debug_topic:=/opencv_aruco/debug_image \
+  log_every_n_frames:=1
+```
+
+In WSL, run the generic viewer:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one:
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+
+ros2 launch detection_viewer detection_viewer.launch.py \
+  detections_topic:=/opencv_aruco/detections \
+  overlay_topic:=/opencv_aruco/live_overlay \
+  detector_label:="OpenCV ArUco" \
+  overlay_color:=blue \
+  window_name:="ObjRecInROS OpenCV ArUco" \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true
+```
+
+In another WSL terminal, run the performance logger:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one:
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+
+mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
+ros2 launch performance_logger performance_logger.launch.py \
+  detections_topic:=/opencv_aruco/detections \
+  detector_name:=opencv_aruco_pi_cpu \
+  output_dir:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics \
+  log_every_n_messages:=1
+```
+
+Expected:
+
+```text
+Viewer HUD shows OpenCV ArUco and frame_match=exact when boxes are drawn
+Logger prints Performance opencv_aruco_pi_cpu and writes a CSV path
+```
+
+## 11. Useful Debug Commands
 
 Pi container:
 
@@ -579,20 +712,23 @@ ros2 topic hz /camera/color/image_raw
 ros2 topic echo --once /camera/color/image_raw --field header
 ros2 topic info -v /camera/color/image_raw
 ros2 topic info -v /sut_aruconet/detections
+ros2 topic info -v /opencv_aruco/detections
 ```
 
 WSL:
 
 ```bash
-ros2 topic list --no-daemon | grep -E 'camera|sut|detection'
+ros2 topic list --no-daemon | grep -E 'camera|sut|opencv|detection'
 ros2 topic echo --once /camera/color/image_raw --field header
 ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
+ros2 topic echo --once /opencv_aruco/detections perception_msgs/msg/ArucoDetections
 ros2 topic info -v /camera/color/image_raw
 ros2 topic info -v /sut_aruconet/detections
+ros2 topic info -v /opencv_aruco/detections
 ls -lt /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics | head
 ```
 
-## 10. Timing Note
+## 12. Timing Note
 
 `end_to_end_ms` is computed as:
 

@@ -15,6 +15,7 @@ venv/
 *.bundle
 *.zip
 orbbec_openni/
+experiments/live_metrics/
 
 .DS_Store
 Thumbs.db
