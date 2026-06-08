@@ -329,6 +329,120 @@ ros2 topic list --no-daemon | grep -E 'camera|sut|detection'
 ros2 topic echo --once /camera/color/image_raw --field header
 ```
 
+## 6.1 Verify Time Sync And Camera Delay
+
+Run these checks before recording `end_to_end_ms` for thesis measurements.
+
+On Windows PowerShell:
+
+```powershell
+w32tm /query /status
+Get-Date -Format o
+```
+
+Expected:
+
+```text
+w32tm returns a valid status without service errors
+Windows time is close to the real current time
+```
+
+On the Pi host, not inside Docker:
+
+```bash
+chronyc sources -v
+chronyc tracking
+date -u -Ins
+```
+
+Expected:
+
+```text
+chronyc sources shows the laptop, 169.254.214.49, 10.141.134.179, or another valid source with ^*
+chronyc tracking shows Leap status: Normal
+System time is ideally within 0.010 seconds of NTP time
+Last offset and RMS offset are ideally below 0.010 seconds
+```
+
+If the Pi is not synchronized:
+
+```bash
+sudo systemctl restart chrony
+sleep 20
+chronyc sources -v
+chronyc tracking
+```
+
+If WSL was open before Windows time sync, restart WSL from PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+Then reopen WSL, source the ROS environment again, and reselect the correct `CYCLONEDDS_URI`.
+
+In WSL, check the camera timestamp age received from ROS:
+
+```bash
+python3 - <<'PY'
+import rclpy
+from sensor_msgs.msg import Image
+
+rclpy.init()
+node = rclpy.create_node("camera_age_check")
+ages = []
+
+def cb(msg):
+    now_ns = node.get_clock().now().nanoseconds
+    stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
+    age_ms = (now_ns - stamp_ns) / 1_000_000.0
+    ages.append(age_ms)
+    print(f"camera_age_ms={age_ms:.1f}")
+
+node.create_subscription(Image, "/camera/color/image_raw", cb, 10)
+while rclpy.ok() and len(ages) < 10:
+    rclpy.spin_once(node, timeout_sec=2.0)
+
+if ages:
+    print(f"camera_age_min_avg_max_ms={min(ages):.1f}/{sum(ages)/len(ages):.1f}/{max(ages):.1f}")
+
+node.destroy_node()
+rclpy.shutdown()
+PY
+```
+
+Expected:
+
+```text
+camera_age_ms is positive and stable
+camera_age_ms does not grow every frame
+On direct Ethernet, values below 100 to 200 ms are normal for this setup
+Negative, huge, or multi-second values mean clock sync or ROS routing is wrong
+```
+
+After starting the detector, check detection latency fields:
+
+```bash
+ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
+```
+
+Expected for a healthy laptop GPU run:
+
+```text
+detections[].callback_ms is close to the detector log callback_ms
+detections[].end_to_end_ms is positive and close to the detector log end_to_end_ms
+Your current good Ethernet result is about total_ms=18.9 and end_to_end_ms=39.3
+```
+
+Do not use `end_to_end_ms` for comparison if:
+
+```text
+chronyc tracking is Not synchronised
+camera_age_ms is negative
+camera_age_ms is above 1000 ms
+end_to_end_ms is millions of ms or grows continuously
+```
+
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
 Use this mode to run SUT inference on the laptop GPU.
