@@ -4,7 +4,7 @@ Use this file only when setting up the laptop/Pi environment from scratch or rep
 
 Daily restart commands are in `docs/ethernet_live_run_commands.md`.
 
-Target addresses:
+Example target addresses:
 
 ```text
 Laptop / WSL Ethernet: 169.254.214.49
@@ -17,11 +17,58 @@ ROS_DOMAIN_ID: 23
 GitHub repo: https://github.com/XNagib/objrecinros.git
 ```
 
-If Wi-Fi DHCP changes the `10.141.134.*` addresses, update the Wi-Fi XML snippets and chrony Wi-Fi source.
+Use the commands below to discover current IPs. Substitute your discovered addresses anywhere the examples appear.
+
+## 0. Discover Current IP Addresses
+
+On Windows PowerShell, list active laptop addresses:
+
+```powershell
+Get-NetIPConfiguration | Where-Object {$_.NetAdapter.Status -eq "Up"} |
+  Format-List InterfaceAlias,IPv4Address,IPv4DefaultGateway
+```
+
+Use:
+
+```text
+Ethernet IPv4Address -> laptop Ethernet IP
+Wi-Fi IPv4Address    -> laptop Wi-Fi IP
+```
+
+In WSL, confirm which source IP WSL uses for each Pi route:
+
+```bash
+# Ethernet example
+ip route get 169.254.214.5
+
+# Wi-Fi example
+ip route get 10.141.134.5
+```
+
+Use the `src ...` value as the WSL IP in the matching CycloneDDS XML.
+
+On the Pi host, list current Pi addresses:
+
+```bash
+ip -4 addr show eth0
+ip -4 addr show wlan0
+hostname -I
+```
+
+Use:
+
+```text
+eth0 address  -> Pi Ethernet IP
+wlan0 address -> Pi Wi-Fi IP
+```
+
+If Wi-Fi DHCP changes the `10.141.134.*` addresses, update the Wi-Fi XML snippets, firewall rules, and chrony Wi-Fi source.
 
 ## 1. Windows One-Time Network And Firewall Setup
 
 Run PowerShell as Administrator.
+
+The commands below use the current example Pi IPs. Replace `169.254.214.5` and `10.141.134.5` if your Pi addresses are different.
 
 Set Ethernet and Wi-Fi profiles to private:
 
@@ -157,6 +204,8 @@ git pull --ff-only origin main
 
 Create the WSL CycloneDDS Ethernet XML:
 
+Replace `169.254.214.49` with the WSL `src` address from `ip route get <PI_ETHERNET_IP>`, and replace `169.254.214.5` with the Pi Ethernet IP if different.
+
 ```bash
 cat > ~/cyclonedds_ethernet.xml <<'EOF'
 <CycloneDDS>
@@ -179,6 +228,8 @@ EOF
 ```
 
 Create the WSL CycloneDDS Wi-Fi XML:
+
+Replace `10.141.134.179` with the WSL `src` address from `ip route get <PI_WIFI_IP>`, and replace `10.141.134.5` with the Pi Wi-Fi IP if different.
 
 ```bash
 cat > ~/cyclonedds_wifi.xml <<'EOF'
@@ -278,6 +329,8 @@ ros2 interface show perception_msgs/msg/ArucoDetection
 ## 5. Pi One-Time Static Ethernet Setup
 
 Run on the Pi host, not inside Docker.
+
+The example below makes the Pi Ethernet IP persistent as `169.254.214.5/16`. If you choose another direct Ethernet subnet, update the matching laptop Ethernet IP, firewall rules, CycloneDDS XML files, and chrony source.
 
 Create a netplan backup:
 
@@ -380,6 +433,8 @@ sudo apt install -y chrony
 
 Back up and configure chrony to use the laptop over Ethernet and Wi-Fi:
 
+Replace `169.254.214.49` and `10.141.134.179` if the laptop/WSL source IPs are different.
+
 ```bash
 sudo cp /etc/chrony/chrony.conf /etc/chrony/chrony.conf.bak.$(date +%Y%m%d-%H%M%S)
 sudo sed -i.bak '/^pool /s/^/# /; /^server /s/^/# /' /etc/chrony/chrony.conf
@@ -435,6 +490,8 @@ source install/setup.bash
 
 Create the Pi CycloneDDS Ethernet XML:
 
+Replace `169.254.214.5` with the Pi Ethernet IP and `169.254.214.49` with the laptop/WSL Ethernet source IP if different.
+
 ```bash
 cat > /tmp/cyclonedds_ethernet.xml <<'EOF'
 <CycloneDDS>
@@ -457,6 +514,8 @@ EOF
 ```
 
 Create the Pi CycloneDDS Wi-Fi XML:
+
+Replace `10.141.134.5` with the Pi Wi-Fi IP and `10.141.134.179` with the laptop/WSL Wi-Fi source IP if different.
 
 ```bash
 cat > /tmp/cyclonedds_wifi.xml <<'EOF'

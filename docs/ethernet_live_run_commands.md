@@ -4,7 +4,7 @@ Use this file after restarting the laptop, WSL, Pi, Docker container, or ROS nod
 
 One-time setup commands are in `docs/ethernet_one_time_setup.md`.
 
-Known addresses:
+Current example addresses:
 
 ```text
 Ethernet laptop / WSL: 169.254.214.49
@@ -16,13 +16,48 @@ Wi-Fi Raspberry Pi: 10.141.134.5
 ROS_DOMAIN_ID: 23
 ```
 
-If Wi-Fi DHCP changes the `10.141.134.*` addresses, update the Wi-Fi XML snippets before running ROS.
+Do not assume the example IPs are still valid. Check the current IPs after changing network, rebooting, or reconnecting cables.
+
+## 0. Find Current IP Addresses
+
+On Windows PowerShell, list active laptop addresses:
+
+```powershell
+Get-NetIPConfiguration | Where-Object {$_.NetAdapter.Status -eq "Up"} |
+  Format-List InterfaceAlias,IPv4Address,IPv4DefaultGateway
+```
+
+Use the `Ethernet` IPv4 address as the laptop Ethernet IP. Use the Wi-Fi adapter IPv4 address as the laptop Wi-Fi IP.
+
+In WSL, confirm which source IP WSL uses to reach the Pi:
+
+```bash
+# Ethernet example
+ip route get 169.254.214.5
+
+# Wi-Fi example
+ip route get 10.141.134.5
+```
+
+Use the `src ...` value as the WSL-side IP in CycloneDDS.
+
+On the Pi host, list Pi addresses:
+
+```bash
+ip -4 addr show eth0
+ip -4 addr show wlan0
+hostname -I
+```
+
+Use the `eth0` address as the Pi Ethernet IP. Use the `wlan0` address as the Pi Wi-Fi IP.
+
+If any discovered IP differs from the examples, replace the example IPs in the commands below before running ROS. This matters most for Wi-Fi DHCP, but the laptop Ethernet link-local address can also change after reconnecting.
 
 ## 1. Windows Restart Checks
 
 Choose the active connection.
 
-Ethernet:
+Ethernet example:
 
 ```powershell
 ping 169.254.214.5
@@ -30,7 +65,7 @@ ssh nagib@169.254.214.5
 w32tm /query /status
 ```
 
-Wi-Fi:
+Wi-Fi example:
 
 ```powershell
 ping 10.141.134.5
@@ -103,6 +138,8 @@ docker compose --profile pi exec pi-runtime bash
 Run this inside every Pi container terminal before launching camera or detector.
 
 Create both DDS XML files:
+
+Replace the example IPs in these XML files if section 0 showed different current addresses.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -203,6 +240,8 @@ Use the index where `open=True` and `read=True`.
 ## 6. WSL Common ROS Setup
 
 In WSL, create both DDS XML files:
+
+Replace the example IPs in these XML files if section 0 showed different current addresses.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
