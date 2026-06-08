@@ -24,6 +24,7 @@ class OpenCvArucoDetectorNode(Node):
         self.declare_parameter("debug_topic", "/opencv_aruco/debug_image")
         self.declare_parameter("detections_topic", "/opencv_aruco/detections")
         self.declare_parameter("dictionary", "DICT_4X4_1000")
+        self.declare_parameter("use_aruco3", False, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("image_queue_depth", 1, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_frames", 10, ParameterDescriptor(dynamic_typing=True))
 
@@ -31,11 +32,13 @@ class OpenCvArucoDetectorNode(Node):
         self.debug_topic = str(self.get_parameter("debug_topic").value)
         self.detections_topic = str(self.get_parameter("detections_topic").value)
         self.dictionary_name = str(self.get_parameter("dictionary").value)
+        self.use_aruco3 = _param_bool(self.get_parameter("use_aruco3").value)
         self.image_queue_depth = _param_int(self.get_parameter("image_queue_depth").value)
         self.log_every_n_frames = _param_int(self.get_parameter("log_every_n_frames").value)
 
         self.bridge = CvBridge()
         self.dictionary = self._make_dictionary(self.dictionary_name)
+        self.detector = self._make_detector(self.dictionary, self.use_aruco3)
         self.debug_pub = self.create_publisher(Image, self.debug_topic, 10)
         self.detections_pub = self.create_publisher(ArucoDetections, self.detections_topic, 10)
         self.sub = self.create_subscription(
@@ -49,7 +52,7 @@ class OpenCvArucoDetectorNode(Node):
         self.get_logger().info(
             "OpenCV ArUco detector started: "
             f"image_topic={self.image_topic}, detections_topic={self.detections_topic}, "
-            f"debug_topic={self.debug_topic}, dictionary={self.dictionary_name}"
+            f"debug_topic={self.debug_topic}, dictionary={self.dictionary_name}, use_aruco3={self.use_aruco3}"
         )
 
     def _make_dictionary(self, name: str):
@@ -59,6 +62,18 @@ class OpenCvArucoDetectorNode(Node):
             raise ValueError(f"Unknown OpenCV ArUco dictionary: {name}")
         return cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, name))
 
+    def _make_detector(self, dictionary, use_aruco3: bool):  # noqa: ANN001
+        if not hasattr(cv2.aruco, "ArucoDetector"):
+            if use_aruco3:
+                self.get_logger().warning("OpenCV ArucoDetector API unavailable; falling back to detectMarkers.")
+            return None
+        params = cv2.aruco.DetectorParameters()
+        if hasattr(params, "useAruco3Detection"):
+            params.useAruco3Detection = bool(use_aruco3)
+        elif use_aruco3:
+            self.get_logger().warning("OpenCV useAruco3Detection parameter unavailable; using standard ArUco.")
+        return cv2.aruco.ArucoDetector(dictionary, params)
+
     def image_callback(self, msg: Image) -> None:
         self.frame_count += 1
         callback_start = self.get_clock().now()
@@ -66,7 +81,10 @@ class OpenCvArucoDetectorNode(Node):
         debug = frame.copy()
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-        corners, ids, _ = cv2.aruco.detectMarkers(gray, self.dictionary)
+        if self.detector is not None:
+            corners, ids, _ = self.detector.detectMarkers(gray)
+        else:
+            corners, ids, _ = cv2.aruco.detectMarkers(gray, self.dictionary)
         after_detect = self.get_clock().now()
 
         detect_ms = (after_detect - callback_start).nanoseconds / 1e6
@@ -113,8 +131,9 @@ class OpenCvArucoDetectorNode(Node):
         self.debug_pub.publish(debug_msg)
 
         if self.log_every_n_frames > 0 and self.frame_count % self.log_every_n_frames == 0:
+            log_prefix = "OpenCV ArUco3 frame " if self.use_aruco3 else "OpenCV ArUco frame "
             self.get_logger().info(
-                "OpenCV ArUco frame "
+                log_prefix +
                 f"{self.frame_count}: published={len(detections_msg.detections)}, decoded={len(ids_list)}, "
                 f"ids={ids_list}, detect_ms={detect_ms:.1f}, callback_ms={callback_ms:.1f}, "
                 f"end_to_end_ms={end_to_end_ms:.1f}"
@@ -149,6 +168,12 @@ def _end_to_end_ms(now, msg: Image) -> float:
 
 def _param_int(value: Any) -> int:
     return int(float(value))
+
+
+def _param_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes", "on"}
+    return bool(value)
 
 
 def _image_qos(depth: int) -> QoSProfile:

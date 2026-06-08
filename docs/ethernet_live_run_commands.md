@@ -456,9 +456,14 @@ Each detector uses its own topic:
 ```text
 SUT-ArUcoNet v1: /sut_aruconet/detections
 OpenCV ArUco:    /opencv_aruco/detections
+OpenCV ArUco3:   /opencv_aruco3/detections
+DeepTag:         /deeptag/detections
+DeepArUco++:     /deeparuco/detections
 ```
 
-For thesis comparison, multiple detectors can run at the same time because their topics are separate. For robot control, use only one selected detector topic at a time, and require matching camera frame stamps before acting.
+For thesis comparison, multiple detectors can run at the same time because their topics are separate, but run one detector at a time for fair timing. For robot control, use only one selected detector topic at a time, and require matching camera frame stamps before acting.
+
+All detector gate commands, including OpenCV ArUco3, DeepTag, DeepArUco++, rosbag replay, overlay screenshots, and summary export, are in `docs/live_detector_gate.md`.
 
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
@@ -482,6 +487,7 @@ export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
 cd /mnt/d/ObjRecinROS/objrecinros_robot
 mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
 ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
   device:=0 \
   conf:=0.10 \
   imgsz:=640 \
@@ -609,6 +615,7 @@ export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
 cd /mnt/d/ObjRecinROS/objrecinros_robot
 mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
 ros2 launch opencv_aruco_detector opencv_aruco_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
   dictionary:=DICT_4X4_1000 \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
@@ -713,6 +720,9 @@ ros2 topic echo --once /camera/color/image_raw --field header
 ros2 topic info -v /camera/color/image_raw
 ros2 topic info -v /sut_aruconet/detections
 ros2 topic info -v /opencv_aruco/detections
+ros2 topic info -v /opencv_aruco3/detections
+ros2 topic info -v /deeptag/detections
+ros2 topic info -v /deeparuco/detections
 ```
 
 WSL:
@@ -722,9 +732,15 @@ ros2 topic list --no-daemon | grep -E 'camera|sut|opencv|detection'
 ros2 topic echo --once /camera/color/image_raw --field header
 ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
 ros2 topic echo --once /opencv_aruco/detections perception_msgs/msg/ArucoDetections
+ros2 topic echo --once /opencv_aruco3/detections perception_msgs/msg/ArucoDetections
+ros2 topic echo --once /deeptag/detections perception_msgs/msg/ArucoDetections
+ros2 topic echo --once /deeparuco/detections perception_msgs/msg/ArucoDetections
 ros2 topic info -v /camera/color/image_raw
 ros2 topic info -v /sut_aruconet/detections
 ros2 topic info -v /opencv_aruco/detections
+ros2 topic info -v /opencv_aruco3/detections
+ros2 topic info -v /deeptag/detections
+ros2 topic info -v /deeparuco/detections
 ls -lt /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics | head
 ```
 

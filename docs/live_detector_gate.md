@@ -1,0 +1,443 @@
+# Live Detector ROS Gate
+
+Use this gate before navigation. Gate 1 camera transport already passed; this gate validates all detector ROS nodes on the same interface.
+
+All detector nodes subscribe:
+
+```text
+/camera/color/image_raw
+```
+
+All detector nodes publish:
+
+```text
+perception_msgs/msg/ArucoDetections
+```
+
+Fixed detector topics:
+
+```text
+SUT-ArUcoNet v1: /sut_aruconet/detections
+OpenCV ArUco:    /opencv_aruco/detections
+OpenCV ArUco3:   /opencv_aruco3/detections
+DeepTag:         /deeptag/detections
+DeepArUco++:     /deeparuco/detections
+```
+
+For fair performance comparison, run one detector at a time. Multiple detectors can run together because topics are separate, but they will compete for CPU/GPU and make timing unfair.
+
+## 1. Build In WSL
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Expected:
+
+```text
+Summary: all packages finished
+```
+
+Check GPU availability for neural laptop runs:
+
+```bash
+python - <<'PY'
+import torch
+print("cuda available:", torch.cuda.is_available())
+print("gpu:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")
+PY
+```
+
+Expected on the laptop:
+
+```text
+cuda available: True
+```
+
+## 2. Still-Image Smoke Test
+
+Run this before ROS live testing:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+python scripts/run_detector_still_smoke.py \
+  --device auto \
+  --imgsz 640 \
+  --conf 0.10 \
+  --output-dir experiments/detector_gate_smoke
+```
+
+Expected:
+
+```text
+experiments/detector_gate_smoke/synthetic_4x4_1000_tags.png
+experiments/detector_gate_smoke/sut_aruconet_overlay.png
+experiments/detector_gate_smoke/opencv_aruco_overlay.png
+experiments/detector_gate_smoke/opencv_aruco3_overlay.png
+experiments/detector_gate_smoke/deeptag_overlay.png
+experiments/detector_gate_smoke/deeparuco_overlay.png
+experiments/detector_gate_smoke/detector_still_smoke_summary.json
+```
+
+Interpretation:
+
+```text
+OpenCV/OpenCV ArUco3 should decode known IDs on the synthetic image.
+SUT and DeepTag should at least load and run; detections depend on their learned model domain.
+DeepArUco++ is detection-only for DICT_4X4_1000 in this gate, so decoded stays 0 by design.
+```
+
+## 3. Start Pi Camera
+
+Use `docs/ethernet_live_run_commands.md` for the current Ethernet or Wi-Fi DDS setup, then start the Pi camera node.
+
+Verify in WSL:
+
+```bash
+ros2 topic list --no-daemon | grep -E 'camera|detection|aruco|deeptag|deeparuco'
+ros2 topic hz /camera/color/image_raw
+ros2 topic echo --once /camera/color/image_raw --field header
+```
+
+Expected:
+
+```text
+/camera/color/image_raw appears
+rate is close to the configured Pi camera fps
+header stamp is current and stable
+```
+
+## 4. Laptop Live Runs
+
+Use these commands in WSL. Keep one detector running at a time for fair timing.
+
+Common setup for every WSL terminal:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one active network:
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+mkdir -p experiments/live_metrics experiments/live_overlays
+```
+
+SUT-ArUcoNet v1, green overlay:
+
+```bash
+ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=0 \
+  conf:=0.10 \
+  imgsz:=640 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/sut_aruconet_laptop.csv \
+  log_every_n_frames:=1
+```
+
+OpenCV ArUco, blue overlay:
+
+```bash
+ros2 launch opencv_aruco_detector opencv_aruco_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  dictionary:=DICT_4X4_1000 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco_laptop.csv \
+  log_every_n_frames:=1
+```
+
+OpenCV ArUco3, yellow overlay:
+
+```bash
+ros2 launch opencv_aruco_detector opencv_aruco3_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  dictionary:=DICT_4X4_1000 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco3_laptop.csv \
+  log_every_n_frames:=1
+```
+
+DeepTag, orange overlay:
+
+```bash
+ros2 launch external_model_detectors deeptag_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=auto \
+  dictionary:=DICT_4X4_1000 \
+  hamming_dist:=0 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeptag_laptop.csv \
+  log_every_n_frames:=1
+```
+
+DeepArUco++, magenta overlay:
+
+```bash
+ros2 launch external_model_detectors deeparuco_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=auto \
+  dictionary:=DICT_4X4_1000 \
+  imgsz:=640 \
+  conf:=0.03 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeparuco_laptop.csv \
+  log_every_n_frames:=1
+```
+
+Expected for each:
+
+```text
+The detector node logs frame numbers.
+The viewer HUD shows frame_match=exact before drawing overlays.
+The performance logger writes the requested CSV.
+ros2 topic echo --once DETECTION_TOPIC perception_msgs/msg/ArucoDetections returns a message.
+```
+
+Save one overlay screenshot while each detector is running:
+
+```bash
+python scripts/save_ros_image_once.py --topic /sut_aruconet/debug_image --output experiments/live_overlays/sut_aruconet_laptop.png
+python scripts/save_ros_image_once.py --topic /opencv_aruco/debug_image --output experiments/live_overlays/opencv_aruco_laptop.png
+python scripts/save_ros_image_once.py --topic /opencv_aruco3/debug_image --output experiments/live_overlays/opencv_aruco3_laptop.png
+python scripts/save_ros_image_once.py --topic /deeptag/debug_image --output experiments/live_overlays/deeptag_laptop.png
+python scripts/save_ros_image_once.py --topic /deeparuco/debug_image --output experiments/live_overlays/deeparuco_laptop.png
+```
+
+## 5. Pi Detector Runs
+
+Use these in a second Pi container terminal after the camera node is running. Keep one detector running at a time.
+
+Common Pi container setup:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one active network:
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///tmp/cyclonedds_wifi.xml
+```
+
+SUT on Pi CPU:
+
+```bash
+source /opt/objrec-ml/bin/activate
+ros2 run --prefix /opt/objrec-ml/bin/python sut_aruconet_detector sut_detector_node --ros-args \
+  -r __node:=sut_aruconet_detector_node \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p debug_topic:=/sut_aruconet/debug_image \
+  -p device:=cpu \
+  -p conf:=0.10 \
+  -p imgsz:=416 \
+  -p log_every_n_frames:=1
+```
+
+OpenCV ArUco on Pi:
+
+```bash
+ros2 launch opencv_aruco_detector opencv_aruco_detector.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  image_topic:=/camera/color/image_raw \
+  detections_topic:=/opencv_aruco/detections \
+  debug_topic:=/opencv_aruco/debug_image \
+  log_every_n_frames:=1
+```
+
+OpenCV ArUco3 on Pi:
+
+```bash
+ros2 launch opencv_aruco_detector opencv_aruco3_detector.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  image_topic:=/camera/color/image_raw \
+  detections_topic:=/opencv_aruco3/detections \
+  debug_topic:=/opencv_aruco3/debug_image \
+  log_every_n_frames:=1
+```
+
+DeepTag on Pi:
+
+```bash
+source /opt/objrec-ml/bin/activate
+ros2 run --prefix /opt/objrec-ml/bin/python external_model_detectors deeptag_detector_node --ros-args \
+  -r __node:=deeptag_detector_node \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/deeptag/detections \
+  -p debug_topic:=/deeptag/debug_image \
+  -p device:=cpu \
+  -p dictionary:=DICT_4X4_1000 \
+  -p hamming_dist:=0 \
+  -p log_every_n_frames:=1
+```
+
+DeepArUco++ on Pi:
+
+```bash
+source /opt/objrec-ml/bin/activate
+ros2 run --prefix /opt/objrec-ml/bin/python external_model_detectors deeparuco_detector_node --ros-args \
+  -r __node:=deeparuco_detector_node \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/deeparuco/detections \
+  -p debug_topic:=/deeparuco/debug_image \
+  -p device:=cpu \
+  -p dictionary:=DICT_4X4_1000 \
+  -p imgsz:=640 \
+  -p conf:=0.03 \
+  -p log_every_n_frames:=1
+```
+
+For Pi detector runs, use WSL viewer/logger only. Example for DeepTag:
+
+```bash
+ros2 launch detection_viewer detection_viewer.launch.py \
+  detections_topic:=/deeptag/detections \
+  overlay_topic:=/deeptag/live_overlay \
+  detector_label:=DeepTag \
+  overlay_color:=orange \
+  window_name:="ObjRecInROS DeepTag Pi" \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true
+```
+
+Logger example for a Pi detector:
+
+```bash
+ros2 launch performance_logger performance_logger.launch.py \
+  detections_topic:=/deeptag/detections \
+  detector_name:=deeptag_pi_cpu \
+  csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeptag_pi_cpu.csv \
+  log_every_n_messages:=1
+```
+
+Change `detections_topic`, `detector_name`, and `csv_path` for each detector.
+
+## 6. Record One Camera Rosbag
+
+Stop detector nodes first. Keep only the Pi camera node running.
+
+In WSL:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+mkdir -p experiments/rosbags
+ros2 bag record -o experiments/rosbags/camera_gate_$(date +%Y%m%d_%H%M%S) /camera/color/image_raw
+```
+
+Record 20 to 30 seconds, then press `Ctrl+C`.
+
+Expected:
+
+```text
+rosbag folder appears under experiments/rosbags
+metadata.yaml exists in the bag folder
+```
+
+## 7. Replay Rosbag For Fair Comparison
+
+Stop the live Pi camera node before replaying, otherwise two publishers will publish `/camera/color/image_raw`.
+
+In one WSL terminal:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+ros2 bag play experiments/rosbags/CAMERA_BAG_FOLDER
+```
+
+In another WSL terminal, run one laptop detector live command from section 4 with a unique CSV path such as:
+
+```text
+experiments/live_metrics/sut_aruconet_bag.csv
+experiments/live_metrics/opencv_aruco_bag.csv
+experiments/live_metrics/opencv_aruco3_bag.csv
+experiments/live_metrics/deeptag_bag.csv
+experiments/live_metrics/deeparuco_bag.csv
+```
+
+Replay the same bag once per detector.
+
+Expected:
+
+```text
+matched_image ratio should be close to 1.0
+logger_arrival_delta_ms gives one-node local timing for fair comparison
+```
+
+For delayed rosbag replay, do not compare `end_to_end_ms`; it uses the original camera header stamp and will be large after replay. Use `logger_arrival_delta_ms`, `detect_ms`, and `callback_ms` for bag-based comparisons.
+
+## 8. Export Summary Table
+
+After live and/or bag runs:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+python scripts/summarize_detector_metrics.py \
+  --input-dir experiments/live_metrics \
+  --output-csv experiments/live_metrics/detector_summary.csv
+```
+
+Expected table fields:
+
+```text
+frames_processed
+detections_count
+decoded_count
+matched_timestamp_ratio
+mean_detect_ms
+p95_detect_ms
+mean_callback_ms
+p95_callback_ms
+mean_logger_arrival_delta_ms
+p95_logger_arrival_delta_ms
+```
+
+## 9. Gate Pass Criteria
+
+Pass a detector only when:
+
+```text
+The still-image smoke test finishes without import/runtime failure.
+The live node publishes its fixed detection topic.
+The debug overlay image topic publishes.
+The viewer draws only exact matching-frame overlays.
+The logger CSV has matched_timestamp_ratio close to 1.0.
+No detector publishes old-frame detections with a nonmatching header stamp.
+```
+
+Current expected limitations:
+
+```text
+DeepArUco++ is diagnostic/detection-only for DICT_4X4_1000: decoded=false and id=-1.
+OpenCV ArUco/OpenCV ArUco3 are CPU algorithms in this environment.
+DeepTag and DeepArUco++ use GPU on the laptop only when Torch/Ultralytics can access CUDA.
+```

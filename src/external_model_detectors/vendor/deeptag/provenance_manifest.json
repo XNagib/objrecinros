@@ -1,0 +1,48 @@
+{
+  "name": "DeepTag ArUco runtime",
+  "robot_package": "external_model_detectors",
+  "source_repo_path": "D:/ObjRecinROS/aruco_detection",
+  "source_git_commit": "f3d22626b0886aff532c9c048b2632d667321ac7",
+  "source_dirty_at_copy": true,
+  "source_dirty_note": "Source repo had unrelated uncommitted thesis/export changes when copied; copied runtime/model files below were SHA256-verified.",
+  "source_paths": {
+    "runtime_root": "D:/ObjRecinROS/aruco_detection/external_models/deeptag",
+    "codebook": "D:/ObjRecinROS/aruco_detection/runs/deeptag_4x4_adapter_gate/codebooks/opencv_dict_4x4_1000.txt"
+  },
+  "assets": {
+    "roi_detector": {
+      "file": "models/arucotag_roi_detector.pth",
+      "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeptag/models/arucotag_roi_detector.pth",
+      "size_bytes": 16077368,
+      "sha256": "38ada58e93b87e193e695d21d1fe20d3cfc9e73e9fd0d03504bfe72462ddeb8e"
+    },
+    "decoder": {
+      "file": "models/arucotag_decoder.pth",
+      "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeptag/models/arucotag_decoder.pth",
+      "size_bytes": 7126896,
+      "sha256": "5552e2a1716884c33f8b7467f5413e6a34583592a0d3547673df68fe80e75605"
+    },
+    "opencv_4x4_1000_codebook": {
+      "file": "codebook/opencv_dict_4x4_1000.txt",
+      "source_path": "D:/ObjRecinROS/aruco_detection/runs/deeptag_4x4_adapter_gate/codebooks/opencv_dict_4x4_1000.txt",
+      "size_bytes": 36890,
+      "sha256": "7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb"
+    }
+  },
+  "license_source_note": "DeepTag README states the source code is provided for research purposes only and commercial use is prohibited.",
+  "citation": "Zhang et al., DeepTag: A General Framework for Fiducial Marker Design and Detection, IEEE TPAMI 2023.",
+  "supported_dictionary": "DICT_4X4_1000 through generated OpenCV 4x4 codebook",
+  "runtime_defaults": {
+    "device": "auto",
+    "hamming_dist": 0,
+    "min_center_score": 0.2,
+    "min_corner_score": 0.2,
+    "stg2_iter_num": 2,
+    "batch_size_stg2": 4
+  },
+  "limitations": [
+    "Dictionary adaptation depends on the generated OpenCV DICT_4X4_1000 codebook.",
+    "Performance and decoding behavior must be validated live before use for robot control.",
+    "Vendor implementation prints timing/progress output; ROS wrapper suppresses it by default."
+  ]
+}

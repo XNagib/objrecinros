@@ -16,11 +16,13 @@ def generate_launch_description():
         DeclareLaunchArgument("conf", default_value="0.25"),
         DeclareLaunchArgument("iou", default_value="0.5"),
         DeclareLaunchArgument("max_hamming", default_value="0"),
+        DeclareLaunchArgument("python_prefix", default_value=""),
         Node(
             package="sut_aruconet_detector",
             executable="sut_detector_node",
             name="sut_aruconet_detector_node",
             output="screen",
+            prefix=LaunchConfiguration("python_prefix"),
             parameters=[{
                 "image_topic": LaunchConfiguration("image_topic"),
                 "detections_topic": LaunchConfiguration("detections_topic"),

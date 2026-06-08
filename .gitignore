@@ -16,6 +16,9 @@ venv/
 *.zip
 orbbec_openni/
 experiments/live_metrics/
+experiments/detector_gate_smoke/
+experiments/live_overlays/
+experiments/rosbags/
 
 .DS_Store
 Thumbs.db

@@ -12,11 +12,13 @@ def generate_launch_description():
         DeclareLaunchArgument("dictionary", default_value="DICT_4X4_1000"),
         DeclareLaunchArgument("image_queue_depth", default_value="1"),
         DeclareLaunchArgument("log_every_n_frames", default_value="10"),
+        DeclareLaunchArgument("python_prefix", default_value=""),
         Node(
             package="opencv_aruco_detector",
             executable="opencv_aruco_detector_node",
             name="opencv_aruco_detector_node",
             output="screen",
+            prefix=LaunchConfiguration("python_prefix"),
             parameters=[{
                 "image_topic": LaunchConfiguration("image_topic"),
                 "debug_topic": LaunchConfiguration("debug_topic"),

@@ -1,0 +1,37 @@
+{
+  "name": "SUT-ArUcoNet v1 stable live checkpoint",
+  "robot_package": "sut_aruconet_detector",
+  "source_repo_path": "D:/ObjRecinROS/aruco_detection",
+  "source_model_dir": "D:/ObjRecinROS/aruco_detection/model_versions/SUT-ArUcoNet-v1.0.0-live-stable",
+  "source_git_commit_from_manifest": "fbd5f19ff95e8391a641db958a445d9819cf4712",
+  "source_git_commit_at_copy": "f3d22626b0886aff532c9c048b2632d667321ac7",
+  "source_dirty_at_copy": true,
+  "assets": {
+    "detector": {
+      "file": "detector.pt",
+      "source_path": "D:/ObjRecinROS/aruco_detection/model_versions/SUT-ArUcoNet-v1.0.0-live-stable/detector.pt",
+      "size_bytes": 5354373,
+      "sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df"
+    },
+    "corner_refiner": {
+      "file": "corner_refiner.pt",
+      "source_path": "D:/ObjRecinROS/aruco_detection/model_versions/SUT-ArUcoNet-v1.0.0-live-stable/corner_refiner.pt",
+      "size_bytes": 946109,
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933"
+    }
+  },
+  "license_source_note": "Robot-local copy for thesis integration. The public SUT-ArUcoNet package is AGPL-3.0; preserve public release repo unchanged.",
+  "supported_dictionary": "4x4_1000",
+  "runtime_defaults": {
+    "imgsz": 416,
+    "conf": 0.25,
+    "iou": 0.5,
+    "max_hamming": 0,
+    "padding": 0.2,
+    "dictionary": "4x4_1000"
+  },
+  "limitations": [
+    "SUT-ArUcoNet v1 remains the final navigation detector, but navigation must not start until all live detector nodes complete this gate.",
+    "Occluded or partial markers can produce candidate detections; use decoded=false/decode_status and confidence fields for control decisions."
+  ]
+}

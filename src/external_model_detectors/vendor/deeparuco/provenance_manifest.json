@@ -1,0 +1,46 @@
+{
+  "name": "DeepArUco++ runtime",
+  "robot_package": "external_model_detectors",
+  "source_repo_path": "D:/ObjRecinROS/aruco_detection",
+  "source_git_commit": "f3d22626b0886aff532c9c048b2632d667321ac7",
+  "source_dirty_at_copy": true,
+  "source_dirty_note": "Source repo had unrelated uncommitted thesis/export changes when copied; copied runtime/model files below were SHA256-verified.",
+  "source_paths": {
+    "runtime_root": "D:/ObjRecinROS/aruco_detection/external_models/deeparuco"
+  },
+  "assets": {
+    "detector": {
+      "file": "models/det_luma_bc_n.pt",
+      "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeparuco/models/det_luma_bc_n.pt",
+      "size_bytes": 6207534,
+      "sha256": "68072b451f3874ec8ca08215d997f0b6bf56a189740ad5103132cdaa8d4b0b98"
+    },
+    "corner_regressor": {
+      "file": "models/reg_hmap_8.h5",
+      "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeparuco/models/reg_hmap_8.h5",
+      "size_bytes": 6678672,
+      "sha256": "5dc2599009881d3066e331f888e2c881f239ebcc7a27421981d6163be3814d89"
+    },
+    "decoder": {
+      "file": "models/dec_new.h5",
+      "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeparuco/models/dec_new.h5",
+      "size_bytes": 136032,
+      "sha256": "8b1614433c9135fd4a9aad8cabfdf3fbca5a74dea12cf1fff093c049cbd74a6e"
+    }
+  },
+  "license_source_note": "DeepArUco++ repository includes an MIT License file in the copied runtime.",
+  "citation": "Berral-Soler et al., DeepArUco++: Improved detection of square fiducial markers in challenging lighting conditions, Image and Vision Computing 2024.",
+  "supported_dictionary": "Detection-only proposals for DICT_4X4_1000 in this robot wrapper",
+  "runtime_defaults": {
+    "device": "auto",
+    "imgsz": 640,
+    "conf": 0.03,
+    "iou": 0.5,
+    "padding": 0.2
+  },
+  "limitations": [
+    "For DICT_4X4_1000 this wrapper intentionally publishes decoded=false and id=-1 until a validated 4x4 decoder exists.",
+    "The copied TensorFlow/Keras .h5 regressor and decoder files are recorded but not used by the current ROS Python 3.12 node.",
+    "Corners are currently bounding-box proposal corners, not validated DeepArUco++ refined corners."
+  ]
+}
