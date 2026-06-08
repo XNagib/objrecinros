@@ -17,6 +17,7 @@ venv/
 orbbec_openni/
 experiments/live_metrics/
 experiments/detector_gate_smoke/
+experiments/detector_gate_smoke_corrected/
 experiments/live_overlays/
 experiments/rosbags/
 

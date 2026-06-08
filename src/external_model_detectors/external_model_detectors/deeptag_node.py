@@ -40,7 +40,7 @@ class DeepTagDetectorNode(Node):
         self.declare_parameter("image_topic", "/camera/color/image_raw")
         self.declare_parameter("debug_topic", "/deeptag/debug_image")
         self.declare_parameter("detections_topic", "/deeptag/detections")
-        self.declare_parameter("device", "auto")
+        self.declare_parameter("device", "auto", ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("model_root", "")
         self.declare_parameter("dictionary", "DICT_4X4_1000")
         self.declare_parameter("hamming_dist", 0, ParameterDescriptor(dynamic_typing=True))
@@ -71,6 +71,7 @@ class DeepTagDetectorNode(Node):
 
         self.bridge = CvBridge()
         self.engine, self.torch_device = self._load_engine()
+        self.cuda_available, self.gpu_name = _torch_cuda_status()
         self.frame_count = 0
         self.debug_pub = self.create_publisher(Image, self.debug_topic, 10)
         self.detections_pub = self.create_publisher(ArucoDetections, self.detections_topic, 10)
@@ -85,7 +86,9 @@ class DeepTagDetectorNode(Node):
             "DeepTag detector started: "
             f"image_topic={self.image_topic}, detections_topic={self.detections_topic}, "
             f"debug_topic={self.debug_topic}, model_root={self.model_root}, "
-            f"device={self.device_param}->{self.torch_device}, dictionary={self.dictionary}, "
+            f"device={self.device_param}->{self.torch_device}, "
+            f"torch.cuda.is_available()={self.cuda_available}, gpu={self.gpu_name}, "
+            f"dictionary={self.dictionary}, "
             f"hamming_dist={self.hamming_dist}"
         )
 
@@ -251,3 +254,14 @@ def main(args=None) -> None:
         with suppress(KeyboardInterrupt, Exception):
             if rclpy.ok():
                 rclpy.shutdown()
+
+
+def _torch_cuda_status() -> tuple[bool, str]:
+    try:
+        import torch
+
+        available = bool(torch.cuda.is_available())
+        name = torch.cuda.get_device_name(0) if available else "none"
+        return available, name
+    except Exception as exc:  # noqa: BLE001
+        return False, f"unavailable: {exc}"

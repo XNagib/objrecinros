@@ -64,6 +64,7 @@ class SutArucoNetDetectorNode(Node):
 
         self.bridge = CvBridge()
         self.model = SUTArUcoNet(self.model_dir, device=self.device)
+        self.cuda_available, self.gpu_name = _torch_cuda_status()
         self.detections_pub = self.create_publisher(ArucoDetections, self.detections_topic, 10)
         self.debug_pub = self.create_publisher(Image, self.debug_topic, 10)
         self.frame_count = 0
@@ -78,7 +79,10 @@ class SutArucoNetDetectorNode(Node):
             "SUT-ArUcoNet detector started: "
             f"image_topic={self.image_topic}, detections_topic={self.detections_topic}, "
             f"debug_topic={self.debug_topic}, model_dir={self.model_dir}, device={self.device}, "
-            f"dictionary={self.dictionary}, conf={self.conf}, imgsz={self.imgsz}"
+            f"actual_torch_device={self.model.torch_device}, actual_yolo_device={self.model.yolo_device}, "
+            f"torch.cuda.is_available()={self.cuda_available}, gpu={self.gpu_name}, "
+            f"dictionary={self.dictionary}, conf={self.conf}, iou={self.iou}, "
+            f"imgsz={self.imgsz}, max_hamming={self.max_hamming}"
         )
 
     def image_callback(self, msg: Image) -> None:
@@ -276,6 +280,17 @@ def _image_qos(depth: int) -> QoSProfile:
         depth=max(1, int(depth)),
         reliability=ReliabilityPolicy.BEST_EFFORT,
     )
+
+
+def _torch_cuda_status() -> tuple[bool, str]:
+    try:
+        import torch
+
+        available = bool(torch.cuda.is_available())
+        name = torch.cuda.get_device_name(0) if available else "none"
+        return available, name
+    except Exception as exc:  # noqa: BLE001
+        return False, f"unavailable: {exc}"
 
 
 def main(args=None) -> None:

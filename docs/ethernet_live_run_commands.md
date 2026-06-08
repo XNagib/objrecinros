@@ -465,6 +465,22 @@ For thesis comparison, multiple detectors can run at the same time because their
 
 All detector gate commands, including OpenCV ArUco3, DeepTag, DeepArUco++, rosbag replay, overlay screenshots, and summary export, are in `docs/live_detector_gate.md`.
 
+SUT-ArUcoNet v1 identity for robot deployment:
+
+```text
+Detector project commit: 1730fd31
+Public release commit: fb547c5
+Canonical robot deployment model: D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1
+Robot-local copied model: src/sut_aruconet_detector/models/SUT-ArUcoNet-v1
+Public detector file SHA256: 4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f
+Equivalent research detector file SHA256: 6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df
+Detector tensor SHA256: 72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f
+Max tensor difference: 0.0
+Corner refiner SHA256: 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
+```
+
+Thesis-stable SUT settings are `imgsz:=416 conf:=0.25 iou:=0.5 max_hamming:=0 dictionary:=4x4_1000`. Any `imgsz:=640 conf:=0.10` run is an extra live-tuning run only.
+
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
 Use this mode to run SUT inference on the laptop GPU.
@@ -489,8 +505,27 @@ mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
 ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
   python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
   device:=0 \
-  conf:=0.10 \
+  imgsz:=416 \
+  conf:=0.25 \
+  iou:=0.5 \
+  max_hamming:=0 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_output_dir:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics \
+  log_every_n_frames:=1
+```
+
+Optional SUT live-tuning command. Do not use this as thesis-stable evidence:
+
+```bash
+ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=0 \
   imgsz:=640 \
+  conf:=0.10 \
+  iou:=0.5 \
+  max_hamming:=0 \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
@@ -501,10 +536,13 @@ ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
 Expected detector log:
 
 ```text
+SUT-ArUcoNet detector started: ... actual_torch_device=cuda:0, actual_yolo_device=0, torch.cuda.is_available()=True, gpu=NVIDIA GeForce RTX 5060 Laptop GPU, ...
 SUT frame N: raw_boxes=..., published=..., decoded=..., avg_det_conf=..., avg_dec_conf=..., total_ms=...
 Performance sut_aruconet: detection_msgs=..., logger_delta_ms=..., end_to_end_ms=..., csv=...
 Viewer HUD shows frame_match=exact when boxes are drawn
 ```
+
+For timing evidence, treat the first detector rows as startup/warmup. In the corrected detector gate, the warmed table skips the first two detection rows per detector before calculating mean and p95 timing.
 
 For robot control, do not use stale overlays:
 
@@ -539,8 +577,10 @@ ros2 run --prefix /opt/objrec-ml/bin/python sut_aruconet_detector sut_detector_n
   -p detections_topic:=/sut_aruconet/detections \
   -p debug_topic:=/sut_aruconet/debug_image \
   -p device:=cpu \
-  -p conf:=0.10 \
   -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
   -p log_every_n_frames:=1
 ```
 

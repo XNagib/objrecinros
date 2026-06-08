@@ -26,6 +26,32 @@ DeepArUco++:     /deeparuco/detections
 
 For fair performance comparison, run one detector at a time. Multiple detectors can run together because topics are separate, but they will compete for CPU/GPU and make timing unfair.
 
+Authoritative SUT-ArUcoNet v1 robot identity:
+
+```text
+Detector project commit: 1730fd31
+Public release commit: fb547c5
+Canonical model directory: D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1
+Robot-local copied model: src/sut_aruconet_detector/models/SUT-ArUcoNet-v1
+Public detector file SHA256: 4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f
+Equivalent research detector file SHA256: 6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df
+Detector tensor SHA256: 72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f
+Max tensor difference: 0.0
+Corner refiner SHA256: 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
+```
+
+Thesis-stable SUT settings:
+
+```text
+imgsz=416
+conf=0.25
+iou=0.5
+max_hamming=0
+dictionary=4x4_1000
+```
+
+Any `imgsz=640 conf=0.10` run is an extra live-tuning run only. Do not use it as thesis-stable evidence.
+
 ## 1. Build In WSL
 
 ```bash
@@ -67,22 +93,22 @@ source /opt/ros/jazzy/setup.bash
 source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
 cd /mnt/d/ObjRecinROS/objrecinros_robot
 python scripts/run_detector_still_smoke.py \
-  --device auto \
-  --imgsz 640 \
-  --conf 0.10 \
-  --output-dir experiments/detector_gate_smoke
+  --device 0 \
+  --imgsz 416 \
+  --conf 0.25 \
+  --output-dir experiments/detector_gate_smoke_corrected
 ```
 
 Expected:
 
 ```text
-experiments/detector_gate_smoke/synthetic_4x4_1000_tags.png
-experiments/detector_gate_smoke/sut_aruconet_overlay.png
-experiments/detector_gate_smoke/opencv_aruco_overlay.png
-experiments/detector_gate_smoke/opencv_aruco3_overlay.png
-experiments/detector_gate_smoke/deeptag_overlay.png
-experiments/detector_gate_smoke/deeparuco_overlay.png
-experiments/detector_gate_smoke/detector_still_smoke_summary.json
+experiments/detector_gate_smoke_corrected/synthetic_4x4_1000_tags.png
+experiments/detector_gate_smoke_corrected/sut_aruconet_overlay.png
+experiments/detector_gate_smoke_corrected/opencv_aruco_overlay.png
+experiments/detector_gate_smoke_corrected/opencv_aruco3_overlay.png
+experiments/detector_gate_smoke_corrected/deeptag_overlay.png
+experiments/detector_gate_smoke_corrected/deeparuco_overlay.png
+experiments/detector_gate_smoke_corrected/detector_still_smoke_summary.json
 ```
 
 Interpretation:
@@ -134,18 +160,37 @@ cd /mnt/d/ObjRecinROS/objrecinros_robot
 mkdir -p experiments/live_metrics experiments/live_overlays
 ```
 
-SUT-ArUcoNet v1, green overlay:
+SUT-ArUcoNet v1 thesis-stable run, green overlay:
 
 ```bash
 ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
   python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
   device:=0 \
-  conf:=0.10 \
-  imgsz:=640 \
+  imgsz:=416 \
+  conf:=0.25 \
+  iou:=0.5 \
+  max_hamming:=0 \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
-  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/sut_aruconet_laptop.csv \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/sut_aruconet_laptop_stable_corrected.csv \
+  log_every_n_frames:=1
+```
+
+Optional SUT live-tuning run, not thesis-stable evidence:
+
+```bash
+ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=0 \
+  imgsz:=640 \
+  conf:=0.10 \
+  iou:=0.5 \
+  max_hamming:=0 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/sut_aruconet_laptop_tuning_640_conf010.csv \
   log_every_n_frames:=1
 ```
 
@@ -158,7 +203,7 @@ ros2 launch opencv_aruco_detector opencv_aruco_live.launch.py \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
-  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco_laptop.csv \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco_laptop_corrected.csv \
   log_every_n_frames:=1
 ```
 
@@ -171,7 +216,7 @@ ros2 launch opencv_aruco_detector opencv_aruco3_live.launch.py \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
-  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco3_laptop.csv \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/opencv_aruco3_laptop_corrected.csv \
   log_every_n_frames:=1
 ```
 
@@ -180,13 +225,13 @@ DeepTag, orange overlay:
 ```bash
 ros2 launch external_model_detectors deeptag_live.launch.py \
   python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
-  device:=auto \
+  device:=0 \
   dictionary:=DICT_4X4_1000 \
   hamming_dist:=0 \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
-  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeptag_laptop.csv \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeptag_laptop_corrected.csv \
   log_every_n_frames:=1
 ```
 
@@ -195,14 +240,14 @@ DeepArUco++, magenta overlay:
 ```bash
 ros2 launch external_model_detectors deeparuco_live.launch.py \
   python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
-  device:=auto \
+  device:=0 \
   dictionary:=DICT_4X4_1000 \
   imgsz:=640 \
   conf:=0.03 \
   max_detection_age_sec:=0.5 \
   require_matching_stamp:=true \
   enable_performance_logger:=true \
-  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeparuco_laptop.csv \
+  performance_csv_path:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics/deeparuco_laptop_corrected.csv \
   log_every_n_frames:=1
 ```
 
@@ -218,11 +263,11 @@ ros2 topic echo --once DETECTION_TOPIC perception_msgs/msg/ArucoDetections retur
 Save one overlay screenshot while each detector is running:
 
 ```bash
-python scripts/save_ros_image_once.py --topic /sut_aruconet/debug_image --output experiments/live_overlays/sut_aruconet_laptop.png
-python scripts/save_ros_image_once.py --topic /opencv_aruco/debug_image --output experiments/live_overlays/opencv_aruco_laptop.png
-python scripts/save_ros_image_once.py --topic /opencv_aruco3/debug_image --output experiments/live_overlays/opencv_aruco3_laptop.png
-python scripts/save_ros_image_once.py --topic /deeptag/debug_image --output experiments/live_overlays/deeptag_laptop.png
-python scripts/save_ros_image_once.py --topic /deeparuco/debug_image --output experiments/live_overlays/deeparuco_laptop.png
+python scripts/save_ros_image_once.py --topic /sut_aruconet/debug_image --output experiments/live_overlays/sut_aruconet_laptop_corrected.png
+python scripts/save_ros_image_once.py --topic /opencv_aruco/debug_image --output experiments/live_overlays/opencv_aruco_laptop_corrected.png
+python scripts/save_ros_image_once.py --topic /opencv_aruco3/debug_image --output experiments/live_overlays/opencv_aruco3_laptop_corrected.png
+python scripts/save_ros_image_once.py --topic /deeptag/debug_image --output experiments/live_overlays/deeptag_laptop_corrected.png
+python scripts/save_ros_image_once.py --topic /deeparuco/debug_image --output experiments/live_overlays/deeparuco_laptop_corrected.png
 ```
 
 ## 5. Pi Detector Runs
@@ -252,8 +297,10 @@ ros2 run --prefix /opt/objrec-ml/bin/python sut_aruconet_detector sut_detector_n
   -p detections_topic:=/sut_aruconet/detections \
   -p debug_topic:=/sut_aruconet/debug_image \
   -p device:=cpu \
-  -p conf:=0.10 \
   -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
   -p log_every_n_frames:=1
 ```
 
@@ -406,10 +453,21 @@ python scripts/summarize_detector_metrics.py \
   --output-csv experiments/live_metrics/detector_summary.csv
 ```
 
+To exclude cold-start and startup queued-frame rows per detector:
+
+```bash
+python scripts/summarize_detector_metrics.py \
+  --input-dir experiments/live_metrics \
+  --glob "*corrected.csv" \
+  --skip-first-per-detector 2 \
+  --output-csv experiments/live_metrics/live_detector_gate_corrected_warmed_summary.csv
+```
+
 Expected table fields:
 
 ```text
 frames_processed
+warmup_rows_skipped
 detections_count
 decoded_count
 matched_timestamp_ratio

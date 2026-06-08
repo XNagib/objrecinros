@@ -13,6 +13,7 @@ def main() -> int:
     parser.add_argument("--input-dir", default="experiments/live_metrics")
     parser.add_argument("--glob", default="*.csv")
     parser.add_argument("--output-csv", default="experiments/live_metrics/detector_summary.csv")
+    parser.add_argument("--skip-first-per-detector", type=int, default=0)
     args = parser.parse_args()
 
     input_dir = Path(args.input_dir).expanduser()
@@ -27,12 +28,16 @@ def main() -> int:
 
     summary_rows = []
     for detector, rows in sorted(rows_by_detector.items()):
+        original_frames = len(rows)
+        warmup_skipped = min(max(0, args.skip_first_per_detector), original_frames)
+        rows = rows[warmup_skipped:]
         frames = len(rows)
         detections = sum(to_int(row.get("detections_count")) for row in rows)
         decoded = sum(to_int(row.get("decoded_count")) for row in rows)
         matched = sum(1 for row in rows if str(row.get("matched_image", "")).lower() == "true")
         summary_rows.append({
             "detector_name": detector,
+            "warmup_rows_skipped": warmup_skipped,
             "frames_processed": frames,
             "detections_count": detections,
             "decoded_count": decoded,
@@ -49,6 +54,7 @@ def main() -> int:
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
         "detector_name",
+        "warmup_rows_skipped",
         "frames_processed",
         "detections_count",
         "decoded_count",

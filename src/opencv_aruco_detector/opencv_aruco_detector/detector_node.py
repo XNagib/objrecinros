@@ -125,7 +125,7 @@ class OpenCvArucoDetectorNode(Node):
             det.callback_ms = float(callback_ms)
 
         self.detections_pub.publish(detections_msg)
-        _draw_debug_hud(debug, ids_list, detect_ms, callback_ms, end_to_end_ms)
+        _draw_debug_hud(debug, self._detector_label(), ids_list, detect_ms, callback_ms, end_to_end_ms)
         debug_msg = self.bridge.cv2_to_imgmsg(debug, encoding="bgr8")
         debug_msg.header = msg.header
         self.debug_pub.publish(debug_msg)
@@ -139,9 +139,13 @@ class OpenCvArucoDetectorNode(Node):
                 f"end_to_end_ms={end_to_end_ms:.1f}"
             )
 
+    def _detector_label(self) -> str:
+        return "OpenCV ArUco3" if self.use_aruco3 else "OpenCV ArUco"
+
 
 def _draw_debug_hud(
     image: np.ndarray,
+    detector_label: str,
     ids_list: list[int],
     detect_ms: float,
     callback_ms: float,
@@ -149,7 +153,7 @@ def _draw_debug_hud(
 ) -> None:
     ids_text = ",".join(map(str, ids_list)) if ids_list else "none"
     lines = [
-        "OpenCV ArUco",
+        detector_label,
         f"ids={ids_text}",
         f"detect={detect_ms:.1f}ms callback={callback_ms:.1f}ms e2e={end_to_end_ms:.1f}ms",
     ]

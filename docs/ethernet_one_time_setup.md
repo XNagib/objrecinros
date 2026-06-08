@@ -17,6 +17,29 @@ ROS_DOMAIN_ID: 23
 GitHub repo: https://github.com/XNagib/objrecinros.git
 ```
 
+Authoritative SUT-ArUcoNet v1 robot model identity:
+
+```text
+Detector project commit: 1730fd31
+Public release commit: fb547c5
+Canonical robot deployment model: D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1
+Public detector file SHA256: 4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f
+Equivalent research detector file SHA256: 6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df
+Detector tensor SHA256: 72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f
+Max tensor difference: 0.0
+Corner refiner SHA256: 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
+```
+
+Thesis-stable SUT runtime settings:
+
+```text
+imgsz=416
+conf=0.25
+iou=0.5
+max_hamming=0
+dictionary=4x4_1000
+```
+
 Use the commands below to discover current IPs. Substitute your discovered addresses anywhere the examples appear.
 
 ## 0. Discover Current IP Addresses
@@ -326,6 +349,22 @@ Verify the custom message:
 ros2 interface show perception_msgs/msg/ArucoDetection
 ```
 
+Verify the robot-local copied SUT model identity:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+sha256sum \
+  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt \
+  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt
+```
+
+Expected:
+
+```text
+4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt
+8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt
+```
+
 ## 5. Pi One-Time Static Ethernet Setup
 
 Run on the Pi host, not inside Docker.
@@ -581,7 +620,7 @@ from sut_aruconet import SUTArUcoNet
 
 model_dir = Path(get_package_share_directory("sut_aruconet_detector")) / "models" / "SUT-ArUcoNet-v1"
 model = SUTArUcoNet(model_dir, device="cpu")
-result = model.detect_image(np.zeros((480, 640, 3), dtype=np.uint8), imgsz=416, conf=0.10)
+result = model.detect_image(np.zeros((480, 640, 3), dtype=np.uint8), imgsz=416, conf=0.25, iou=0.5, max_hamming=0)
 print(result["detections"], result["runtime_ms"])
 PY
 ```
