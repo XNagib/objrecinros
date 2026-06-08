@@ -24,6 +24,7 @@ experiments/pi_live_overlays/
 experiments/navigation_gate_1/
 experiments/navigation_gate_2/
 experiments/navigation_gate_2_5/
+experiments/navigation_gate_3/
 experiments/rosbags/
 
 .DS_Store

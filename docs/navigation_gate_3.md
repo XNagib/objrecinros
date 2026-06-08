@@ -1,0 +1,315 @@
+# Navigation Gate 3: First Motion Validation, Staged Safely
+
+Gate 3 validates that the motion controller can publish positive commands only after all dry-run interlocks are intentionally released.
+
+Status:
+
+```text
+Gate 3 Part A isolated /cmd_vel_test validation passed.
+Gate 3 Part B real /cmd_vel wheels-lifted validation is documented but not run by Codex.
+Floor driving is not started.
+```
+
+## Safety Rule
+
+Do not run this gate on the floor.
+
+Part A uses:
+
+```text
+ROS_DOMAIN_ID=88
+cmd_vel_topic=/cmd_vel_test
+CYCLONEDDS_URI unset
+```
+
+That keeps the test off the live robot graph and prevents publishing to real `/cmd_vel`.
+
+Part B uses real `/cmd_vel` only after the robot is lifted or physically blocked.
+
+## Common WSL Setup
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+```
+
+## Part A: Isolated Positive Command Test
+
+Use an isolated ROS domain and remap the controller output to `/cmd_vel_test`.
+
+Terminal 1:
+
+```bash
+export ROS_DOMAIN_ID=88
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset CYCLONEDDS_URI
+
+mkdir -p experiments/navigation_gate_3
+
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  cmd_vel_topic:=/cmd_vel_test \
+  motion_enabled:=true \
+  controller_dry_run:=false \
+  max_linear_speed:=0.04 \
+  max_angular_speed:=0.15 \
+  status_timeout_sec:=0.75 \
+  publish_period_sec:=0.1 \
+  log_every_n_commands:=1
+```
+
+Expected startup warning:
+
+```text
+REAL MOTION ENABLED. Verify the robot is safe before continuing.
+```
+
+This is acceptable in Part A because the topic is `/cmd_vel_test` on isolated `ROS_DOMAIN_ID=88`, not real `/cmd_vel`.
+
+Terminal 2, approach command:
+
+```bash
+export ROS_DOMAIN_ID=88
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset CYCLONEDDS_URI
+
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"tag_visible\",\"proposed_action\":\"approach\",\"dry_run\":false}'}"
+
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+linear:
+  x: 0.04
+angular:
+  z: 0.0
+```
+
+Rotate search command:
+
+```bash
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"searching\",\"proposed_action\":\"rotate_search\",\"dry_run\":false}'}"
+
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+linear:
+  x: 0.0
+angular:
+  z: 0.15
+```
+
+Target found stop:
+
+```bash
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"target_found\",\"proposed_action\":\"stop\",\"dry_run\":false}'}"
+
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+linear:
+  x: 0.0
+angular:
+  z: 0.0
+```
+
+Timeout stop:
+
+```bash
+sleep 2
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+linear:
+  x: 0.0
+angular:
+  z: 0.0
+```
+
+Save logs:
+
+```bash
+grep -E "Room motion controller started|REAL MOTION|Motion safety" \
+  experiments/navigation_gate_3/part_a_controller.log \
+  > experiments/navigation_gate_3/part_a_controller_motion_safety_lines.txt
+```
+
+Generated experiment logs are ignored by Git.
+
+## Observed Part A Result
+
+Observed on 2026-06-08 using isolated `ROS_DOMAIN_ID=88` and `/cmd_vel_test`:
+
+```text
+approach:      expected linear.x=0.04 angular.z=0.0, observed max linear.x=0.04 angular.z=0.0
+rotate_search: expected linear.x=0.0 angular.z=0.15, observed max linear.x=0.0 angular.z=0.15
+target_found:  expected zero, observed zero
+timeout:       expected zero, observed zero
+```
+
+Saved local logs:
+
+```text
+experiments/navigation_gate_3/part_a_controller.log
+experiments/navigation_gate_3/part_a_controller_motion_safety_lines.txt
+experiments/navigation_gate_3/part_a_cmd_vel_test_summary.json
+```
+
+## Part B: Wheels-Lifted Real /cmd_vel Test
+
+This part is intentionally not automated. Run it only after Part A passes and the robot is physically safe.
+
+Physical preconditions:
+
+```text
+Robot wheels lifted or robot physically blocked.
+Clear access to power cut-off.
+No floor driving.
+Only one motion controller is running.
+Only one robot base driver is subscribed to /cmd_vel.
+```
+
+Use the active live ROS domain, usually:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+```
+
+Before publishing real `/cmd_vel`, inspect subscribers:
+
+```bash
+ros2 topic info -v /cmd_vel
+ros2 node list --no-daemon
+```
+
+Expected:
+
+```text
+Exactly the intended robot base driver subscribes to /cmd_vel.
+No old motion controller from another terminal is still running.
+```
+
+Start the controller on real `/cmd_vel` only after the robot is lifted or blocked:
+
+```bash
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  cmd_vel_topic:=/cmd_vel \
+  motion_enabled:=true \
+  controller_dry_run:=false \
+  max_linear_speed:=0.04 \
+  max_angular_speed:=0.15 \
+  status_timeout_sec:=0.75 \
+  publish_period_sec:=0.1 \
+  log_every_n_commands:=1
+```
+
+In another terminal, test short approach:
+
+```bash
+ros2 topic pub --rate 10 --times 10 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"tag_visible\",\"proposed_action\":\"approach\",\"dry_run\":false}'}"
+```
+
+Expected:
+
+```text
+Wheels turn forward slowly for about 1 second.
+Controller log shows published_linear=0.040 and published_angular=0.000.
+```
+
+Test short rotate:
+
+```bash
+ros2 topic pub --rate 10 --times 10 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"searching\",\"proposed_action\":\"rotate_search\",\"dry_run\":false}'}"
+```
+
+Expected:
+
+```text
+Wheels rotate the base slowly for about 1 second.
+Controller log shows published_linear=0.000 and published_angular=0.150.
+```
+
+Test explicit stop:
+
+```bash
+ros2 topic pub --once /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"target_found\",\"proposed_action\":\"stop\",\"dry_run\":false}'}"
+```
+
+Expected:
+
+```text
+Wheels stop immediately.
+Controller log shows published_linear=0.000 and published_angular=0.000.
+```
+
+Test timeout stop:
+
+```bash
+sleep 2
+ros2 topic echo --once /cmd_vel geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+Wheels remain stopped.
+/cmd_vel is zero.
+Controller log shows zero_reason=watchdog_timeout.
+```
+
+Emergency stop commands:
+
+```bash
+ros2 topic pub --once /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"target_found\",\"proposed_action\":\"stop\",\"dry_run\":false}'}"
+```
+
+Then stop the controller with `Ctrl+C`.
+
+## Gate Pass Criteria
+
+Gate 3 passes only when:
+
+```text
+Part A /cmd_vel_test approach publishes linear.x=0.04 and angular.z=0.0.
+Part A /cmd_vel_test rotate_search publishes linear.x=0.0 and angular.z=0.15.
+Part A target_found publishes zero.
+Part A timeout publishes zero.
+Part B wheels-lifted real /cmd_vel confirms actual wheel direction and stop behavior.
+Floor driving is not started.
+```
+
+Current status:
+
+```text
+Part A: passed.
+Part B: pending manual wheels-lifted validation.
+Floor driving: not started.
+```

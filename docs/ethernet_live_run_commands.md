@@ -978,3 +978,67 @@ state/proposed_action allows motion
 If the navigator status has `dry_run=true`, or if `dry_run` is missing/invalid, `/cmd_vel` stays zero even when the controller was launched with `motion_enabled:=true controller_dry_run:=false`.
 
 Do not set both `motion_enabled:=true` and `controller_dry_run:=false` until the physical robot motion gate is explicitly started and the navigator status is intentionally switched to `dry_run=false`.
+
+## 15. Navigation Gate 3 First Motion Validation
+
+Gate 3 starts with an isolated positive command test. It does not use real `/cmd_vel`.
+
+Use the full command set in `docs/navigation_gate_3.md`.
+
+Part A isolated test:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+
+export ROS_DOMAIN_ID=88
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset CYCLONEDDS_URI
+
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  cmd_vel_topic:=/cmd_vel_test \
+  motion_enabled:=true \
+  controller_dry_run:=false \
+  max_linear_speed:=0.04 \
+  max_angular_speed:=0.15 \
+  status_timeout_sec:=0.75 \
+  publish_period_sec:=0.1 \
+  log_every_n_commands:=1
+```
+
+In another isolated-domain terminal, publish test statuses:
+
+```bash
+export ROS_DOMAIN_ID=88
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+unset CYCLONEDDS_URI
+
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"tag_visible\",\"proposed_action\":\"approach\",\"dry_run\":false}'}"
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"searching\",\"proposed_action\":\"rotate_search\",\"dry_run\":false}'}"
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+
+ros2 topic pub --rate 10 --times 15 /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"target_found\",\"proposed_action\":\"stop\",\"dry_run\":false}'}"
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+
+sleep 2
+ros2 topic echo --once /cmd_vel_test geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+approach: linear.x=0.04, angular.z=0.0
+rotate_search: linear.x=0.0, angular.z=0.15
+target_found: zero
+timeout: zero
+```
+
+Part B real `/cmd_vel` is wheels-lifted or physically blocked only. Do not run it on the floor.
