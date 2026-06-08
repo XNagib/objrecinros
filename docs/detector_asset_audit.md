@@ -44,6 +44,8 @@ detect_scale=None
 
 DeepTag's default `aruco_codebook.txt` is not used for `DICT_4X4_1000`.
 
+The final validation codebook is protected in Git with `.gitattributes` using `-text` so line-ending normalization cannot change its byte hash on Linux/Pi checkouts.
+
 The ROS wrapper verifies these hashes at startup:
 
 ```text
