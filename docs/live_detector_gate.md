@@ -446,7 +446,7 @@ experiments/pi_live_overlays/deeptag_pi_cpu.png
 experiments/pi_live_overlays/deeparuco_pi_cpu.png
 ```
 
-Navigation remains blocked by design until the detector placement decision is made from the laptop-vs-Pi evidence.
+Detector navigation dry run passed after this detector gate. Autonomous motion is not started.
 
 ## 6. Record One Camera Rosbag
 

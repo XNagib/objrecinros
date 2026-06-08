@@ -2,7 +2,7 @@
 
 Use this gate after the detector gate and before any autonomous motion.
 
-Navigation status: dry-run only. No real `/cmd_vel` is published by this gate.
+Navigation Gate 1 status: detector navigation dry run passed. Autonomous motion is not started.
 
 Allowed detector topics:
 

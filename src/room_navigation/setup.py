@@ -26,6 +26,7 @@ setup(
     entry_points={
         "console_scripts": [
             "room_tag_navigator = room_navigation.room_tag_navigator_node:main",
+            "room_motion_controller = room_navigation.room_motion_controller_node:main",
         ],
     },
 )

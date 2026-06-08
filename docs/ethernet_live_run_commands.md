@@ -507,7 +507,7 @@ DeepArUco++ Pi CPU: 359.550 ms mean detect, detection-only
 DeepTag Pi CPU: no detections on the live stream, diagnostic only
 ```
 
-Use `docs/live_detector_gate_status.md` for the full Pi results table. Navigation is still not started.
+Use `docs/live_detector_gate_status.md` for the full Pi results table. Detector navigation dry run passed; autonomous motion is not started.
 
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
@@ -893,3 +893,73 @@ state is searching, no_detection, tag_visible, target_found, or stale
 current_room_name is set only after stable_frames consecutive detections
 DeepTag and DeepArUco++ are not used for navigation
 ```
+
+## 14. Navigation Gate 2 Motion Safety Dry Run
+
+Navigation Gate 2 adds `/cmd_vel` safety scaffolding. Defaults are safe:
+
+```text
+motion_enabled=false
+dry_run=true
+max_linear_speed=0.04 m/s
+max_angular_speed=0.15 rad/s
+```
+
+With defaults, `/cmd_vel` exists but every published Twist is zero.
+
+Use the full command set in `docs/navigation_gate_2.md`.
+
+Controller-only watchdog test:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  motion_enabled:=false \
+  dry_run:=true
+```
+
+Echo `/cmd_vel`:
+
+```bash
+ros2 topic echo --once /cmd_vel geometry_msgs/msg/Twist
+```
+
+Expected:
+
+```text
+linear.x: 0.0
+angular.z: 0.0
+```
+
+SUT detector + navigator + motion safety dry run:
+
+```bash
+ros2 launch room_navigation sut_navigation_motion_safety_dry_run.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=0 \
+  imgsz:=416 \
+  conf:=0.25 \
+  iou:=0.5 \
+  max_hamming:=0 \
+  target_tag_id:=826 \
+  motion_enabled:=false \
+  dry_run:=true
+```
+
+OpenCV baseline + navigator + motion safety dry run:
+
+```bash
+ros2 launch room_navigation opencv_navigation_motion_safety_dry_run.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  target_tag_id:=826 \
+  motion_enabled:=false \
+  dry_run:=true
+```
+
+Do not set both `motion_enabled:=true` and `dry_run:=false` until the physical robot motion gate is explicitly started.

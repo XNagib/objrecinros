@@ -2,7 +2,7 @@
 
 Date: 2026-06-08
 
-Navigation status: not started. This gate is detector integration only.
+Navigation status: detector navigation dry run passed. Autonomous motion is not started.
 
 Robot repo rule: integration-only. Detector/model algorithms are not implemented or modified here. See `docs/detector_asset_audit.md` for copied asset hashes, source paths, source commits, and DeepTag final adapter smoke status.
 
@@ -150,7 +150,7 @@ OpenCV ArUco: passed as the strongest Pi-side real-time CPU baseline.
 OpenCV ArUco3: not a true ArUco3 result on this Pi OpenCV build; treat as fallback baseline.
 DeepTag: runnable integration smoke only; no live detection/decode claim from this Pi gate.
 DeepArUco++: runnable diagnostic detection-only; no decoded-ID claim for 4x4_1000.
-Navigation remains not started.
+Detector navigation dry run passed after this detector gate. Autonomous motion is not started.
 ```
 
 ## Diagnostic Decisions
