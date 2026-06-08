@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>room_navigation</name>
+  <version>0.0.1</version>
+  <description>Dry-run room/tag navigation decision layer for ObjRecInROS.</description>
+  <maintainer email="khnagib93@gmail.com">Nagib</maintainer>
+  <license>AGPL-3.0</license>
+
+  <depend>ament_index_python</depend>
+  <depend>perception_msgs</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+
+  <exec_depend>opencv_aruco_detector</exec_depend>
+  <exec_depend>sut_aruconet_detector</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -21,6 +21,7 @@ experiments/detector_gate_smoke/
 experiments/detector_gate_smoke_corrected/
 experiments/live_overlays/
 experiments/pi_live_overlays/
+experiments/navigation_gate_1/
 experiments/rosbags/
 
 .DS_Store

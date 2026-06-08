@@ -837,3 +837,59 @@ logger_arrival_delta_ms
 avg_det_conf
 avg_dec_conf
 ```
+
+## 13. Navigation Gate 1 Dry Run
+
+Navigation Gate 1 is perception and decision only. It does not publish real `/cmd_vel`.
+
+Use the full command set in `docs/navigation_gate_1.md`.
+
+Primary SUT dry-run command in WSL:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+ros2 launch room_navigation laptop_sut_room_navigation_dry_run.launch.py \
+  python_prefix:=/mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  device:=0 \
+  imgsz:=416 \
+  conf:=0.25 \
+  iou:=0.5 \
+  max_hamming:=0 \
+  target_tag_id:=826 \
+  stable_frames:=3 \
+  max_detection_age_sec:=1.5 \
+  dry_run:=true
+```
+
+OpenCV baseline dry-run command in WSL:
+
+```bash
+ros2 launch room_navigation opencv_room_navigation_dry_run.launch.py \
+  dictionary:=DICT_4X4_1000 \
+  target_tag_id:=826 \
+  stable_frames:=3 \
+  max_detection_age_sec:=1.5 \
+  dry_run:=true
+```
+
+Echo the navigation status:
+
+```bash
+ros2 topic echo --full-length /room_navigation/status std_msgs/msg/String
+```
+
+Expected:
+
+```text
+status JSON shows dry_run=true
+state is searching, no_detection, tag_visible, target_found, or stale
+current_room_name is set only after stable_frames consecutive detections
+DeepTag and DeepArUco++ are not used for navigation
+```

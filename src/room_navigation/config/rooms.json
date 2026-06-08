@@ -1,0 +1,20 @@
+{
+  "description": "Dry-run room/tag map for Navigation Gate 1. Replace placeholder room names with the final robot room map before autonomous navigation.",
+  "default_target_tag_id": 826,
+  "tags": [
+    {
+      "id": 825,
+      "room_name": "Room 825",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Observed during live detector gate; placeholder room name."
+    },
+    {
+      "id": 826,
+      "room_name": "Room 826",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Observed during live detector gate; example target tag for dry-run validation."
+    }
+  ]
+}

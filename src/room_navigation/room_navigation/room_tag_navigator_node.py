@@ -1,0 +1,426 @@
+from __future__ import annotations
+
+from collections import deque
+from contextlib import suppress
+from dataclasses import dataclass
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+from ament_index_python.packages import get_package_share_directory
+from rcl_interfaces.msg import ParameterDescriptor
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+from perception_msgs.msg import ArucoDetection, ArucoDetections
+
+
+VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search"}
+VALID_STATES = {"searching", "tag_visible", "target_found", "stale", "no_detection"}
+
+
+@dataclass(frozen=True)
+class RoomTag:
+    tag_id: int
+    room_name: str
+    target_tag_id: int | None = None
+    target_room_name: str | None = None
+    notes: str = ""
+
+
+@dataclass
+class Candidate:
+    detection: ArucoDetection
+    area_px: float
+    area_ratio: float
+    pose_distance_m: float | None
+    selection_metric: float
+    selection_mode: str
+
+
+class RoomTagNavigatorNode(Node):
+    def __init__(self) -> None:
+        super().__init__("room_tag_navigator")
+
+        self.declare_parameter("detections_topic", "/sut_aruconet/detections")
+        self.declare_parameter("status_topic", "/room_navigation/status")
+        self.declare_parameter("config_file", "")
+        self.declare_parameter("target_tag_id", -1, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("stable_frames", 3, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("max_detection_age_sec", 1.5, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("max_inter_detection_gap_sec", 2.5, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("publish_period_sec", 1.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("dry_run", True, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("log_every_n_status", 1, ParameterDescriptor(dynamic_typing=True))
+
+        self.detections_topic = str(self.get_parameter("detections_topic").value)
+        self.status_topic = str(self.get_parameter("status_topic").value)
+        self.target_tag_id_param = _param_int(self.get_parameter("target_tag_id").value)
+        self.stable_frames = max(1, _param_int(self.get_parameter("stable_frames").value))
+        self.max_detection_age_sec = max(0.0, _param_float(self.get_parameter("max_detection_age_sec").value))
+        self.max_inter_detection_gap_sec = max(
+            0.0,
+            _param_float(self.get_parameter("max_inter_detection_gap_sec").value),
+        )
+        self.publish_period_sec = max(0.1, _param_float(self.get_parameter("publish_period_sec").value))
+        self.dry_run = _param_bool(self.get_parameter("dry_run").value)
+        self.log_every_n_status = _param_int(self.get_parameter("log_every_n_status").value)
+
+        self.config_file = self._resolve_config_file()
+        self.rooms, self.default_target_tag_id = self._load_rooms(self.config_file)
+        if self.target_tag_id_param >= 0:
+            self.default_target_tag_id = self.target_tag_id_param
+
+        self.visible_history: deque[int] = deque(maxlen=self.stable_frames)
+        self.current_tag_id: int | None = None
+        self.status_count = 0
+        self.last_status: dict[str, Any] | None = None
+        self.last_detection_msg: ArucoDetections | None = None
+        self.last_msg_received_ros_ns: int | None = None
+        self.last_fresh_candidate_ros_ns: int | None = None
+
+        self.status_pub = self.create_publisher(String, self.status_topic, 10)
+        self.sub = self.create_subscription(ArucoDetections, self.detections_topic, self.detections_callback, 10)
+        self.timer = self.create_timer(self.publish_period_sec, self.timer_callback)
+
+        self.get_logger().info(
+            "Room tag navigator started: "
+            f"detections_topic={self.detections_topic}, status_topic={self.status_topic}, "
+            f"config_file={self.config_file}, target_tag_id={self.default_target_tag_id}, "
+            f"stable_frames={self.stable_frames}, max_detection_age_sec={self.max_detection_age_sec}, "
+            f"max_inter_detection_gap_sec={self.max_inter_detection_gap_sec}, "
+            f"dry_run={self.dry_run}"
+        )
+        if not self.dry_run:
+            self.get_logger().warning(
+                "dry_run is false, but Navigation Gate 1 does not publish /cmd_vel. "
+                "This node only publishes decision status."
+            )
+
+    def detections_callback(self, msg: ArucoDetections) -> None:
+        self.last_detection_msg = msg
+        self.last_msg_received_ros_ns = self.get_clock().now().nanoseconds
+        status = self._status_from_detections(msg)
+        self._publish_status(status)
+
+    def timer_callback(self) -> None:
+        if self.last_detection_msg is None:
+            self._publish_status(self._base_status("searching", "rotate_search"))
+            return
+
+        if self._message_age_state(self.last_detection_msg) == "stale":
+            status = self._base_status("stale", "stop", self.last_detection_msg)
+            status["reason"] = "latest detection message exceeded max_detection_age_sec"
+            self._publish_status(status)
+
+    def _status_from_detections(self, msg: ArucoDetections) -> dict[str, Any]:
+        age_state = self._message_age_state(msg)
+        if age_state == "stale":
+            status = self._base_status("stale", "stop", msg)
+            status["reason"] = "detection header stamp is stale or from the future"
+            return status
+
+        decoded_candidates = self._decoded_candidates(msg)
+        if not decoded_candidates:
+            self.visible_history.clear()
+            self.current_tag_id = None
+            status = self._base_status("no_detection", "rotate_search", msg)
+            status["reason"] = "no decoded detections in selected detector message"
+            return status
+
+        nearest = self._select_nearest_candidate(decoded_candidates)
+        nearest_id = int(nearest.detection.id)
+        self._reset_stability_if_gap_exceeded()
+        self.visible_history.append(nearest_id)
+        self.last_fresh_candidate_ros_ns = self.get_clock().now().nanoseconds
+        stable = self._is_stable(nearest_id)
+        if stable:
+            self.current_tag_id = nearest_id
+        else:
+            self.current_tag_id = None
+
+        nearest_room = self._room_for_tag(nearest_id)
+        target_id, target_room_name = self._target_for_room(nearest_room)
+        target_found = stable and target_id is not None and nearest_id == target_id
+
+        if target_found:
+            state = "target_found"
+            action = "stop"
+        elif stable:
+            state = "tag_visible"
+            action = "approach"
+        else:
+            state = "tag_visible"
+            action = "continue_search"
+
+        status = self._base_status(state, action, msg)
+        status.update({
+            "nearest_tag_id": nearest_id,
+            "nearest_room_name": nearest_room.room_name,
+            "current_tag_id": nearest_id if stable else None,
+            "current_room_name": nearest_room.room_name if stable else None,
+            "target_tag_id": target_id,
+            "target_room_name": target_room_name,
+            "stable": stable,
+            "stable_count": self._stable_count(nearest_id),
+            "stable_frames_required": self.stable_frames,
+            "selection_mode": nearest.selection_mode,
+            "selection_metric": _round_or_none(nearest.selection_metric),
+            "area_px": _round_or_none(nearest.area_px),
+            "area_ratio": _round_or_none(nearest.area_ratio),
+            "pose_distance_m": _round_or_none(nearest.pose_distance_m),
+            "detection_confidence": _round_or_none(float(nearest.detection.detection_confidence)),
+            "decoder_confidence": _round_or_none(float(nearest.detection.decoder_confidence)),
+            "notes": nearest_room.notes,
+        })
+        return status
+
+    def _base_status(
+        self,
+        state: str,
+        proposed_action: str,
+        msg: ArucoDetections | None = None,
+    ) -> dict[str, Any]:
+        if state not in VALID_STATES:
+            raise ValueError(f"invalid navigation state: {state}")
+        if proposed_action not in VALID_ACTIONS:
+            raise ValueError(f"invalid proposed action: {proposed_action}")
+
+        now_ns = self.get_clock().now().nanoseconds
+        current_tag_id = self.current_tag_id if state not in {"stale", "searching", "no_detection"} else None
+        status: dict[str, Any] = {
+            "state": state,
+            "proposed_action": proposed_action,
+            "dry_run": self.dry_run,
+            "detections_topic": self.detections_topic,
+            "status_topic": self.status_topic,
+            "nearest_tag_id": None,
+            "nearest_room_name": None,
+            "current_tag_id": current_tag_id,
+            "current_room_name": self._room_name_or_none(current_tag_id),
+            "target_tag_id": self.default_target_tag_id,
+            "target_room_name": self._room_name_or_none(self.default_target_tag_id),
+            "stable": False,
+            "stable_count": 0,
+            "stable_frames_required": self.stable_frames,
+            "selection_mode": None,
+            "selection_metric": None,
+            "area_px": None,
+            "area_ratio": None,
+            "pose_distance_m": None,
+            "message_age_ms": None,
+            "decoded_count": 0,
+            "detections_count": 0,
+            "image_width": 0,
+            "image_height": 0,
+            "header_stamp_sec": None,
+            "header_stamp_nanosec": None,
+            "frame_id": "",
+            "node_time_ns": now_ns,
+        }
+        if msg is not None:
+            stamp_ns = _stamp_ns(msg.header.stamp)
+            status.update({
+                "message_age_ms": _round_or_none((now_ns - stamp_ns) / 1_000_000.0),
+                "decoded_count": sum(1 for det in msg.detections if bool(det.decoded) and int(det.id) >= 0),
+                "detections_count": len(msg.detections),
+                "image_width": int(msg.image_width),
+                "image_height": int(msg.image_height),
+                "header_stamp_sec": int(msg.header.stamp.sec),
+                "header_stamp_nanosec": int(msg.header.stamp.nanosec),
+                "frame_id": str(msg.header.frame_id),
+            })
+        return status
+
+    def _publish_status(self, status: dict[str, Any]) -> None:
+        self.status_count += 1
+        self.last_status = status
+        msg = String()
+        msg.data = json.dumps(status, sort_keys=True, separators=(",", ":"))
+        self.status_pub.publish(msg)
+
+        if self.log_every_n_status > 0 and self.status_count % self.log_every_n_status == 0:
+            self.get_logger().info(
+                "Room decision: "
+                f"state={status['state']}, action={status['proposed_action']}, "
+                f"nearest={status.get('nearest_tag_id')}/{status.get('nearest_room_name')}, "
+                f"current={status.get('current_tag_id')}/{status.get('current_room_name')}, "
+                f"target={status.get('target_tag_id')}/{status.get('target_room_name')}, "
+                f"stable={status.get('stable')}, mode={status.get('selection_mode')}, "
+                f"metric={status.get('selection_metric')}, dry_run={self.dry_run}"
+            )
+
+    def _message_age_state(self, msg: ArucoDetections) -> str:
+        if msg.header.stamp.sec == 0 and msg.header.stamp.nanosec == 0:
+            return "fresh"
+        now_ns = self.get_clock().now().nanoseconds
+        stamp_ns = _stamp_ns(msg.header.stamp)
+        age_sec = (now_ns - stamp_ns) / 1_000_000_000.0
+        if age_sec > self.max_detection_age_sec or age_sec < -self.max_detection_age_sec:
+            return "stale"
+        return "fresh"
+
+    def _decoded_candidates(self, msg: ArucoDetections) -> list[Candidate]:
+        image_area = float(max(1, int(msg.image_width) * int(msg.image_height)))
+        candidates: list[Candidate] = []
+        for det in msg.detections:
+            if not bool(det.decoded) or int(det.id) < 0:
+                continue
+            area_px = _polygon_area(list(det.corners))
+            pose_distance = _pose_distance_if_available(det)
+            if pose_distance is not None:
+                selection_mode = "pose_distance"
+                selection_metric = pose_distance
+            else:
+                selection_mode = "marker_area"
+                selection_metric = area_px
+            candidates.append(
+                Candidate(
+                    detection=det,
+                    area_px=area_px,
+                    area_ratio=area_px / image_area,
+                    pose_distance_m=pose_distance,
+                    selection_metric=selection_metric,
+                    selection_mode=selection_mode,
+                )
+            )
+        return candidates
+
+    def _select_nearest_candidate(self, candidates: list[Candidate]) -> Candidate:
+        with_pose = [candidate for candidate in candidates if candidate.pose_distance_m is not None]
+        if with_pose:
+            return min(with_pose, key=lambda candidate: float(candidate.pose_distance_m))
+        return max(candidates, key=lambda candidate: candidate.area_px)
+
+    def _is_stable(self, tag_id: int) -> bool:
+        if len(self.visible_history) < self.stable_frames:
+            return False
+        return all(item == tag_id for item in self.visible_history)
+
+    def _reset_stability_if_gap_exceeded(self) -> None:
+        if self.last_fresh_candidate_ros_ns is None or self.max_inter_detection_gap_sec <= 0.0:
+            return
+        now_ns = self.get_clock().now().nanoseconds
+        gap_sec = (now_ns - self.last_fresh_candidate_ros_ns) / 1_000_000_000.0
+        if gap_sec > self.max_inter_detection_gap_sec:
+            self.visible_history.clear()
+            self.current_tag_id = None
+
+    def _stable_count(self, tag_id: int) -> int:
+        count = 0
+        for item in reversed(self.visible_history):
+            if item != tag_id:
+                break
+            count += 1
+        return count
+
+    def _target_for_room(self, room: RoomTag) -> tuple[int | None, str | None]:
+        target_id = room.target_tag_id
+        if target_id is None:
+            target_id = self.default_target_tag_id
+        return target_id, self._room_name_or_none(target_id) if target_id is not None else room.target_room_name
+
+    def _room_for_tag(self, tag_id: int) -> RoomTag:
+        room = self.rooms.get(tag_id)
+        if room is not None:
+            return room
+        return RoomTag(tag_id=tag_id, room_name=f"tag_{tag_id}", notes="tag is not in room config")
+
+    def _room_name_or_none(self, tag_id: int | None) -> str | None:
+        if tag_id is None or tag_id < 0:
+            return None
+        return self._room_for_tag(tag_id).room_name
+
+    def _resolve_config_file(self) -> Path:
+        value = str(self.get_parameter("config_file").value).strip()
+        if value:
+            return Path(value).expanduser()
+        return Path(get_package_share_directory("room_navigation")) / "config" / "rooms.json"
+
+    def _load_rooms(self, path: Path) -> tuple[dict[int, RoomTag], int | None]:
+        if not path.exists():
+            self.get_logger().warning(f"room config file does not exist: {path}; using empty room map")
+            return {}, None
+        with path.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        default_target = data.get("default_target_tag_id")
+        rooms: dict[int, RoomTag] = {}
+        for item in data.get("tags", []):
+            tag_id = int(item["id"])
+            target_tag_id = item.get("target_tag_id", item.get("next_tag_id"))
+            rooms[tag_id] = RoomTag(
+                tag_id=tag_id,
+                room_name=str(item.get("room_name", item.get("name", f"tag_{tag_id}"))),
+                target_tag_id=int(target_tag_id) if target_tag_id is not None else None,
+                target_room_name=item.get("target_room_name", item.get("next_room_name")),
+                notes=str(item.get("notes", "")),
+            )
+        return rooms, int(default_target) if default_target is not None else None
+
+
+def _polygon_area(corners: list[float]) -> float:
+    if len(corners) != 8:
+        return 0.0
+    points = [(float(corners[i]), float(corners[i + 1])) for i in range(0, 8, 2)]
+    area = 0.0
+    for idx, (x1, y1) in enumerate(points):
+        x2, y2 = points[(idx + 1) % len(points)]
+        area += x1 * y2 - x2 * y1
+    return abs(area) * 0.5
+
+
+def _pose_distance_if_available(det: ArucoDetection) -> float | None:
+    for name in ("pose_distance_m", "distance_m", "pose_z", "z"):
+        if hasattr(det, name):
+            value = getattr(det, name)
+            try:
+                distance = float(value)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(distance) and distance >= 0.0:
+                return distance
+    return None
+
+
+def _stamp_ns(stamp) -> int:
+    return int(stamp.sec) * 1_000_000_000 + int(stamp.nanosec)
+
+
+def _round_or_none(value: float | None) -> float | None:
+    if value is None:
+        return None
+    value = float(value)
+    if not math.isfinite(value):
+        return None
+    return round(value, 6)
+
+
+def _param_int(value: Any) -> int:
+    return int(float(value))
+
+
+def _param_float(value: Any) -> float:
+    return float(value)
+
+
+def _param_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
+def main(args=None) -> None:
+    rclpy.init(args=args)
+    node = RoomTagNavigatorNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        with suppress(KeyboardInterrupt, Exception):
+            node.destroy_node()
+        with suppress(KeyboardInterrupt, Exception):
+            if rclpy.ok():
+                rclpy.shutdown()
