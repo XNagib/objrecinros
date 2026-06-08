@@ -21,17 +21,20 @@ node: room_motion_controller
 status_topic: /room_navigation/status
 cmd_vel_topic: /cmd_vel
 motion_enabled: false
-dry_run: true
+controller dry_run: true
 max_linear_speed: 0.04 m/s
 max_angular_speed: 0.15 rad/s
 status_timeout_sec: 2.0
 ```
 
-Actual nonzero velocity requires both:
+Actual nonzero velocity requires all of these:
 
 ```text
-motion_enabled=true
-dry_run=false
+controller motion_enabled=true
+controller dry_run=false
+latest /room_navigation/status JSON has dry_run=false
+status is fresh, not timed out
+proposed action allows motion
 ```
 
 Do not use those settings in this gate.
@@ -54,12 +57,26 @@ Behavior:
 
 ```text
 motion_enabled=false -> always publish zero Twist
-dry_run=true -> always publish zero Twist
+controller dry_run=true -> always publish zero Twist
+status dry_run=true -> always publish zero Twist
+status dry_run missing/invalid -> always publish zero Twist
 state=target_found -> stop
 state=stale -> stop
 status timeout/no status -> stop
 state=searching/no_detection -> proposed slow rotate, but actual zero with safe defaults
 action=approach -> proposed slow forward, but actual zero with safe defaults
+```
+
+Controller logs include:
+
+```text
+motion_enabled
+controller_dry_run
+status_dry_run
+proposal_reason
+zero_reason
+published_linear
+published_angular
 ```
 
 ## Common WSL Setup
@@ -106,7 +123,7 @@ Terminal 1:
 ```bash
 ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
   motion_enabled:=false \
-  dry_run:=true \
+  controller_dry_run:=true \
   log_every_n_commands:=1
 ```
 
@@ -129,6 +146,8 @@ Log expectation:
 
 ```text
 reason=watchdog_no_status
+zero_reason=watchdog_no_status
+controller_dry_run=True
 published_linear=0.000
 published_angular=0.000
 ```
@@ -142,7 +161,7 @@ Terminal 1:
 ```bash
 ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
   motion_enabled:=false \
-  dry_run:=true \
+  controller_dry_run:=true \
   log_every_n_commands:=1
 ```
 
@@ -159,7 +178,74 @@ Expected:
 
 ```text
 The controller may log proposed_angular=0.150.
-The actual published angular.z remains 0.0 because motion_enabled=false and dry_run=true.
+The actual published angular.z remains 0.0 because motion_enabled=false and controller_dry_run=true.
+```
+
+## Gate 2.5: Real-Motion Interlock Hardening
+
+Gate 2.5 adds a second dry-run interlock from the navigation status itself. This prevents real motion if the navigator is still publishing dry-run decisions.
+
+Nonzero `/cmd_vel` is refused unless every condition is true:
+
+```text
+controller motion_enabled=true
+controller dry_run=false
+latest /room_navigation/status JSON dry_run=false
+latest status is fresh
+state/proposed_action allows motion
+```
+
+If the status JSON has `dry_run=true`, or if `dry_run` is missing or not a boolean, the controller publishes zero even when `motion_enabled=true` and controller `dry_run=false`.
+
+Useful isolated test setup:
+
+```bash
+export ROS_DOMAIN_ID=87
+unset CYCLONEDDS_URI
+```
+
+Example hardening test:
+
+```bash
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  motion_enabled:=true \
+  controller_dry_run:=false \
+  log_every_n_commands:=1
+```
+
+Then publish a fake dry-run navigation status:
+
+```bash
+ros2 topic pub --once /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"tag_visible\",\"proposed_action\":\"approach\",\"dry_run\":true}'}"
+```
+
+Expected log:
+
+```text
+proposal_reason=approach_proposal
+zero_reason=status_dry_run_true
+motion_enabled=True
+controller_dry_run=False
+status_dry_run=True
+published_linear=0.000
+published_angular=0.000
+```
+
+Also test missing `dry_run`:
+
+```bash
+ros2 topic pub --once /room_navigation/status std_msgs/msg/String \
+  "{data: '{\"state\":\"tag_visible\",\"proposed_action\":\"approach\"}'}"
+```
+
+Expected log:
+
+```text
+zero_reason=status_dry_run_missing_or_invalid
+status_dry_run=missing_or_invalid
+published_linear=0.000
+published_angular=0.000
 ```
 
 ## Test C: SUT Detector + Navigator + Motion Controller
@@ -178,7 +264,8 @@ ros2 launch room_navigation sut_navigation_motion_safety_dry_run.launch.py \
   stable_frames:=3 \
   max_detection_age_sec:=1.5 \
   motion_enabled:=false \
-  dry_run:=true \
+  navigator_dry_run:=true \
+  controller_dry_run:=true \
   log_every_n_frames:=1 \
   log_every_n_status:=1 \
   log_every_n_commands:=1
@@ -210,7 +297,8 @@ ros2 launch room_navigation opencv_navigation_motion_safety_dry_run.launch.py \
   stable_frames:=3 \
   max_detection_age_sec:=1.5 \
   motion_enabled:=false \
-  dry_run:=true \
+  navigator_dry_run:=true \
+  controller_dry_run:=true \
   log_every_n_frames:=1 \
   log_every_n_status:=1 \
   log_every_n_commands:=1
@@ -344,6 +432,10 @@ Injected no_detection: proposed_angular=0.150, published_angular=0.000
 SUT + navigator + controller: state=target_found, action=stop, /cmd_vel zero
 OpenCV + navigator + controller: state=target_found, action=stop, /cmd_vel zero
 Depth topics: not present
+Gate 2.5 status dry_run=true interlock: /cmd_vel zero with motion_enabled=true and controller_dry_run=false
+Gate 2.5 missing status dry_run interlock: /cmd_vel zero with motion_enabled=true and controller_dry_run=false
+Gate 2.5 timeout after safe status: /cmd_vel zero
+Gate 2.5 target_found with status dry_run=false: /cmd_vel zero
 Autonomous motion: not started
 ```
 
@@ -360,6 +452,9 @@ experiments/navigation_gate_2/status_sut_motion_safety.txt
 experiments/navigation_gate_2/opencv_motion_safety.log
 experiments/navigation_gate_2/cmd_vel_opencv_motion_safety.txt
 experiments/navigation_gate_2/status_opencv_motion_safety.txt
+experiments/navigation_gate_2_5/*_controller.log
+experiments/navigation_gate_2_5/*_cmd_vel_summary.json
+experiments/navigation_gate_2_5/*_log_tail.txt
 ```
 
 ## Gate Pass Criteria
@@ -368,7 +463,9 @@ Navigation Gate 2 passes when:
 
 ```text
 /cmd_vel exists while the motion controller is running.
-/cmd_vel is always zero with motion_enabled=false and dry_run=true.
+/cmd_vel is always zero with motion_enabled=false and controller dry_run=true.
+/cmd_vel is zero if the latest status has dry_run=true.
+/cmd_vel is zero if the latest status has missing or invalid dry_run.
 target_found status produces stop.
 no status or stale status produces stop.
 searching/no_detection may propose slow rotation but publishes zero with safe defaults.

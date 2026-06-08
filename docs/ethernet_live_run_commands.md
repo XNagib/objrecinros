@@ -900,7 +900,7 @@ Navigation Gate 2 adds `/cmd_vel` safety scaffolding. Defaults are safe:
 
 ```text
 motion_enabled=false
-dry_run=true
+controller_dry_run=true
 max_linear_speed=0.04 m/s
 max_angular_speed=0.15 rad/s
 ```
@@ -921,7 +921,7 @@ export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
 
 ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
   motion_enabled:=false \
-  dry_run:=true
+  controller_dry_run:=true
 ```
 
 Echo `/cmd_vel`:
@@ -949,7 +949,8 @@ ros2 launch room_navigation sut_navigation_motion_safety_dry_run.launch.py \
   max_hamming:=0 \
   target_tag_id:=826 \
   motion_enabled:=false \
-  dry_run:=true
+  navigator_dry_run:=true \
+  controller_dry_run:=true
 ```
 
 OpenCV baseline + navigator + motion safety dry run:
@@ -959,7 +960,21 @@ ros2 launch room_navigation opencv_navigation_motion_safety_dry_run.launch.py \
   dictionary:=DICT_4X4_1000 \
   target_tag_id:=826 \
   motion_enabled:=false \
-  dry_run:=true
+  navigator_dry_run:=true \
+  controller_dry_run:=true
 ```
 
-Do not set both `motion_enabled:=true` and `dry_run:=false` until the physical robot motion gate is explicitly started.
+Gate 2.5 real-motion interlock:
+
+```text
+Nonzero /cmd_vel requires:
+motion_enabled=true
+controller_dry_run=false
+latest /room_navigation/status dry_run=false
+fresh status, not timed out
+state/proposed_action allows motion
+```
+
+If the navigator status has `dry_run=true`, or if `dry_run` is missing/invalid, `/cmd_vel` stays zero even when the controller was launched with `motion_enabled:=true controller_dry_run:=false`.
+
+Do not set both `motion_enabled:=true` and `controller_dry_run:=false` until the physical robot motion gate is explicitly started and the navigator status is intentionally switched to `dry_run=false`.

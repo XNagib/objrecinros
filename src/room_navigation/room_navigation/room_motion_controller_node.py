@@ -75,7 +75,13 @@ class RoomMotionControllerNode(Node):
 
     def timer_callback(self) -> None:
         proposed_linear, proposed_angular, state, action, reason = self._propose_command()
-        actual_linear, actual_angular = self._actual_command(proposed_linear, proposed_angular, reason)
+        status_dry_run = self._status_dry_run_value()
+        actual_linear, actual_angular, zero_reason = self._actual_command(
+            proposed_linear,
+            proposed_angular,
+            reason,
+            status_dry_run,
+        )
 
         msg = Twist()
         msg.linear.x = float(actual_linear)
@@ -86,8 +92,9 @@ class RoomMotionControllerNode(Node):
         if self.log_every_n_commands > 0 and self.command_count % self.log_every_n_commands == 0:
             self.get_logger().info(
                 "Motion safety: "
-                f"state={state}, action={action}, reason={reason}, "
-                f"motion_enabled={self.motion_enabled}, dry_run={self.dry_run}, "
+                f"state={state}, action={action}, proposal_reason={reason}, zero_reason={zero_reason}, "
+                f"motion_enabled={self.motion_enabled}, controller_dry_run={self.dry_run}, "
+                f"status_dry_run={_status_dry_run_log(status_dry_run)}, "
                 f"proposed_linear={proposed_linear:.3f}, proposed_angular={proposed_angular:.3f}, "
                 f"published_linear={actual_linear:.3f}, published_angular={actual_angular:.3f}"
             )
@@ -112,15 +119,41 @@ class RoomMotionControllerNode(Node):
 
         return 0.0, 0.0, state, action, "unknown_state_or_action"
 
-    def _actual_command(self, proposed_linear: float, proposed_angular: float, reason: str) -> tuple[float, float]:
+    def _actual_command(
+        self,
+        proposed_linear: float,
+        proposed_angular: float,
+        reason: str,
+        status_dry_run: bool | None,
+    ) -> tuple[float, float, str]:
         if reason in {"watchdog_no_status", "watchdog_timeout"}:
-            return 0.0, 0.0
-        if not self.motion_enabled or self.dry_run:
-            return 0.0, 0.0
+            return 0.0, 0.0, reason
+        if proposed_linear == 0.0 and proposed_angular == 0.0:
+            return 0.0, 0.0, reason
+        if not self.motion_enabled:
+            return 0.0, 0.0, "motion_disabled"
+        if self.dry_run:
+            return 0.0, 0.0, "controller_dry_run_true"
+        if status_dry_run is None:
+            return 0.0, 0.0, "status_dry_run_missing_or_invalid"
+        if status_dry_run:
+            return 0.0, 0.0, "status_dry_run_true"
+        actual_linear = _clamp(proposed_linear, -self.max_linear_speed, self.max_linear_speed)
+        actual_angular = _clamp(proposed_angular, -self.max_angular_speed, self.max_angular_speed)
+        zero_reason = "none" if actual_linear != 0.0 or actual_angular != 0.0 else "clamped_to_zero"
         return (
-            _clamp(proposed_linear, -self.max_linear_speed, self.max_linear_speed),
-            _clamp(proposed_angular, -self.max_angular_speed, self.max_angular_speed),
+            actual_linear,
+            actual_angular,
+            zero_reason,
         )
+
+    def _status_dry_run_value(self) -> bool | None:
+        if not isinstance(self.last_status, dict):
+            return None
+        value = self.last_status.get("dry_run")
+        if isinstance(value, bool):
+            return value
+        return None
 
     def _status_age_sec(self) -> float | None:
         if self.last_status_ros_ns is None:
@@ -133,6 +166,12 @@ def _clamp(value: float, lower: float, upper: float) -> float:
     if not math.isfinite(value):
         return 0.0
     return min(max(float(value), lower), upper)
+
+
+def _status_dry_run_log(value: bool | None) -> str:
+    if value is None:
+        return "missing_or_invalid"
+    return str(value)
 
 
 def _param_int(value: Any) -> int:
