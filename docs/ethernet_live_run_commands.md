@@ -493,6 +493,22 @@ Corner refiner SHA256: 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af86864
 
 Thesis-stable SUT settings are `imgsz:=416 conf:=0.25 iou:=0.5 max_hamming:=0 dictionary:=4x4_1000`. Any `imgsz:=640 conf:=0.10` run is an extra live-tuning run only.
 
+Latest Pi detector gate summary, direct Ethernet, 2026-06-08:
+
+```text
+Pi commit tested: 52724dd
+Camera rate: 1.001 FPS
+Pi chrony: Leap status Normal, RMS offset 0.000095610 s
+WSL camera age check: 12.7/13.9/14.6 ms min/avg/max
+
+OpenCV ArUco Pi CPU: 5.170 ms mean detect, decoded IDs valid
+SUT-ArUcoNet Pi CPU: 132.078 ms mean detect, decoded IDs valid
+DeepArUco++ Pi CPU: 359.550 ms mean detect, detection-only
+DeepTag Pi CPU: no detections on the live stream, diagnostic only
+```
+
+Use `docs/live_detector_gate_status.md` for the full Pi results table. Navigation is still not started.
+
 ## 7. Mode A: Laptop Detector + Laptop Viewer
 
 Use this mode to run SUT inference on the laptop GPU.

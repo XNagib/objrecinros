@@ -110,6 +110,49 @@ Startup rows from the same CSVs:
 | DeepTag | 945.243 / 974.276 / 948.226 | 31.310 / 59.481 / 32.007 | cold model startup, then warm |
 | DeepArUco++ | 1169.201 / 1199.172 / 1175.143 | 12.410 / 233.525 / 205.892 | cold model startup, then queued frame |
 
+## Pi Detector Deployment Gate
+
+Generated from `experiments/pi_live_metrics/pi_detector_gate_warmed_summary.csv`.
+
+The Pi was updated to robot repo commit `52724dd`, which includes the required `0c5d331` DeepTag adapter commit plus the codebook byte-preservation fix. The Pi workspace was rebuilt and the copied SUT, DeepTag, and DeepArUco++ asset hashes were verified before timing.
+
+Preflight:
+
+```text
+Camera topic: /camera/color/image_raw
+Camera rate: 1.001 FPS
+Route: direct Ethernet
+Pi Ethernet IP: 169.254.214.5
+WSL source IP: 169.254.214.49
+ROS_DOMAIN_ID: 23
+RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+Pi chrony: Leap status Normal, RMS offset 0.000095610 s
+WSL camera age check: 12.7/13.9/14.6 ms min/avg/max
+Pi temperature after tests: 59.8 C
+Pi memory after tests: 586 MB used, 7350 MB available
+```
+
+The warmed table skips the first two detection messages per detector. The laptop/WSL ran only the viewer, image capture, and performance logger; detector inference ran on the Pi.
+
+| Detector | Runnable | Frames | Detections | Decoded IDs | Matched ratio | Mean detect ms | P95 detect ms | Mean callback ms | P95 callback ms | Mean logger ms | P95 logger ms | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| SUT-ArUcoNet v1 | yes | 59 | 118 | 118 | 1.000 | 132.078 | 134.249 | 134.313 | 136.471 | 137.909 | 141.667 | Pi CPU, thesis-stable settings, decoded IDs valid |
+| OpenCV ArUco | yes | 71 | 142 | 142 | 1.000 | 5.170 | 5.648 | 5.707 | 6.184 | 5.956 | 6.617 | fastest Pi CPU decoded baseline |
+| OpenCV ArUco3 | fallback | 70 | 140 | 140 | 0.971 | 5.000 | 5.471 | 5.533 | 6.020 | 5.906 | 6.582 | Pi OpenCV lacks real `ArucoDetector`; this run used fallback `detectMarkers` |
+| DeepTag | diagnostic | 49 | 0 | 0 | 1.000 | n/a | n/a | n/a | n/a | 2149.345 | 2930.488 | exact final adapter/codebook loaded, but current live stream published 0 detections; detector logs were about 1.6 s/frame |
+| DeepArUco++ | diagnostic | 68 | 136 | 0 | 1.000 | 359.550 | 371.026 | 360.075 | 371.560 | 363.011 | 374.164 | detection-only for `DICT_4X4_1000`, decoded=false and id=-1 |
+
+Pi gate decision:
+
+```text
+SUT-ArUcoNet v1: usable on Pi CPU at the current 1 FPS camera rate, but laptop GPU remains much faster.
+OpenCV ArUco: passed as the strongest Pi-side real-time CPU baseline.
+OpenCV ArUco3: not a true ArUco3 result on this Pi OpenCV build; treat as fallback baseline.
+DeepTag: runnable integration smoke only; no live detection/decode claim from this Pi gate.
+DeepArUco++: runnable diagnostic detection-only; no decoded-ID claim for 4x4_1000.
+Navigation remains not started.
+```
+
 ## Diagnostic Decisions
 
 DeepTag:
@@ -173,6 +216,23 @@ experiments/live_metrics/deeptag_laptop_corrected.csv
 experiments/live_metrics/deeparuco_laptop_corrected.csv
 experiments/live_metrics/live_detector_gate_corrected_summary.csv
 experiments/live_metrics/live_detector_gate_corrected_warmed_summary.csv
+```
+
+Pi detector gate CSVs and overlays:
+
+```text
+experiments/pi_live_metrics/sut_aruconet_pi_cpu.csv
+experiments/pi_live_metrics/opencv_aruco_pi_cpu.csv
+experiments/pi_live_metrics/opencv_aruco3_pi_cpu.csv
+experiments/pi_live_metrics/deeptag_pi_cpu.csv
+experiments/pi_live_metrics/deeparuco_pi_cpu.csv
+experiments/pi_live_metrics/pi_detector_gate_warmed_summary.csv
+
+experiments/pi_live_overlays/sut_aruconet_pi_cpu.png
+experiments/pi_live_overlays/opencv_aruco_pi_cpu.png
+experiments/pi_live_overlays/opencv_aruco3_pi_cpu.png
+experiments/pi_live_overlays/deeptag_pi_cpu.png
+experiments/pi_live_overlays/deeparuco_pi_cpu.png
 ```
 
 Generated experiment artifacts are intentionally ignored by Git.

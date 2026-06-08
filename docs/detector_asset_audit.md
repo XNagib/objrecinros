@@ -71,3 +71,18 @@ decoded IDs: 0 on the current live camera stream
 ```
 
 Interpretation: the ROS integration path loads the exact copied final validation adapter/codebook and processes live frames. The current live smoke produced no DeepTag detections, so no DeepTag live decoding claim is made from this smoke. The adapter behavior was not modified.
+
+## Pi Verification Result
+
+Command result, Raspberry Pi container, 2026-06-08:
+
+```text
+Robot repo commit: 52724dd
+SUT detector/refiner hashes: matched expected public release hashes
+DeepTag adapter hash: fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2
+DeepTag OpenCV 4x4_1000 codebook hash: 7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb
+DeepTag model hashes: matched expected copied model hashes
+DeepArUco++ model hashes: matched expected copied model hashes
+```
+
+Pi DeepTag ROS startup confirmed the installed adapter/codebook paths under `share/external_model_detectors`. The Pi live run published 0 detections and 0 decoded IDs on the current camera stream, so DeepTag remains diagnostic for this robot gate. No detector or decoder algorithm was changed in the robot repo.

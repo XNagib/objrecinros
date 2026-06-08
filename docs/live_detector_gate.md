@@ -406,6 +406,48 @@ ros2 launch performance_logger performance_logger.launch.py \
 
 Change `detections_topic`, `detector_name`, and `csv_path` for each detector.
 
+### Pi Detector Gate Result, 2026-06-08
+
+The Pi detector deployment gate was run on direct Ethernet after verifying:
+
+```text
+Pi repo commit: 52724dd
+Camera topic: /camera/color/image_raw
+Camera rate: 1.001 FPS
+Pi chrony: Leap status Normal, RMS offset 0.000095610 s
+WSL camera age check: 12.7/13.9/14.6 ms min/avg/max
+Pi temperature after tests: 59.8 C
+```
+
+The table below was generated from `experiments/pi_live_metrics/pi_detector_gate_warmed_summary.csv` with the first two detection rows skipped per detector.
+
+| Detector | Runnable | Frames | Detections | Decoded IDs | Matched ratio | Mean detect ms | P95 detect ms | Mean logger ms | P95 logger ms | Interpretation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| SUT-ArUcoNet v1 | yes | 59 | 118 | 118 | 1.000 | 132.078 | 134.249 | 137.909 | 141.667 | usable Pi CPU final detector at current 1 FPS, but laptop GPU is much faster |
+| OpenCV ArUco | yes | 71 | 142 | 142 | 1.000 | 5.170 | 5.648 | 5.956 | 6.617 | strongest Pi-side CPU real-time baseline |
+| OpenCV ArUco3 | fallback | 70 | 140 | 140 | 0.971 | 5.000 | 5.471 | 5.906 | 6.582 | Pi OpenCV lacks real `ArucoDetector`; result is fallback `detectMarkers` |
+| DeepTag | diagnostic | 49 | 0 | 0 | 1.000 | n/a | n/a | 2149.345 | 2930.488 | exact final adapter/codebook loaded, but current live stream published 0 detections |
+| DeepArUco++ | diagnostic | 68 | 136 | 0 | 1.000 | 359.550 | 371.026 | 363.011 | 374.164 | detection-only for `DICT_4X4_1000`; decoded=false and id=-1 |
+
+Saved Pi gate artifacts:
+
+```text
+experiments/pi_live_metrics/sut_aruconet_pi_cpu.csv
+experiments/pi_live_metrics/opencv_aruco_pi_cpu.csv
+experiments/pi_live_metrics/opencv_aruco3_pi_cpu.csv
+experiments/pi_live_metrics/deeptag_pi_cpu.csv
+experiments/pi_live_metrics/deeparuco_pi_cpu.csv
+experiments/pi_live_metrics/pi_detector_gate_warmed_summary.csv
+
+experiments/pi_live_overlays/sut_aruconet_pi_cpu.png
+experiments/pi_live_overlays/opencv_aruco_pi_cpu.png
+experiments/pi_live_overlays/opencv_aruco3_pi_cpu.png
+experiments/pi_live_overlays/deeptag_pi_cpu.png
+experiments/pi_live_overlays/deeparuco_pi_cpu.png
+```
+
+Navigation remains blocked by design until the detector placement decision is made from the laptop-vs-Pi evidence.
+
 ## 6. Record One Camera Rosbag
 
 Stop detector nodes first. Keep only the Pi camera node running.

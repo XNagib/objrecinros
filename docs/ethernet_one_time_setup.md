@@ -384,6 +384,8 @@ fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2  src/external_m
 
 DeepTag's default `aruco_codebook.txt` is not the OpenCV 4x4_1000 codebook and must not be used for `DICT_4X4_1000`.
 
+The DeepTag final validation codebook is protected by `.gitattributes` with `-text`. If this hash changes on WSL or the Pi, stop and fix the checkout/file transfer before running detector tests.
+
 ## 5. Pi One-Time Static Ethernet Setup
 
 Run on the Pi host, not inside Docker.
@@ -467,6 +469,20 @@ git pull --ff-only origin main
 
 Do not run `git stash pop` for generated `build/`, `install/`, or `log/` artifacts.
 
+For the Pi detector deployment gate, verify the Pi has at least:
+
+```bash
+git rev-parse --short HEAD
+```
+
+Expected minimum:
+
+```text
+52724dd
+```
+
+This includes the required `0c5d331` DeepTag final adapter integration and the follow-up codebook byte-preservation fix.
+
 ## 7. Pi One-Time Chrony Setup
 
 Run on the Pi host:
@@ -544,6 +560,35 @@ source /opt/ros/jazzy/setup.bash
 cd /workspaces/ObjRecInROS
 colcon build --symlink-install
 source install/setup.bash
+```
+
+Verify copied Pi-side assets before timing tests:
+
+```bash
+sha256sum \
+  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt \
+  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt \
+  src/external_model_detectors/adapters/export_deeptag_predictions.py \
+  src/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt \
+  src/external_model_detectors/vendor/deeptag/models/arucotag_roi_detector.pth \
+  src/external_model_detectors/vendor/deeptag/models/arucotag_decoder.pth \
+  src/external_model_detectors/vendor/deeparuco/models/det_luma_bc_n.pt \
+  src/external_model_detectors/vendor/deeparuco/models/reg_hmap_8.h5 \
+  src/external_model_detectors/vendor/deeparuco/models/dec_new.h5
+```
+
+Expected:
+
+```text
+4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt
+8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt
+fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2  src/external_model_detectors/adapters/export_deeptag_predictions.py
+7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb  src/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt
+38ada58e93b87e193e695d21d1fe20d3cfc9e73e9fd0d03504bfe72462ddeb8e  src/external_model_detectors/vendor/deeptag/models/arucotag_roi_detector.pth
+5552e2a1716884c33f8b7467f5413e6a34583592a0d3547673df68fe80e75605  src/external_model_detectors/vendor/deeptag/models/arucotag_decoder.pth
+68072b451f3874ec8ca08215d997f0b6bf56a189740ad5103132cdaa8d4b0b98  src/external_model_detectors/vendor/deeparuco/models/det_luma_bc_n.pt
+5dc2599009881d3066e331f888e2c881f239ebcc7a27421981d6163be3814d89  src/external_model_detectors/vendor/deeparuco/models/reg_hmap_8.h5
+8b1614433c9135fd4a9aad8cabfdf3fbca5a74dea12cf1fff093c049cbd74a6e  src/external_model_detectors/vendor/deeparuco/models/dec_new.h5
 ```
 
 Create the Pi CycloneDDS Ethernet XML:
