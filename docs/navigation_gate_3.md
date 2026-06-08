@@ -6,7 +6,8 @@ Status:
 
 ```text
 Gate 3 Part A isolated /cmd_vel_test validation passed.
-Gate 3 Part B real /cmd_vel wheels-lifted validation is documented but not run by Codex.
+Gate 3 Part B direct Create 3 /cmd_vel base check passed at slow speed.
+Gate 3 Part B controller-generated /cmd_vel was logged but physical wheel response was inconclusive.
 Floor driving is not started.
 ```
 
@@ -293,6 +294,65 @@ ros2 topic pub --once /room_navigation/status std_msgs/msg/String \
 
 Then stop the controller with `Ctrl+C`.
 
+## Part B Direct Create 3 Base Check
+
+If the motion-controller path is unclear, first verify that the Create 3 base itself accepts slow `/cmd_vel`.
+
+Run only while the robot is lifted or physically blocked:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_wifi_create3.xml
+
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.04, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.15}}"
+
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Observed on 2026-06-09:
+
+```text
+Create 3 topics were discoverable from the Pi container.
+/battery_state percentage was about 0.91.
+/cmd_vel had the Create 3 motion_control subscriber.
+Direct forward command linear.x=0.04 worked at slow safe speed.
+Direct rotate command angular.z=0.15 worked at slow safe speed.
+Floor driving was not started.
+```
+
+## Part B Controller Attempt Result
+
+Observed on 2026-06-09:
+
+```text
+The Pi initially did not have room_navigation installed; git pull and colcon build fixed that.
+The controller then published linear.x=0.04 and angular.z=0.0 on real /cmd_vel.
+The controller then published zero after target_found/stop and watchdog timeout.
+The user did not observe wheel rotation during the controller attempt.
+Direct /cmd_vel commands worked afterwards, so base actuation and DDS were valid.
+Controller physical actuation remains inconclusive and should be retested before floor driving.
+```
+
+Saved Pi logs:
+
+```text
+experiments/navigation_gate_3/part_b/battery_state_before_motion.txt
+experiments/navigation_gate_3/part_b/cmd_vel_info_before_controller.txt
+experiments/navigation_gate_3/part_b/part_b_approach_controller.log
+experiments/navigation_gate_3/part_b/part_b_approach_controller_motion_safety_lines.txt
+experiments/navigation_gate_3/part_b/approach_cmd_vel_echo.txt
+experiments/navigation_gate_3/part_b/cmd_vel_after_approach_stop.txt
+```
+
 ## Gate Pass Criteria
 
 Gate 3 passes only when:
@@ -303,6 +363,8 @@ Part A /cmd_vel_test rotate_search publishes linear.x=0.0 and angular.z=0.15.
 Part A target_found publishes zero.
 Part A timeout publishes zero.
 Part B wheels-lifted real /cmd_vel confirms actual wheel direction and stop behavior.
+Direct Create 3 /cmd_vel forward and rotate commands work at slow speed.
+Controller-generated /cmd_vel physical wheel response is confirmed, or explicitly marked inconclusive.
 Floor driving is not started.
 ```
 
@@ -310,6 +372,7 @@ Current status:
 
 ```text
 Part A: passed.
-Part B: pending manual wheels-lifted validation.
+Part B direct Create 3 /cmd_vel base check: passed.
+Part B controller physical response: inconclusive; retest before floor driving.
 Floor driving: not started.
 ```

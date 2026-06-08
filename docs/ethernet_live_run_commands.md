@@ -1042,3 +1042,37 @@ timeout: zero
 ```
 
 Part B real `/cmd_vel` is wheels-lifted or physically blocked only. Do not run it on the floor.
+
+Observed Gate 3 Part B status on 2026-06-09:
+
+```text
+Create 3 topics became discoverable from the Pi container with ROS_DOMAIN_ID=23 and Cyclone DDS.
+/battery_state was visible; battery percentage was about 0.91.
+/cmd_vel had the Create 3 motion_control subscriber.
+Direct /cmd_vel forward command linear.x=0.04 worked at slow safe speed.
+Direct /cmd_vel rotate command angular.z=0.15 worked at slow safe speed.
+The room_motion_controller published expected /cmd_vel values, but physical wheel response during that controller attempt was inconclusive.
+Floor driving was not started.
+```
+
+Direct base check from the Pi container:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_wifi_create3.xml
+
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.04, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.15}}"
+
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Before floor driving, retest `room_motion_controller` physical wheel response and confirm stop behavior again.
