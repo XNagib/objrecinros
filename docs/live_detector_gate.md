@@ -26,6 +26,8 @@ DeepArUco++:     /deeparuco/detections
 
 For fair performance comparison, run one detector at a time. Multiple detectors can run together because topics are separate, but they will compete for CPU/GPU and make timing unfair.
 
+Robot repo rule: integration-only. Do not implement or modify detector/model algorithms here. Copied detector assets and adapter hashes are recorded in `docs/detector_asset_audit.md`.
+
 Authoritative SUT-ArUcoNet v1 robot identity:
 
 ```text
@@ -51,6 +53,18 @@ dictionary=4x4_1000
 ```
 
 Any `imgsz=640 conf=0.10` run is an extra live-tuning run only. Do not use it as thesis-stable evidence.
+
+DeepTag final validation identity:
+
+```text
+Adapter source: D:/ObjRecinROS/aruco_detection/scripts/export_deeptag_predictions.py
+Adapter SHA256: fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2
+Codebook source: D:/ObjRecinROS/aruco_detection/runs/final_systematic_benchmark_gate/20260607_213425/codebooks/opencv_dict_4x4_1000.txt
+Codebook SHA256: 7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb
+hamming_dist: 0
+```
+
+DeepTag's default `aruco_codebook.txt` is not used for `DICT_4X4_1000`. If DeepTag live ROS decoding differs from the detector-project final validation behavior, report the difference and do not change DeepTag decoding logic in this robot repo.
 
 ## 1. Build In WSL
 
@@ -259,6 +273,16 @@ The viewer HUD shows frame_match=exact before drawing overlays.
 The performance logger writes the requested CSV.
 ros2 topic echo --once DETECTION_TOPIC perception_msgs/msg/ArucoDetections returns a message.
 ```
+
+DeepTag-specific expected startup line:
+
+```text
+adapter=.../share/external_model_detectors/adapters/export_deeptag_predictions.py
+codebook=.../share/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt
+device=0->cuda:0 when laptop CUDA is used
+```
+
+The 2026-06-08 DeepTag ROS smoke loaded the exact adapter/codebook and processed 48 live frames, but published 0 detections and decoded 0 IDs on that current camera stream. Treat that as an integration smoke result, not a DeepTag live decoding claim.
 
 Save one overlay screenshot while each detector is running:
 

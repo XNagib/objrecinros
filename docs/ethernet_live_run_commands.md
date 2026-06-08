@@ -4,6 +4,8 @@ Use this file after restarting the laptop, WSL, Pi, Docker container, or ROS nod
 
 One-time setup commands are in `docs/ethernet_one_time_setup.md`.
 
+Robot repo rule: integration-only. Do not edit detector/model algorithms here. Copied asset hashes and the DeepTag final adapter smoke result are recorded in `docs/detector_asset_audit.md`.
+
 Current example addresses:
 
 ```text
@@ -464,6 +466,16 @@ DeepArUco++:     /deeparuco/detections
 For thesis comparison, multiple detectors can run at the same time because their topics are separate, but run one detector at a time for fair timing. For robot control, use only one selected detector topic at a time, and require matching camera frame stamps before acting.
 
 All detector gate commands, including OpenCV ArUco3, DeepTag, DeepArUco++, rosbag replay, overlay screenshots, and summary export, are in `docs/live_detector_gate.md`.
+
+DeepTag uses the copied detector-project final validation adapter and generated OpenCV `DICT_4X4_1000` codebook:
+
+```text
+adapter SHA256: fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2
+codebook SHA256: 7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb
+hamming_dist: 0
+```
+
+Do not use DeepTag's default `aruco_codebook.txt` for 4x4_1000. If DeepTag live ROS decoding behaves differently from detector-project final validation, report it and do not change DeepTag logic in this repo.
 
 SUT-ArUcoNet v1 identity for robot deployment:
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from contextlib import redirect_stdout, suppress
-import io
-import os
+from contextlib import suppress
+import hashlib
+import importlib.util
 from pathlib import Path
 import sys
 import time
@@ -33,6 +33,10 @@ from .common import (
 )
 
 
+EXPECTED_DEEPTAG_ADAPTER_SHA256 = "fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2"
+EXPECTED_OPENCV_4X4_CODEBOOK_SHA256 = "7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb"
+
+
 class DeepTagDetectorNode(Node):
     def __init__(self) -> None:
         super().__init__("deeptag_detector_node")
@@ -48,6 +52,7 @@ class DeepTagDetectorNode(Node):
         self.declare_parameter("min_corner_score", 0.2, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("batch_size_stg2", 4, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("stg2_iter_num", 2, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("detect_scale", "", ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("marker_size", 0.05, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("image_queue_depth", 1, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_frames", 10, ParameterDescriptor(dynamic_typing=True))
@@ -64,13 +69,14 @@ class DeepTagDetectorNode(Node):
         self.min_corner_score = param_float(self.get_parameter("min_corner_score").value)
         self.batch_size_stg2 = param_int(self.get_parameter("batch_size_stg2").value)
         self.stg2_iter_num = param_int(self.get_parameter("stg2_iter_num").value)
+        self.detect_scale = _optional_float(self.get_parameter("detect_scale").value)
         self.marker_size = param_float(self.get_parameter("marker_size").value)
         self.image_queue_depth = param_int(self.get_parameter("image_queue_depth").value)
         self.log_every_n_frames = param_int(self.get_parameter("log_every_n_frames").value)
         self.suppress_vendor_output = param_bool(self.get_parameter("suppress_vendor_output").value)
 
         self.bridge = CvBridge()
-        self.engine, self.torch_device = self._load_engine()
+        self.runner, self.torch_device, self.adapter_path, self.codebook_path = self._load_runner()
         self.cuda_available, self.gpu_name = _torch_cuda_status()
         self.frame_count = 0
         self.debug_pub = self.create_publisher(Image, self.debug_topic, 10)
@@ -89,7 +95,7 @@ class DeepTagDetectorNode(Node):
             f"device={self.device_param}->{self.torch_device}, "
             f"torch.cuda.is_available()={self.cuda_available}, gpu={self.gpu_name}, "
             f"dictionary={self.dictionary}, "
-            f"hamming_dist={self.hamming_dist}"
+            f"hamming_dist={self.hamming_dist}, adapter={self.adapter_path}, codebook={self.codebook_path}"
         )
 
     def _resolve_model_root(self, model_root: str) -> Path:
@@ -98,54 +104,25 @@ class DeepTagDetectorNode(Node):
         share_dir = Path(get_package_share_directory("external_model_detectors"))
         return share_dir / "vendor" / "deeptag"
 
-    def _resolve_device(self):
-        import torch
-
-        requested = self.device_param.strip().lower()
-        if requested in {"auto", ""}:
-            return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-        if requested.isdigit():
-            return torch.device(f"cuda:{requested}")
-        return torch.device(requested)
-
-    def _load_engine(self):  # noqa: ANN201
+    def _load_runner(self):  # noqa: ANN201
         if self.dictionary not in {"DICT_4X4_1000", "4x4_1000"}:
             raise ValueError(f"DeepTag robot wrapper currently supports DICT_4X4_1000 only, got {self.dictionary}")
 
-        sys.path.insert(0, str(self.model_root))
-        device = self._resolve_device()
-        previous_cwd = Path.cwd()
-        try:
-            os.chdir(self.model_root)
-            from deeptag_model_setting import load_deeptag_models
-            from marker_dict_setting import load_marker_codebook
-            from stag_decode.detection_engine import DetectionEngine
-
-            output = io.StringIO()
-            context = redirect_stdout(output) if self.suppress_vendor_output else suppress()
-            with context:
-                model_detector, model_decoder, device, tag_type, grid_size_cand_list = load_deeptag_models(
-                    "aruco",
-                    device,
-                )
-                codebook = load_marker_codebook("codebook/opencv_dict_4x4_1000.txt", tag_type)
-                engine = DetectionEngine(
-                    model_detector,
-                    model_decoder,
-                    device,
-                    tag_type,
-                    grid_size_cand_list,
-                    stg2_iter_num=self.stg2_iter_num,
-                    min_center_score=self.min_center_score,
-                    min_corner_score=self.min_corner_score,
-                    batch_size_stg2=self.batch_size_stg2,
-                    hamming_dist=self.hamming_dist,
-                    codebook=codebook,
-                    tag_real_size_in_meter_dict={-1: self.marker_size},
-                )
-            return engine, device
-        finally:
-            os.chdir(previous_cwd)
+        share_dir = Path(get_package_share_directory("external_model_detectors"))
+        adapter_path = share_dir / "adapters" / "export_deeptag_predictions.py"
+        codebook_path = self.model_root / "codebook" / "opencv_dict_4x4_1000.txt"
+        _verify_sha256(adapter_path, EXPECTED_DEEPTAG_ADAPTER_SHA256, "DeepTag adapter")
+        _verify_sha256(codebook_path, EXPECTED_OPENCV_4X4_CODEBOOK_SHA256, "DeepTag OpenCV 4x4 codebook")
+        runner_cls = _load_deeptag_runner_class(adapter_path)
+        runner = runner_cls(
+            self.model_root,
+            "aruco",
+            codebook_path,
+            self.hamming_dist,
+            _adapter_device_arg(self.device_param),
+            not self.suppress_vendor_output,
+        )
+        return runner, runner.device, adapter_path, codebook_path
 
     def image_callback(self, msg: Image) -> None:
         self.frame_count += 1
@@ -154,16 +131,11 @@ class DeepTagDetectorNode(Node):
         debug = frame.copy()
         start_perf = time.perf_counter()
 
-        output = io.StringIO()
-        context = redirect_stdout(output) if self.suppress_vendor_output else suppress()
-        inference_failed = False
         try:
-            with context:
-                decoded_tags = self.engine.process(frame, detect_scale=None)
+            predictions = self.runner.predict(frame, self.detect_scale)
         except Exception as exc:
             self.get_logger().error(f"DeepTag inference failed on frame {self.frame_count}: {exc}")
-            decoded_tags = []
-            inference_failed = True
+            predictions = []
         after_detect = self.get_clock().now()
 
         detect_ms = (time.perf_counter() - start_perf) * 1000.0
@@ -173,49 +145,28 @@ class DeepTagDetectorNode(Node):
         detections_msg.image_width = int(frame.shape[1])
         detections_msg.image_height = int(frame.shape[0])
 
-        decoded_indices: set[int] = set()
-        for idx, tag in enumerate(decoded_tags):
-            if not bool(tag.get("is_valid", False)):
-                continue
-            corners = normalize_corners(tag.get("ordered_corners"))
+        for prediction in predictions:
+            corners = normalize_corners(prediction.get("corners"))
             if corners is None:
                 continue
-            marker_id = int(tag.get("tag_id", -1))
-            score = float(tag.get("score", 1.0))
-            decoded_indices.add(idx)
+            marker_id_value = prediction.get("id")
+            id_valid = bool(prediction.get("id_valid", False)) and marker_id_value is not None
+            marker_id = int(marker_id_value) if id_valid else -1
+            candidate_id = int(marker_id_value) if marker_id_value is not None else -1
+            hamming_distance = prediction.get("hamming_distance")
+            detector_confidence = prediction.get("detector_confidence")
+            if detector_confidence is None:
+                detector_confidence = prediction.get("confidence", 0.0)
             detections_msg.detections.append(make_detection(
                 msg=msg,
                 corners=corners,
                 marker_id=marker_id,
-                decoded=marker_id >= 0,
-                decode_status="decoded" if marker_id >= 0 else "decode_error",
-                candidate_id=marker_id,
-                hamming_distance=0 if marker_id >= 0 else -1,
-                detection_confidence=score,
-                decoder_confidence=score,
-                detect_ms=detect_ms,
-                callback_ms=0.0,
-                end_to_end_ms_value=end_ms,
-            ))
-
-        rois_info = [] if inference_failed else (getattr(self.engine, "rois_info", []) or [])
-        for idx, roi_info in enumerate(rois_info):
-            if idx in decoded_indices:
-                continue
-            corners = normalize_corners(roi_info.get("ordered_corners"))
-            if corners is None:
-                continue
-            score = float(roi_info.get("score", 0.0))
-            detections_msg.detections.append(make_detection(
-                msg=msg,
-                corners=corners,
-                marker_id=-1,
-                decoded=False,
-                decode_status="deeptag_decode_failed",
-                candidate_id=-1,
-                hamming_distance=-1,
-                detection_confidence=score,
-                decoder_confidence=0.0,
+                decoded=id_valid,
+                decode_status="decoded" if id_valid else "deeptag_decode_failed",
+                candidate_id=candidate_id,
+                hamming_distance=int(hamming_distance) if hamming_distance is not None else -1,
+                detection_confidence=float(detector_confidence or 0.0),
+                decoder_confidence=float(prediction.get("decoder_confidence") or 0.0),
                 detect_ms=detect_ms,
                 callback_ms=0.0,
                 end_to_end_ms_value=end_ms,
@@ -265,3 +216,40 @@ def _torch_cuda_status() -> tuple[bool, str]:
         return available, name
     except Exception as exc:  # noqa: BLE001
         return False, f"unavailable: {exc}"
+
+
+def _optional_float(value: Any) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, str) and not value.strip():
+        return None
+    return float(value)
+
+
+def _adapter_device_arg(device_param: str) -> str | None:
+    requested = device_param.strip()
+    if requested.lower() in {"", "auto"}:
+        return None
+    if requested.isdigit():
+        return f"cuda:{requested}"
+    return requested
+
+
+def _verify_sha256(path: Path, expected_sha256: str, label: str) -> None:
+    if not path.exists():
+        raise FileNotFoundError(f"{label} not found: {path}")
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual.lower() != expected_sha256.lower():
+        raise RuntimeError(
+            f"{label} SHA256 mismatch: expected {expected_sha256.lower()}, got {actual.lower()} at {path}"
+        )
+
+
+def _load_deeptag_runner_class(adapter_path: Path):  # noqa: ANN201
+    spec = importlib.util.spec_from_file_location("objrec_deeptag_final_validation_adapter", adapter_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load DeepTag adapter from {adapter_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.DeepTagRunner

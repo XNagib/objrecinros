@@ -1,15 +1,39 @@
 {
-  "name": "DeepTag ArUco runtime",
+  "name": "DeepTag ArUco runtime with final validation adapter",
   "robot_package": "external_model_detectors",
   "source_repo_path": "D:/ObjRecinROS/aruco_detection",
-  "source_git_commit": "f3d22626b0886aff532c9c048b2632d667321ac7",
-  "source_dirty_at_copy": true,
-  "source_dirty_note": "Source repo had unrelated uncommitted thesis/export changes when copied; copied runtime/model files below were SHA256-verified.",
+  "source_git_commit_at_robot_audit": "1730fd3186f432c221907683d9d6137d9361f98e",
+  "final_validation_report": {
+    "path": "D:/ObjRecinROS/aruco_detection/thesis_exports/final_sut_aruconet_v1_results/systematic_benchmark_gate.json",
+    "generated_at": "2026-06-07T22:11:08+02:00",
+    "timestamp": "20260607_213425",
+    "final_results_status": "ready",
+    "report_preflight_git_commit": "734b9ab88417ca5a02a5d304392f4ccb8f301a92",
+    "validation_checks": {
+      "deeptag_4x4_systematic_valid_decode_count_nonzero": true,
+      "dictionary_core_4x4_1000": true,
+      "all_required_checks_passed": true
+    }
+  },
+  "source_dirty_note": "The detector-project worktree contained unrelated thesis/export changes during robot audit. The copied DeepTag adapter, codebook, runtime files, and model files below were SHA256-verified.",
   "source_paths": {
     "runtime_root": "D:/ObjRecinROS/aruco_detection/external_models/deeptag",
-    "codebook": "D:/ObjRecinROS/aruco_detection/runs/deeptag_4x4_adapter_gate/codebooks/opencv_dict_4x4_1000.txt"
+    "final_validation_adapter": "D:/ObjRecinROS/aruco_detection/scripts/export_deeptag_predictions.py",
+    "final_validation_codebook": "D:/ObjRecinROS/aruco_detection/runs/final_systematic_benchmark_gate/20260607_213425/codebooks/opencv_dict_4x4_1000.txt",
+    "adapter_import_dependency": "D:/ObjRecinROS/aruco_detection/src/aruco_nn/dataset.py"
+  },
+  "copied_robot_paths": {
+    "adapter": "src/external_model_detectors/adapters/export_deeptag_predictions.py",
+    "codebook": "src/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt",
+    "adapter_import_dependency": "src/external_model_detectors/src/aruco_nn/dataset.py"
   },
   "assets": {
+    "final_validation_adapter": {
+      "file": "../../adapters/export_deeptag_predictions.py",
+      "source_path": "D:/ObjRecinROS/aruco_detection/scripts/export_deeptag_predictions.py",
+      "sha256": "fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2",
+      "usage": "ROS wrapper imports DeepTagRunner and calls predict(); no local DeepTag decoding algorithm is implemented."
+    },
     "roi_detector": {
       "file": "models/arucotag_roi_detector.pth",
       "source_path": "D:/ObjRecinROS/aruco_detection/external_models/deeptag/models/arucotag_roi_detector.pth",
@@ -24,25 +48,39 @@
     },
     "opencv_4x4_1000_codebook": {
       "file": "codebook/opencv_dict_4x4_1000.txt",
-      "source_path": "D:/ObjRecinROS/aruco_detection/runs/deeptag_4x4_adapter_gate/codebooks/opencv_dict_4x4_1000.txt",
+      "source_path": "D:/ObjRecinROS/aruco_detection/runs/final_systematic_benchmark_gate/20260607_213425/codebooks/opencv_dict_4x4_1000.txt",
       "size_bytes": 36890,
-      "sha256": "7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb"
+      "sha256": "7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb",
+      "note": "Generated 1000-row, 16-bit OpenCV DICT_4X4_1000 codebook. DeepTag's default aruco_codebook.txt is not used."
+    },
+    "adapter_import_dependency_dataset_py": {
+      "file": "../../src/aruco_nn/dataset.py",
+      "source_path": "D:/ObjRecinROS/aruco_detection/src/aruco_nn/dataset.py",
+      "sha256": "e14c45affa98a549ebfa0822c23576a7066fdb0fce01a00f07d3d8c8fef2c12f",
+      "usage": "Copied exactly so the final validation adapter imports without modification."
     }
   },
   "license_source_note": "DeepTag README states the source code is provided for research purposes only and commercial use is prohibited.",
   "citation": "Zhang et al., DeepTag: A General Framework for Fiducial Marker Design and Detection, IEEE TPAMI 2023.",
-  "supported_dictionary": "DICT_4X4_1000 through generated OpenCV 4x4 codebook",
+  "supported_dictionary": "DICT_4X4_1000 through final validation generated OpenCV 4x4 codebook",
   "runtime_defaults": {
+    "family": "aruco",
     "device": "auto",
     "hamming_dist": 0,
+    "detect_scale": null,
     "min_center_score": 0.2,
     "min_corner_score": 0.2,
     "stg2_iter_num": 2,
     "batch_size_stg2": 4
   },
+  "decode_capability": {
+    "status": "decoded-id capable only through the copied final validation DeepTagRunner adapter and final OpenCV DICT_4X4_1000 codebook",
+    "strict_hamming_distance": 0,
+    "robot_rule": "If ROS live decoding differs from the final validation adapter behavior, report the difference and do not change decoding logic in the robot repo."
+  },
   "limitations": [
-    "Dictionary adaptation depends on the generated OpenCV DICT_4X4_1000 codebook.",
-    "Performance and decoding behavior must be validated live before use for robot control.",
-    "Vendor implementation prints timing/progress output; ROS wrapper suppresses it by default."
+    "The robot repo is integration-only. Do not edit DeepTag detector, decoder, codebook, or adapter logic here.",
+    "DeepTag's default codebook/aruco_codebook.txt is not used for DICT_4X4_1000 comparison.",
+    "Live ROS use must be treated as integration evidence; final model comparison evidence comes from the detector-project final validation report."
   ]
 }

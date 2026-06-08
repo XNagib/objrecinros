@@ -4,6 +4,8 @@ Date: 2026-06-08
 
 Navigation status: not started. This gate is detector integration only.
 
+Robot repo rule: integration-only. Detector/model algorithms are not implemented or modified here. See `docs/detector_asset_audit.md` for copied asset hashes, source paths, source commits, and DeepTag final adapter smoke status.
+
 ## Camera And Network
 
 ```text
@@ -51,7 +53,7 @@ Any `imgsz=640/conf=0.10` result is live tuning only and is not thesis-stable ev
 | SUT-ArUcoNet v1 | `/sut_aruconet/detections` | green | implemented, live tested, final navigation detector |
 | OpenCV ArUco | `/opencv_aruco/detections` | blue | implemented, live tested |
 | OpenCV ArUco3 | `/opencv_aruco3/detections` | yellow | implemented, live tested; current OpenCV build falls back to `detectMarkers` because `ArucoDetector` API is unavailable |
-| DeepTag | `/deeptag/detections` | orange | implemented, diagnostic for DICT_4X4_1000 decoding |
+| DeepTag | `/deeptag/detections` | orange | integration smoke tested with copied final validation adapter/codebook; current live smoke published 0 detections, so no live decode claim |
 | DeepArUco++ | `/deeparuco/detections` | magenta | implemented, diagnostic detection-only for DICT_4X4_1000 |
 
 All detectors preserve the input image `header.stamp` in `perception_msgs/msg/ArucoDetections`. The viewer requires matching camera/detection stamps for robot-safe overlays.
@@ -72,17 +74,21 @@ OpenCV ArUco and OpenCV ArUco3 use OpenCV CPU detection.
 
 Generated from `experiments/detector_gate_smoke_corrected/detector_still_smoke_summary.json`.
 
+The DeepTag row below is historical from the earlier wrapper path. Final DeepTag ROS integration evidence is the adapter-copy smoke in `docs/detector_asset_audit.md`.
+
 | Detector | Status | Detections | Decoded | Notes |
 | --- | --- | ---: | ---: | --- |
 | SUT-ArUcoNet v1 | ok | 10 | 5 | corrected public-release model, `imgsz=416/conf=0.25` |
 | OpenCV ArUco | ok | 4 | 4 | decoded IDs 42, 999, 1, 0 |
 | OpenCV ArUco3 | ok | 4 | 4 | decoded IDs 42, 999, 1, 0 |
-| DeepTag | ok | 4 | 0 | detection proposals only for this 4x4 adapter run |
+| DeepTag | historical | 4 | 0 | older wrapper-path smoke; not final adapter evidence |
 | DeepArUco++ | ok | 4 | 0 | detection-only, no validated 4x4 decoder |
 
 ## Corrected Live Probe Summary
 
 Generated from `experiments/live_metrics/*corrected.csv`.
+
+DeepTag values in this warmed table are historical from the earlier wrapper path. Rerun DeepTag metrics only after accepting the final-adapter ROS smoke behavior.
 
 The warmed table skips the first two detection rows per detector. Row 1 includes model/CUDA cold start for neural detectors, and row 2 can still include queued-frame delay after startup.
 
@@ -109,9 +115,21 @@ Startup rows from the same CSVs:
 DeepTag:
 
 ```text
-ROS output matches the copied detector-project adapter behavior for this gate:
-live detections are published, but DICT_4X4_1000 IDs are not decoded with hamming_dist=0.
-Status: diagnostic until a validated OpenCV 4x4 decoder path is proven.
+ROS wrapper now imports the exact detector-project final validation adapter:
+D:/ObjRecinROS/aruco_detection/scripts/export_deeptag_predictions.py
+SHA256: fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2
+
+ROS wrapper uses the final validation OpenCV DICT_4X4_1000 codebook:
+D:/ObjRecinROS/aruco_detection/runs/final_systematic_benchmark_gate/20260607_213425/codebooks/opencv_dict_4x4_1000.txt
+SHA256: 7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb
+
+DeepTag's default aruco_codebook.txt is not used.
+hamming_dist=0 is used for strict 4x4_1000 comparison.
+
+ROS smoke result after adapter copy:
+device=0->cuda:0, torch.cuda.is_available()=True, frames processed=48, published=0, decoded=0 on the current live camera stream.
+
+Status: ROS integration path is wired to the final validation adapter. No DeepTag live decode claim is made from this smoke because it produced no detections.
 ```
 
 DeepArUco++:

@@ -4,6 +4,8 @@ Use this file only when setting up the laptop/Pi environment from scratch or rep
 
 Daily restart commands are in `docs/ethernet_live_run_commands.md`.
 
+Robot repo rule: integration-only. Detector/model algorithms are not implemented or modified in this repo. Copied asset hashes are recorded in `docs/detector_asset_audit.md`.
+
 Example target addresses:
 
 ```text
@@ -364,6 +366,23 @@ Expected:
 4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt
 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933  src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt
 ```
+
+Verify the robot-local copied DeepTag final validation adapter and OpenCV `DICT_4X4_1000` codebook:
+
+```bash
+sha256sum \
+  src/external_model_detectors/adapters/export_deeptag_predictions.py \
+  src/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt
+```
+
+Expected:
+
+```text
+fa3c12348f38acc40058460eba5879829092716770fa4a3edad180da690eaed2  src/external_model_detectors/adapters/export_deeptag_predictions.py
+7d442c4fd08ca019698e54123a3c1b03be7e0bcedb4a94f5bc58edf09de1accb  src/external_model_detectors/vendor/deeptag/codebook/opencv_dict_4x4_1000.txt
+```
+
+DeepTag's default `aruco_codebook.txt` is not the OpenCV 4x4_1000 codebook and must not be used for `DICT_4X4_1000`.
 
 ## 5. Pi One-Time Static Ethernet Setup
 

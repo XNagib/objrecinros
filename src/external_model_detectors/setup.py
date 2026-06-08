@@ -41,6 +41,8 @@ setup(
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
         ("share/" + package_name, ["package.xml"]),
         (os.path.join("share", package_name, "launch"), [str(path) for path in Path("launch").glob("*.launch.py")]),
+        *data_tree("adapters", "adapters"),
+        *data_tree("src/aruco_nn", "src/aruco_nn"),
         *data_tree("vendor/deeptag", "vendor/deeptag"),
         *data_tree("vendor/deeparuco", "vendor/deeparuco"),
     ],
