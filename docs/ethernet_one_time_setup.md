@@ -1,0 +1,541 @@
+# Ethernet / Wi-Fi Live Detection One-Time Setup
+
+Use this file only when setting up the laptop/Pi environment from scratch or repairing a lost setup.
+
+Daily restart commands are in `docs/ethernet_live_run_commands.md`.
+
+Target addresses:
+
+```text
+Laptop / WSL Ethernet: 169.254.214.49
+Raspberry Pi Ethernet: 169.254.214.5
+
+Laptop / WSL Wi-Fi: 10.141.134.179
+Raspberry Pi Wi-Fi: 10.141.134.5
+
+ROS_DOMAIN_ID: 23
+GitHub repo: https://github.com/XNagib/objrecinros.git
+```
+
+If Wi-Fi DHCP changes the `10.141.134.*` addresses, update the Wi-Fi XML snippets and chrony Wi-Fi source.
+
+## 1. Windows One-Time Network And Firewall Setup
+
+Run PowerShell as Administrator.
+
+Set Ethernet and Wi-Fi profiles to private:
+
+```powershell
+Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private
+Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+```
+
+Allow Ethernet ICMP/ROS2/NTP traffic from the Pi:
+
+```powershell
+
+New-NetFirewallRule `
+  -DisplayName "Allow ICMPv4 Echo from Pi Ethernet" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol ICMPv4 `
+  -IcmpType 8 `
+  -RemoteAddress 169.254.214.5 `
+  -InterfaceAlias "Ethernet"
+
+New-NetFirewallRule `
+  -DisplayName "Allow all UDP from Pi direct Ethernet" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol UDP `
+  -RemoteAddress 169.254.214.5
+
+New-NetFirewallRule `
+  -DisplayName "Allow all UDP to Pi direct Ethernet" `
+  -Direction Outbound `
+  -Action Allow `
+  -Protocol UDP `
+  -RemoteAddress 169.254.214.5
+
+New-NetFirewallRule `
+  -DisplayName "Allow NTP from Pi Ethernet" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol UDP `
+  -LocalPort 123 `
+  -RemoteAddress 169.254.214.5 `
+  -InterfaceAlias "Ethernet"
+```
+
+Allow Wi-Fi ICMP/ROS2/NTP traffic from the Pi:
+
+```powershell
+New-NetFirewallRule `
+  -DisplayName "Allow ICMPv4 Echo from Pi Wi-Fi" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol ICMPv4 `
+  -IcmpType 8 `
+  -RemoteAddress 10.141.134.5 `
+  -InterfaceAlias "Wi-Fi"
+
+New-NetFirewallRule `
+  -DisplayName "Allow all UDP from Pi Wi-Fi" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol UDP `
+  -RemoteAddress 10.141.134.5
+
+New-NetFirewallRule `
+  -DisplayName "Allow all UDP to Pi Wi-Fi" `
+  -Direction Outbound `
+  -Action Allow `
+  -Protocol UDP `
+  -RemoteAddress 10.141.134.5
+
+New-NetFirewallRule `
+  -DisplayName "Allow NTP from Pi Wi-Fi" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol UDP `
+  -LocalPort 123 `
+  -RemoteAddress 10.141.134.5 `
+  -InterfaceAlias "Wi-Fi"
+```
+
+If Windows does not keep `169.254.214.49` automatically, set it manually:
+
+```powershell
+New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 169.254.214.49 -PrefixLength 16
+```
+
+If the address already exists, that is fine.
+
+## 2. Windows One-Time NTP Server Setup
+
+Run PowerShell as Administrator:
+
+```powershell
+Set-Service w32time -StartupType Automatic
+Start-Service w32time
+
+w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /reliable:yes /update
+w32tm /resync
+
+reg add HKLM\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer /v Enabled /t REG_DWORD /d 1 /f
+w32tm /config /update
+Restart-Service w32time
+
+w32tm /query /status
+```
+
+If starting `w32time` fails:
+
+```powershell
+sc.exe config w32time start= auto
+net start w32time
+```
+
+## 3. WSL One-Time Repository Setup
+
+In WSL:
+
+```bash
+mkdir -p /mnt/d/ObjRecinROS
+cd /mnt/d/ObjRecinROS
+
+git clone https://github.com/XNagib/objrecinros.git objrecinros_robot
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+```
+
+If the repo already exists:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+git pull --ff-only origin main
+```
+
+Create the WSL CycloneDDS Ethernet XML:
+
+```bash
+cat > ~/cyclonedds_ethernet.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="169.254.214.49"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="169.254.214.5"/>
+        <Peer Address="169.254.214.49"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Create the WSL CycloneDDS Wi-Fi XML:
+
+```bash
+cat > ~/cyclonedds_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.179"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="10.141.134.5"/>
+        <Peer Address="10.141.134.179"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Verify WSL routes to the Pi over Ethernet:
+
+```bash
+ip route get 169.254.214.5
+ping -c 4 169.254.214.5
+```
+
+Expected route source:
+
+```text
+src 169.254.214.49
+```
+
+Verify WSL routes to the Pi over Wi-Fi:
+
+```bash
+ip route get 10.141.134.5
+ping -c 4 10.141.134.5
+```
+
+Expected route source:
+
+```text
+src 10.141.134.179
+```
+
+## 4. WSL One-Time Python/ROS Workspace Setup
+
+This project assumes ROS 2 Jazzy is already installed in WSL at:
+
+```text
+/opt/ros/jazzy
+```
+
+Create or refresh the ML venv used by the laptop detector:
+
+```bash
+mkdir -p /mnt/d/ObjRecinROS/aruco_detection
+python3 -m venv --system-site-packages /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live
+
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+
+python -m pip install --upgrade pip "setuptools<80" wheel
+python -m pip install "numpy==1.26.4" opencv-python ultralytics
+```
+
+Install the CUDA-enabled PyTorch wheel appropriate for the laptop GPU/driver, then verify:
+
+```bash
+python - <<'PY'
+import torch
+print("cuda available:", torch.cuda.is_available())
+print("gpu:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none")
+PY
+```
+
+Build the ROS workspace:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+python -m colcon build --symlink-install
+source install/setup.bash
+```
+
+Verify the custom message:
+
+```bash
+ros2 interface show perception_msgs/msg/ArucoDetection
+```
+
+## 5. Pi One-Time Static Ethernet Setup
+
+Run on the Pi host, not inside Docker.
+
+Create a netplan backup:
+
+```bash
+sudo cp -a /etc/netplan /etc/netplan.backup.$(date +%Y%m%d-%H%M%S)
+```
+
+Create persistent `eth0` direct Ethernet config:
+
+```bash
+sudo tee /etc/netplan/99-eth0-direct.yaml >/dev/null <<'EOF'
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - 169.254.214.5/16
+      optional: true
+EOF
+
+sudo netplan generate
+sudo netplan apply
+```
+
+Verify:
+
+```bash
+ip -4 addr show eth0
+ping -c 4 169.254.214.49
+```
+
+Undo if needed:
+
+```bash
+sudo rm /etc/netplan/99-eth0-direct.yaml
+sudo netplan apply
+```
+
+## 5.1 Pi One-Time Wi-Fi Verification
+
+Wi-Fi is usually configured outside this project through Ubuntu/NetworkManager/netplan. Verify the current Wi-Fi address:
+
+```bash
+ip -4 addr show wlan0
+ping -c 4 10.141.134.179
+```
+
+Expected:
+
+```text
+wlan0 has 10.141.134.5/24
+```
+
+If Wi-Fi DHCP assigns a different IP, update all Wi-Fi XML snippets and firewall rules that use `10.141.134.5` or `10.141.134.179`.
+
+## 6. Pi One-Time Repository Setup
+
+Run on the Pi host:
+
+```bash
+cd ~
+git clone https://github.com/XNagib/objrecinros.git objrecinros
+cd ~/objrecinros
+```
+
+If the repo already exists and generated build files block pulling:
+
+```bash
+cd ~/objrecinros
+sudo chown -R "$USER:$USER" build install log 2>/dev/null || true
+git stash push -u -m "pi generated artifacts before update $(date -Iseconds)"
+git pull --ff-only origin main
+```
+
+Do not run `git stash pop` for generated `build/`, `install/`, or `log/` artifacts.
+
+## 7. Pi One-Time Chrony Setup
+
+Run on the Pi host:
+
+```bash
+sudo apt update
+sudo apt install -y chrony
+```
+
+If `apt` is locked by unattended upgrades, wait:
+
+```bash
+while pgrep -x unattended-upgrade >/dev/null || sudo fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do
+  echo "Waiting for unattended upgrades..."
+  sleep 20
+done
+
+sudo dpkg --configure -a
+sudo apt -f install -y
+sudo apt install -y chrony
+```
+
+Back up and configure chrony to use the laptop over Ethernet and Wi-Fi:
+
+```bash
+sudo cp /etc/chrony/chrony.conf /etc/chrony/chrony.conf.bak.$(date +%Y%m%d-%H%M%S)
+sudo sed -i.bak '/^pool /s/^/# /; /^server /s/^/# /' /etc/chrony/chrony.conf
+
+sudo tee /etc/chrony/conf.d/objrec-laptop-ntp.conf >/dev/null <<'EOF'
+server 169.254.214.49 iburst prefer minpoll 4 maxpoll 4
+server 10.141.134.179 iburst prefer minpoll 4 maxpoll 4
+makestep 0.1 5
+maxdistance 10
+EOF
+
+sudo systemctl restart chrony
+sleep 20
+
+chronyc sources -v
+chronyc tracking
+timedatectl
+```
+
+Expected:
+
+```text
+chronyc sources shows PSZ-Laptop-2.local, 169.254.214.49, or 10.141.134.179 with ^*
+Leap status: Normal
+```
+
+If kernel, firmware, Docker, or OpenSSH were upgraded during setup, reboot:
+
+```bash
+sudo reboot
+```
+
+## 8. Pi One-Time Docker And ROS Build
+
+Run on the Pi host:
+
+```bash
+cd ~/objrecinros
+docker build -f docker/base.Dockerfile -t objrecinros-base:latest .
+docker compose --profile pi build
+docker compose --profile pi up -d pi-runtime
+docker compose --profile pi exec pi-runtime bash
+```
+
+Inside the Pi container:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+cd /workspaces/ObjRecInROS
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Create the Pi CycloneDDS Ethernet XML:
+
+```bash
+cat > /tmp/cyclonedds_ethernet.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="169.254.214.5"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="169.254.214.49"/>
+        <Peer Address="169.254.214.5"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Create the Pi CycloneDDS Wi-Fi XML:
+
+```bash
+cat > /tmp/cyclonedds_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.5"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="10.141.134.179"/>
+        <Peer Address="10.141.134.5"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+## 9. Pi One-Time ML Venv Setup
+
+Inside the Pi container:
+
+```bash
+apt-get update
+apt-get install -y python3-venv python3-pip
+
+python3 -m venv --system-site-packages /opt/objrec-ml
+source /opt/objrec-ml/bin/activate
+
+python -m pip install --upgrade pip "setuptools<80" wheel
+python -m pip install --no-cache-dir --only-binary=:all: torch torchvision ultralytics
+python -m pip install --force-reinstall "numpy==1.26.4"
+```
+
+Verify:
+
+```bash
+python - <<'PY'
+for m in ["numpy", "cv2", "torch", "ultralytics"]:
+    mod = __import__(m)
+    print(m, "OK", getattr(mod, "__version__", ""))
+from cv_bridge import CvBridge
+print("cv_bridge OK")
+PY
+```
+
+Offline SUT model load test:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /opt/objrec-ml/bin/activate
+source /workspaces/ObjRecInROS/install/setup.bash
+
+python - <<'PY'
+from pathlib import Path
+import numpy as np
+from ament_index_python.packages import get_package_share_directory
+from sut_aruconet import SUTArUcoNet
+
+model_dir = Path(get_package_share_directory("sut_aruconet_detector")) / "models" / "SUT-ArUcoNet-v1"
+model = SUTArUcoNet(model_dir, device="cpu")
+result = model.detect_image(np.zeros((480, 640, 3), dtype=np.uint8), imgsz=416, conf=0.10)
+print(result["detections"], result["runtime_ms"])
+PY
+```
+
+## 10. Final One-Time End-To-End Check
+
+After setup, follow `docs/ethernet_live_run_commands.md`:
+
+```text
+1. Windows restart checks
+2. Pi host restart checks
+3. Start Pi runtime container
+4. Start Pi camera node
+5. WSL common ROS setup
+6. Run Mode A or Mode B
+```
