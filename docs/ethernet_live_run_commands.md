@@ -278,3 +278,105 @@ avg_dec_conf
 ```
 
 For valid cross-machine `end_to_end_ms`, synchronize Pi and laptop clocks with NTP/chrony/PTP before recording thesis measurements.
+
+## 10. Clock Synchronization
+
+The full clock-sync setup is persistent. It does not need to be repeated after every restart unless Windows Firewall rules, Windows time service settings, or Pi chrony configuration are removed.
+
+Run the setup commands once.
+
+### 10.1 Windows One-Time NTP Server Setup
+
+Run PowerShell as Administrator:
+
+```powershell
+w32tm /config /manualpeerlist:"pool.ntp.org" /syncfromflags:manual /reliable:yes /update
+w32tm /resync
+
+reg add HKLM\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer /v Enabled /t REG_DWORD /d 1 /f
+w32tm /config /update
+Restart-Service w32time
+
+New-NetFirewallRule `
+  -DisplayName "Allow NTP from Pi Ethernet" `
+  -Direction Inbound `
+  -Action Allow `
+  -Protocol UDP `
+  -LocalPort 123 `
+  -RemoteAddress 169.254.214.5 `
+  -InterfaceAlias "Ethernet"
+```
+
+Check Windows time service:
+
+```powershell
+w32tm /query /status
+```
+
+### 10.2 Pi One-Time Chrony Setup
+
+Run on the Pi host, not inside Docker:
+
+```bash
+ssh nagib@169.254.214.5
+
+sudo apt update
+sudo apt install -y chrony
+
+sudo cp /etc/chrony/chrony.conf /etc/chrony/chrony.conf.bak.$(date +%Y%m%d-%H%M%S)
+
+sudo tee /etc/chrony/conf.d/objrec-laptop-ntp.conf >/dev/null <<'EOF'
+server 169.254.214.49 iburst prefer minpoll 4 maxpoll 4
+makestep 0.1 5
+EOF
+
+sudo systemctl restart chrony
+```
+
+Verify on the Pi host:
+
+```bash
+chronyc sources -v
+chronyc tracking
+timedatectl
+```
+
+Expected: `169.254.214.49` should appear with `^*` or `^+` after a short time.
+
+### 10.3 Restart-Time Clock Checks
+
+After restarting the laptop or Pi, run these checks before recording latency measurements.
+
+Windows PowerShell:
+
+```powershell
+w32tm /query /status
+```
+
+Pi host:
+
+```bash
+chronyc sources -v
+chronyc tracking
+date -Ins
+```
+
+WSL:
+
+```bash
+date -Ins
+```
+
+If WSL time looks stale after laptop sleep/restart, restart WSL from Windows PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+Then reopen WSL and run:
+
+```bash
+date -Ins
+```
+
+Restart ROS camera/detector/viewer nodes after clock sync is healthy.
