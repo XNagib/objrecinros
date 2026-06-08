@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import suppress
 import os
 from typing import Any
 
@@ -199,6 +200,10 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        node.destroy_node()
-        cv2.destroyAllWindows()
-        rclpy.shutdown()
+        with suppress(KeyboardInterrupt, Exception):
+            node.destroy_node()
+        with suppress(KeyboardInterrupt, Exception):
+            cv2.destroyAllWindows()
+        with suppress(KeyboardInterrupt, Exception):
+            if rclpy.ok():
+                rclpy.shutdown()

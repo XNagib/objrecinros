@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import suppress
 from pathlib import Path
 import time
 from typing import Any
@@ -285,5 +286,8 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        with suppress(KeyboardInterrupt, Exception):
+            node.destroy_node()
+        with suppress(KeyboardInterrupt, Exception):
+            if rclpy.ok():
+                rclpy.shutdown()
