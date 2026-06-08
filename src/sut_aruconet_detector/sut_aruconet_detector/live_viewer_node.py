@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import OrderedDict
 from contextlib import suppress
 import os
 from typing import Any
@@ -31,7 +32,9 @@ class SutLiveViewerNode(Node):
         self.declare_parameter("overlay_topic", "/detection/live_overlay")
         self.declare_parameter("show_window", True)
         self.declare_parameter("window_name", "ObjRecInROS SUT-ArUcoNet v1")
-        self.declare_parameter("max_detection_age_sec", 5.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("max_detection_age_sec", 0.5, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("require_matching_stamp", True, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("detection_cache_size", 30, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("image_queue_depth", 1, ParameterDescriptor(dynamic_typing=True))
 
         self.image_topic = str(self.get_parameter("image_topic").value)
@@ -40,6 +43,8 @@ class SutLiveViewerNode(Node):
         self.show_window = _param_bool(self.get_parameter("show_window").value)
         self.window_name = str(self.get_parameter("window_name").value)
         self.max_detection_age_sec = float(self.get_parameter("max_detection_age_sec").value)
+        self.require_matching_stamp = _param_bool(self.get_parameter("require_matching_stamp").value)
+        self.detection_cache_size = int(self.get_parameter("detection_cache_size").value)
         self.image_queue_depth = int(self.get_parameter("image_queue_depth").value)
 
         if self.show_window and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
@@ -48,6 +53,7 @@ class SutLiveViewerNode(Node):
 
         self.bridge = CvBridge()
         self.latest_detections: ArucoDetections | None = None
+        self.detections_by_stamp: OrderedDict[tuple[int, int, str], ArucoDetections] = OrderedDict()
         self.latest_frame: np.ndarray | None = None
         self.latest_image_msg: Image | None = None
         self.overlay_pub = self.create_publisher(Image, self.overlay_topic, 10)
@@ -62,11 +68,17 @@ class SutLiveViewerNode(Node):
         self.get_logger().info(
             f"Live viewer started: image_topic={self.image_topic}, "
             f"detections_topic={self.detections_topic}, overlay_topic={self.overlay_topic}, "
-            f"show_window={self.show_window}"
+            f"show_window={self.show_window}, require_matching_stamp={self.require_matching_stamp}, "
+            f"max_detection_age_sec={self.max_detection_age_sec}"
         )
 
     def detections_callback(self, msg: ArucoDetections) -> None:
         self.latest_detections = msg
+        key = _header_key(msg.header)
+        self.detections_by_stamp[key] = msg
+        self.detections_by_stamp.move_to_end(key)
+        while len(self.detections_by_stamp) > max(1, self.detection_cache_size):
+            self.detections_by_stamp.popitem(last=False)
         self.render_overlay()
 
     def image_callback(self, msg: Image) -> None:
@@ -80,7 +92,13 @@ class SutLiveViewerNode(Node):
 
         overlay = self.latest_frame.copy()
 
-        detections = self.latest_detections
+        image_key = _header_key(self.latest_image_msg.header)
+        detections = self.detections_by_stamp.get(image_key)
+        match_status = "exact" if detections is not None else "waiting"
+        if detections is None and not self.require_matching_stamp:
+            detections = self.latest_detections
+            match_status = "latest" if detections is not None else "waiting"
+
         count = 0
         decoded_count = 0
         avg_det_conf = 0.0
@@ -95,7 +113,9 @@ class SutLiveViewerNode(Node):
                 avg_det_conf, avg_dec_conf = _average_confidences(visible_detections)
                 for det in visible_detections:
                     _draw_detection(overlay, det)
-        _draw_hud(overlay, count, decoded_count, avg_det_conf, avg_dec_conf, age_sec)
+            else:
+                match_status = "stale"
+        _draw_hud(overlay, count, decoded_count, avg_det_conf, avg_dec_conf, age_sec, match_status)
 
         overlay_msg = self.bridge.cv2_to_imgmsg(overlay, encoding="bgr8")
         overlay_msg.header = self.latest_image_msg.header
@@ -155,11 +175,13 @@ def _draw_hud(
     avg_det_conf: float,
     avg_dec_conf: float,
     age_sec: float | None,
+    match_status: str,
 ) -> None:
     age_text = "n/a" if age_sec is None else f"{age_sec:.2f}s"
     lines = [
         "ObjRecInROS live overlay",
-        f"SUT-ArUcoNet v1 detections={count} decoded={decoded_count} decode_error={count - decoded_count} age={age_text}",
+        f"SUT-ArUcoNet v1 detections={count} decoded={decoded_count} decode_error={count - decoded_count}",
+        f"frame_match={match_status} stamp_delta={age_text}",
         f"avg_conf det={avg_det_conf:.2f} dec={avg_dec_conf:.2f}",
         "green=SUT-ArUcoNet v1",
     ]
@@ -176,6 +198,10 @@ def _stamp_delta_sec(image_msg: Image, detections_msg: ArucoDetections) -> float
     image_time = Time.from_msg(image_msg.header.stamp)
     detections_time = Time.from_msg(detections_msg.header.stamp)
     return (image_time - detections_time).nanoseconds / 1e9
+
+
+def _header_key(header) -> tuple[int, int, str]:  # noqa: ANN001
+    return (int(header.stamp.sec), int(header.stamp.nanosec), str(header.frame_id))
 
 
 def _param_bool(value: Any) -> bool:

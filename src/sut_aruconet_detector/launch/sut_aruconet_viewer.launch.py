@@ -10,6 +10,8 @@ def generate_launch_description():
         DeclareLaunchArgument("detections_topic", default_value="/sut_aruconet/detections"),
         DeclareLaunchArgument("overlay_topic", default_value="/detection/live_overlay"),
         DeclareLaunchArgument("show_window", default_value="true"),
+        DeclareLaunchArgument("max_detection_age_sec", default_value="0.5"),
+        DeclareLaunchArgument("require_matching_stamp", default_value="true"),
         Node(
             package="sut_aruconet_detector",
             executable="sut_live_viewer_node",
@@ -20,6 +22,8 @@ def generate_launch_description():
                 "detections_topic": LaunchConfiguration("detections_topic"),
                 "overlay_topic": LaunchConfiguration("overlay_topic"),
                 "show_window": LaunchConfiguration("show_window"),
+                "max_detection_age_sec": LaunchConfiguration("max_detection_age_sec"),
+                "require_matching_stamp": LaunchConfiguration("require_matching_stamp"),
             }],
         ),
     ])

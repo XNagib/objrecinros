@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>performance_logger</name>
+  <version>0.0.1</version>
+  <description>Detector performance logger for ObjRecInROS live ROS 2 runs.</description>
+  <maintainer email="khnagib93@gmail.com">Nagib</maintainer>
+  <license>AGPL-3.0</license>
+
+  <depend>perception_msgs</depend>
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

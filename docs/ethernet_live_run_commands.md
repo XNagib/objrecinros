@@ -463,13 +463,32 @@ export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
 # export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
 
 cd /mnt/d/ObjRecinROS/objrecinros_robot
-ros2 launch sut_aruconet_detector laptop_sut_live.launch.py device:=0 conf:=0.10 imgsz:=640 max_detection_age_sec:=999 log_every_n_frames:=1
+mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
+ros2 launch sut_aruconet_detector laptop_sut_live.launch.py \
+  device:=0 \
+  conf:=0.10 \
+  imgsz:=640 \
+  max_detection_age_sec:=0.5 \
+  require_matching_stamp:=true \
+  enable_performance_logger:=true \
+  performance_output_dir:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics \
+  log_every_n_frames:=1
 ```
 
 Expected detector log:
 
 ```text
 SUT frame N: raw_boxes=..., published=..., decoded=..., avg_det_conf=..., avg_dec_conf=..., total_ms=...
+Performance sut_aruconet: detection_msgs=..., logger_delta_ms=..., end_to_end_ms=..., csv=...
+Viewer HUD shows frame_match=exact when boxes are drawn
+```
+
+For robot control, do not use stale overlays:
+
+```text
+Keep require_matching_stamp:=true
+Keep max_detection_age_sec small, usually 0.5 seconds or less at fps:=1.0
+Do not use max_detection_age_sec:=999 except for visual debugging
 ```
 
 ## 8. Mode B: Pi Detector + Laptop Viewer
@@ -519,8 +538,36 @@ ros2 run sut_aruconet_detector sut_live_viewer_node --ros-args \
   -p image_topic:=/camera/color/image_raw \
   -p detections_topic:=/sut_aruconet/detections \
   -p overlay_topic:=/detection/live_overlay \
-  -p max_detection_age_sec:=999 \
+  -p max_detection_age_sec:=0.5 \
+  -p require_matching_stamp:=true \
   -p show_window:=true
+```
+
+In another WSL terminal, run the performance logger:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+# Choose one:
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_ethernet.xml
+# export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_wifi.xml
+
+mkdir -p /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics
+ros2 launch performance_logger sut_performance_logger.launch.py \
+  detector_name:=sut_aruconet_pi_cpu \
+  output_dir:=/mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics \
+  log_every_n_messages:=1
+```
+
+Expected:
+
+```text
+Viewer HUD shows frame_match=exact when boxes are drawn
+Logger prints Performance sut_aruconet_pi_cpu and writes a CSV path
 ```
 
 ## 9. Useful Debug Commands
@@ -542,6 +589,7 @@ ros2 topic echo --once /camera/color/image_raw --field header
 ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
 ros2 topic info -v /camera/color/image_raw
 ros2 topic info -v /sut_aruconet/detections
+ls -lt /mnt/d/ObjRecinROS/objrecinros_robot/experiments/live_metrics | head
 ```
 
 ## 10. Timing Note
@@ -552,11 +600,20 @@ ros2 topic info -v /sut_aruconet/detections
 detector machine current ROS time - camera message header timestamp
 ```
 
+The performance logger also records:
+
+```text
+logger_arrival_delta_ms = detection message arrival time at logger - matching image arrival time at logger
+```
+
+`logger_arrival_delta_ms` is measured inside one node with one local clock, so it is useful for comparing detector pipeline timing even when cross-machine clock sync is imperfect. For robot control safety, use only detections whose `header.stamp` matches the camera frame being acted on.
+
 After restart, check `chronyc tracking` on the Pi before recording latency. If clocks are not synchronized, use these values instead:
 
 ```text
 total_ms
 callback_ms
+logger_arrival_delta_ms
 avg_det_conf
 avg_dec_conf
 ```
