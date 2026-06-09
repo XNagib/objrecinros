@@ -1,0 +1,87 @@
+header:
+  stamp:
+    sec: 1780979252
+    nanosec: 643357538
+  frame_id: camera_color_optical_frame
+detections:
+- header:
+    stamp:
+      sec: 1780979252
+      nanosec: 643357538
+    frame_id: camera_color_optical_frame
+  id: 825
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9744603633880615
+  decoder_confidence: 1.0
+  detect_ms: 13.524236679077148
+  callback_ms: 14.629298210144043
+  end_to_end_ms: 261.4583740234375
+  center_x: 214.29074096679688
+  center_y: 147.92507934570312
+  corners:
+  - 245.41656494140625
+  - 126.04841613769531
+  - 240.83181762695312
+  - 179.49951171875
+  - 182.6953887939453
+  - 171.0858154296875
+  - 188.2191925048828
+  - 115.06659698486328
+- header:
+    stamp:
+      sec: 1780979252
+      nanosec: 643357538
+    frame_id: camera_color_optical_frame
+  id: 826
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9740559458732605
+  decoder_confidence: 1.0
+  detect_ms: 13.524236679077148
+  callback_ms: 14.629298210144043
+  end_to_end_ms: 261.4583740234375
+  center_x: 207.80862426757812
+  center_y: 223.71896362304688
+  corners:
+  - 239.8174591064453
+  - 199.1092529296875
+  - 235.330078125
+  - 254.62384033203125
+  - 175.46951293945312
+  - 249.052001953125
+  - 180.61741638183594
+  - 192.09078979492188
+- header:
+    stamp:
+      sec: 1780979252
+      nanosec: 643357538
+    frame_id: camera_color_optical_frame
+  id: -1
+  decoded: false
+  decode_status: decode_failed
+  candidate_id: 470
+  hamming_distance: 1
+  detection_confidence: 0.25916245579719543
+  decoder_confidence: 0.9375
+  detect_ms: 13.524236679077148
+  callback_ms: 14.629298210144043
+  end_to_end_ms: 261.4583740234375
+  center_x: 17.57254409790039
+  center_y: 28.770870208740234
+  corners:
+  - 9.498716354370117
+  - 24.093210220336914
+  - 21.858495712280273
+  - 24.43435287475586
+  - 26.166357040405273
+  - 32.39732360839844
+  - 12.766613006591797
+  - 34.158592224121094
+image_width: 640
+image_height: 480
+---

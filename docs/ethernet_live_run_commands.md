@@ -1375,3 +1375,181 @@ Navigation input from laptop detections to Pi: BLOCKED, Pi navigator did not rel
 Autonomous motion: not started.
 Current decision: keep SUT inference on laptop GPU; keep room_motion_controller on Pi; resolve reliable detection transport before enabling motion.
 ```
+
+## 18. Navigation Gate 5B Laptop GPU To Pi Detection Transport Over Wi-Fi
+
+Gate 5B uses Wi-Fi for laptop-Pi perception transport and USB-C for Create 3 control.
+
+Observed working addresses on 2026-06-09:
+
+```text
+Create 3 USB-C: 192.168.186.2
+Pi USB-C usb0: 192.168.186.3
+Pi Wi-Fi wlan0: 10.141.134.5
+Laptop WSL Wi-Fi source: 10.141.134.179
+```
+
+Check current addresses first:
+
+```bash
+# WSL
+hostname -I
+ip route get 10.141.134.5
+
+# Pi
+date -Ins
+timedatectl | sed -n '1,10p'
+ip -br -4 addr
+ping -c 4 192.168.186.2
+vcgencmd get_throttled
+```
+
+Do not trust latency numbers unless the Pi clock is synchronized.
+During Gate 5B, the Pi clock was out of sync after reboot and was corrected with chrony before timing.
+
+Pi DDS config for USB-C Create 3 plus Wi-Fi laptop:
+
+```bash
+cat > /tmp/cyclonedds_gate5b_pi_usb_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.5" priority="20"/>
+        <NetworkInterface address="192.168.186.3" priority="10"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+        <Peer Address="10.141.134.5"/>
+        <Peer Address="10.141.134.179"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Laptop DDS config:
+
+```bash
+cat > ~/cyclonedds_gate5b_laptop_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.179"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="10.141.134.5"/>
+        <Peer Address="10.141.134.179"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Important:
+
+```text
+Do not enable CycloneDDS RedundantNetworking in this container build.
+It caused a CycloneDDS assertion during Gate 5B testing.
+Restart ros2 daemon in every terminal after changing CYCLONEDDS_URI.
+```
+
+Start Pi camera:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
+ros2 daemon stop
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0
+```
+
+Start laptop GPU SUT:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate5b_laptop_wifi.xml
+ros2 daemon stop
+
+ros2 run --prefix /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  sut_aruconet_detector sut_detector_node --ros-args \
+  -r __node:=sut_aruconet_detector_node \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p debug_topic:=/sut_aruconet/debug_image \
+  -p device:=0 \
+  -p dictionary:=4x4_1000 \
+  -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
+  -p log_every_n_frames:=1
+```
+
+Verify detection transport from the Pi:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
+ros2 daemon stop
+sleep 3
+
+ros2 topic info -v /sut_aruconet/detections
+ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
+```
+
+Start Pi navigator and dry-run controller:
+
+```bash
+ros2 launch room_navigation room_tag_navigator.launch.py \
+  detections_topic:=/sut_aruconet/detections \
+  status_topic:=/room_navigation/status \
+  dry_run:=true \
+  log_every_n_status:=1
+```
+
+In a second Pi terminal:
+
+```bash
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  cmd_vel_topic:=/cmd_vel \
+  motion_enabled:=false \
+  controller_dry_run:=true \
+  status_timeout_sec:=0.75 \
+  publish_period_sec:=0.1 \
+  log_every_n_commands:=1
+```
+
+Gate 5B observed result:
+
+```text
+DDS transport: PASS. Pi discovered and echoed laptop /sut_aruconet/detections.
+Navigator: PASS. Pi navigator consumed real detections and selected Room 826.
+Controller safety: PASS. /cmd_vel remained zero for live status, no_detection, tag_visible, target_found, and timeout.
+Laptop GPU timing over Wi-Fi: mean detect_ms 12.86, p95 detect_ms 19.10.
+Wi-Fi age/latency warning: mean end_to_end_ms 472.44, p95 539.59; mean camera_age_at_logger_ms 456.13.
+Final power: PASS. Pi final throttled=0x0, temp about 58.2 C.
+Autonomous motion: not started.
+```

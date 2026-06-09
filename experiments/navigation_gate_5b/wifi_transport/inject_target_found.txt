@@ -1,0 +1,6 @@
+publisher: beginning loop
+publishing #1: std_msgs.msg.String(data='{"state":"target_found","proposed_action":"stop","dry_run":true}')
+
+publishing #2: std_msgs.msg.String(data='{"state":"target_found","proposed_action":"stop","dry_run":true}')
+
+publishing #3: std_msgs.msg.String(data='{"state":"target_found","proposed_action":"stop","dry_run":true}')

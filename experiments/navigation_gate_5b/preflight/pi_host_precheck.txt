@@ -1,0 +1,23 @@
+HOST_PRECHECK
+2026-06-09T06:16:42,367241846+02:00
+ 06:16:42 up 14 min,  2 users,  load average: 0.05, 0.08, 0.03
+throttled=0x0
+temp=57.6'C
+lo               UNKNOWN        127.0.0.1/8
+usb0             UP             192.168.186.3/24
+wlan0            UP             10.141.134.5/24 metric 600
+docker0          DOWN           172.17.0.1/16
+default via 10.141.134.23 dev wlan0 proto dhcp src 10.141.134.5 metric 600
+10.141.134.0/24 dev wlan0 proto kernel scope link src 10.141.134.5 metric 600
+10.141.134.23 dev wlan0 proto dhcp scope link src 10.141.134.5 metric 600
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown
+192.168.186.0/24 dev usb0 proto kernel scope link src 192.168.186.3
+PING 192.168.186.2 (192.168.186.2) 56(84) bytes of data.
+64 bytes from 192.168.186.2: icmp_seq=1 ttl=64 time=0.413 ms
+64 bytes from 192.168.186.2: icmp_seq=2 ttl=64 time=0.440 ms
+64 bytes from 192.168.186.2: icmp_seq=3 ttl=64 time=0.446 ms
+64 bytes from 192.168.186.2: icmp_seq=4 ttl=64 time=0.326 ms
+
+--- 192.168.186.2 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3089ms
+rtt min/avg/max/mdev = 0.326/0.406/0.446/0.047 ms

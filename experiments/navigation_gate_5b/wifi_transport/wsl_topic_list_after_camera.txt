@@ -1,0 +1,4 @@
+/camera/color/camera_info
+/camera/color/image_raw
+/parameter_events
+/rosout

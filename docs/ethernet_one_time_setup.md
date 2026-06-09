@@ -535,6 +535,30 @@ chronyc sources shows PSZ-Laptop-2.local, 169.254.214.49, or 10.141.134.179 with
 Leap status: Normal
 ```
 
+If the laptop NTP source remains `^?` after reboot but the Pi has internet over Wi-Fi, add a public NTP fallback:
+
+```bash
+sudo tee /etc/chrony/conf.d/objrec-gate5b-public-ntp.conf >/dev/null <<'EOF'
+server time.cloudflare.com iburst
+pool pool.ntp.org iburst maxsources 4
+makestep 0.1 5
+EOF
+
+sudo systemctl restart chrony
+sleep 25
+
+chronyc sources -v
+chronyc tracking
+timedatectl
+```
+
+Expected:
+
+```text
+System clock synchronized: yes
+Leap status: Normal
+```
+
 If kernel, firmware, Docker, or OpenSSH were upgraded during setup, reboot:
 
 ```bash

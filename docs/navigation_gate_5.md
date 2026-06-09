@@ -133,6 +133,177 @@ Current Gate 5 decision:
   Next blocker is a reliable detection transport from laptop GPU inference to the Pi navigator.
 ```
 
+## Gate 5B: Reliable Laptop-To-Pi Detection Transport, 2026-06-09
+
+Gate 5B resolves the Gate 5 detection transport blocker using Wi-Fi between the laptop and Pi while keeping USB-C for Create 3 control.
+
+No autonomous motion was started.
+No nonzero `/cmd_vel` was published.
+The laptop did not publish `/cmd_vel`.
+
+### Selected Network
+
+```text
+Create 3 USB-C: 192.168.186.2
+Pi USB-C usb0: 192.168.186.3
+Pi Wi-Fi wlan0: 10.141.134.5
+Laptop WSL Wi-Fi source: 10.141.134.179
+```
+
+Check current addresses before reuse:
+
+```bash
+# WSL
+hostname -I
+ip route get 10.141.134.5
+
+# Pi host
+ip -br -4 addr
+ping -c 4 192.168.186.2
+```
+
+### DDS Configs
+
+Pi DDS config for camera, navigator, and controller:
+
+```bash
+cat > /tmp/cyclonedds_gate5b_pi_usb_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.5" priority="20"/>
+        <NetworkInterface address="192.168.186.3" priority="10"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+        <Peer Address="10.141.134.5"/>
+        <Peer Address="10.141.134.179"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Laptop DDS config:
+
+```bash
+cat > ~/cyclonedds_gate5b_laptop_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="10.141.134.179"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="10.141.134.5"/>
+        <Peer Address="10.141.134.179"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+```
+
+Do not enable `RedundantNetworking` in this container build. A test with redundant networking enabled crashed CycloneDDS with:
+
+```text
+python3: ./src/core/ddsi/src/ddsi_wraddrset.c:488: wras_cover_locatorset:
+Assertion `cover_get (cov, rdidx, lidx) == 0xff' failed.
+```
+
+Restart the ROS daemon in each terminal after changing `CYCLONEDDS_URI`:
+
+```bash
+ros2 daemon stop
+sleep 3
+```
+
+### Results
+
+```text
+Pi preflight:
+  PASS. Battery was about 0.92.
+  PASS. vcgencmd get_throttled reported throttled=0x0.
+  PASS. Pi clock was resynchronized before timing; timedatectl reported System clock synchronized=yes.
+  PASS. Create 3 /cmd_vel subscriber /motion_control was visible.
+  PASS. /battery_state and /odom echoed successfully.
+
+Camera:
+  PASS on Pi. /camera/color/image_raw was stable at 1.000 FPS locally.
+  PASS on WSL discovery after Wi-Fi was prioritized above USB.
+  WARNING. WSL camera hz showed Wi-Fi jitter during the short check: average rose to about 0.825 FPS, with one max interval about 3.068 s.
+
+Laptop SUT detector:
+  PASS. torch 2.11.0+cu128, cuda_available=True, GPU=NVIDIA GeForce RTX 5060 Laptop GPU.
+  PASS. /sut_aruconet/detections published from the laptop.
+  PASS. Laptop decoded tags 825 and 826.
+
+Pi detection subscription:
+  PASS. Pi topic list showed /sut_aruconet/detections.
+  PASS. Pi topic info showed one laptop publisher for /sut_aruconet/detections.
+  PASS. Pi echo received laptop detections with decoded IDs 825 and 826.
+
+Navigator:
+  PASS. room_tag_navigator on the Pi consumed real laptop detections.
+  PASS. Navigator logs selected nearest/current tag 826 and reached target_found after stable detections.
+  Evidence status included current_tag_id=826, current_room_name=Room 826, decoded_count=2.
+
+Motion controller safety:
+  PASS. room_motion_controller ran on the Pi with motion_enabled=false and controller_dry_run=true.
+  PASS. /cmd_vel stayed zero for live navigator status.
+  PASS. /cmd_vel stayed zero for injected no_detection, tag_visible, target_found, and timeout.
+  PASS. Controller logs showed zero_reason=motion_disabled and zero_reason=watchdog_timeout.
+
+Final power:
+  PASS. vcgencmd get_throttled reported throttled=0x0.
+  Pi temperature after cleanup was about 58.2 C.
+```
+
+Wi-Fi timing table:
+
+| Metric | Result |
+| --- | --- |
+| Performance CSV rows | 19 |
+| Matched frame rows | 17 |
+| Unmatched frame rows | 2 |
+| Mean detect_ms | 12.86 ms |
+| p95 detect_ms | 19.10 ms |
+| Mean callback_ms | 13.67 ms |
+| p95 callback_ms | 19.86 ms |
+| Mean end_to_end_ms | 472.44 ms |
+| p95 end_to_end_ms | 539.59 ms |
+| Mean camera_age_at_logger_ms | 456.13 ms |
+| p95 camera_age_at_logger_ms | 504.63 ms |
+| Mean logger_arrival_delta_ms | 14.01 ms |
+| p95 logger_arrival_delta_ms | 18.10 ms |
+
+Interpretation:
+
+```text
+Gate 5B transport is reliable enough for dry-run navigation: laptop detections reached the Pi navigator.
+Wi-Fi adds visible camera-age/end-to-end latency and occasional unmatched logger rows.
+Use this Wi-Fi topology for dry-run development.
+For timing-critical closed-loop movement, prefer a cleaner Ethernet test or add an explicit detection relay/bridge if DDS becomes unstable again.
+```
+
+Gate 5B decision:
+
+```text
+PASS for reliable laptop-to-Pi detection transport over Wi-Fi.
+PASS for Pi-side navigation dry-run consuming laptop detections.
+PASS for Pi-side dry-run controller zero safety.
+Autonomous motion remains disabled.
+```
+
 ## Phase 1: Power, USB, Create 3, And Camera Stability
 
 Run on the Pi host:

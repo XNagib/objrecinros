@@ -1,0 +1,39 @@
+The daemon has been stopped
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-06-09-06-22-40-782961-objrec-pi-468
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rgb_camera_node-1]: process started with pid [498]
+[rgb_camera_node-1] [INFO] [1780978961.457972340] [rgb_camera_node]: Trying to open camera device index 0
+[rgb_camera_node-1] [INFO] [1780978962.643623686] [rgb_camera_node]: RGB camera node started on device 0, publishing /camera/color/image_raw
+[rgb_camera_node-1] Traceback (most recent call last):
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/build/camera_bridge/camera_bridge/rgb_camera_node.py", line 104, in main
+[rgb_camera_node-1]     rclpy.spin(node)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[rgb_camera_node-1]     executor.spin_once()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 923, in spin_once
+[rgb_camera_node-1]     self._spin_once_impl(timeout_sec)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 904, in _spin_once_impl
+[rgb_camera_node-1]     handler, entity, node = self.wait_for_ready_callbacks(
+[rgb_camera_node-1]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 874, in wait_for_ready_callbacks
+[rgb_camera_node-1]     return next(self._cb_iter)
+[rgb_camera_node-1]            ^^^^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 782, in _wait_for_ready_callbacks
+[rgb_camera_node-1]     raise ExternalShutdownException()
+[rgb_camera_node-1] rclpy.executors.ExternalShutdownException
+[rgb_camera_node-1]
+[rgb_camera_node-1] During handling of the above exception, another exception occurred:
+[rgb_camera_node-1]
+[rgb_camera_node-1] Traceback (most recent call last):
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/install/camera_bridge/lib/camera_bridge/rgb_camera_node", line 33, in <module>
+[rgb_camera_node-1]     sys.exit(load_entry_point('camera-bridge', 'console_scripts', 'rgb_camera_node')())
+[rgb_camera_node-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/build/camera_bridge/camera_bridge/rgb_camera_node.py", line 109, in main
+[rgb_camera_node-1]     rclpy.shutdown()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[rgb_camera_node-1]     _shutdown(context=context)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[rgb_camera_node-1]     context.shutdown()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[rgb_camera_node-1]     self.__context.shutdown()
+[rgb_camera_node-1] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[ERROR] [rgb_camera_node-1]: process has died [pid 498, exit code 1, cmd '/workspaces/ObjRecInROS/install/camera_bridge/lib/camera_bridge/rgb_camera_node --ros-args -r __node:=rgb_camera_node --params-file /tmp/launch_params_zt4b017d'].

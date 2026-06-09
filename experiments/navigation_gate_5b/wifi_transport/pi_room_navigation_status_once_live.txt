@@ -1,0 +1,2 @@
+data: '{"area_px":3335.768673,"area_ratio":0.010859,"current_room_name":"Room 826","current_tag_id":826,"decoded_count":2,"decoder_conf...'
+---

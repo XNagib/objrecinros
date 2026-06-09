@@ -1,0 +1,6 @@
+/camera/color/camera_info
+/camera/color/image_raw
+/parameter_events
+/rosout
+/sut_aruconet/debug_image
+/sut_aruconet/detections
