@@ -1207,3 +1207,171 @@ Record whether this USB-C topology replaces Wi-Fi/Ethernet DDS for final robot d
 If USB power, camera stability, ROS discovery, and micro-motion all pass, use USB-C as the final onboard Create 3 <-> Pi robot-control link.
 Keep Wi-Fi/Ethernet for laptop development, visualization, and optional laptop inference.
 ```
+
+## 17. Navigation Gate 5 Final Topology Camera, Detector, Navigation Dry-Run Stability
+
+Use the full command set in `docs/navigation_gate_5.md`.
+
+Gate 5 uses the final onboard control topology:
+
+```text
+Create 3 <-> Raspberry Pi over USB-C for /cmd_vel, /odom, /battery_state, /tf, and robot state.
+Pi camera node publishes /camera/color/image_raw.
+SUT detector mode A runs on Pi CPU at thesis settings.
+Optional SUT detector mode B runs on laptop GPU for inference/visualization only.
+Navigator consumes the selected detection topic and publishes /room_navigation/status.
+room_motion_controller runs on the Pi with motion_enabled=false and controller_dry_run=true.
+Laptop must not publish /cmd_vel.
+No nonzero /cmd_vel may be published in Gate 5.
+```
+
+Required first checks:
+
+```bash
+vcgencmd get_throttled
+ip -br -4 addr
+ping -c 4 192.168.186.2
+ros2 daemon stop
+ros2 topic info -v /cmd_vel
+ros2 topic echo --once /battery_state sensor_msgs/msg/BatteryState
+ros2 topic echo --once /odom nav_msgs/msg/Odometry
+```
+
+Camera stability target:
+
+```text
+Start Pi camera at 1 FPS.
+Confirm /camera/color/image_raw is stable for at least 2-5 minutes.
+Confirm Create 3 topics and /cmd_vel subscriber remain visible over USB-C.
+Confirm vcgencmd get_throttled remains throttled=0x0 after camera load.
+```
+
+Detector dry-run target:
+
+```text
+SUT-ArUcoNet v1 thesis settings:
+imgsz=416
+conf=0.25
+iou=0.5
+max_hamming=0
+dictionary=4x4_1000
+Record detection latency, camera age, and frame timestamp matching.
+Current recommendation after 2026-06-09 Gate 5 run: use laptop GPU inference for SUT.
+Pi CPU SUT is deferred until Pi power/thermal margin is proven after the reboot/red-light event.
+```
+
+Laptop GPU SUT command for the current safer Gate 5 path:
+
+```bash
+ip route get 169.254.214.5
+hostname -I
+```
+
+If `ip route get 169.254.214.5` reports a different `src`, replace `169.254.214.49` in the XML files below with that source address.
+
+```bash
+
+cat > ~/cyclonedds_gate5_laptop_eth.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="169.254.214.49"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="169.254.214.5"/>
+        <Peer Address="169.254.214.49"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source /mnt/d/ObjRecinROS/objrecinros_robot/install/setup.bash
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate5_laptop_eth.xml
+
+ros2 run --prefix /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  sut_aruconet_detector sut_detector_node --ros-args \
+  -r __node:=sut_aruconet_detector_node \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p debug_topic:=/sut_aruconet/debug_image \
+  -p device:=0 \
+  -p dictionary:=4x4_1000 \
+  -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
+  -p log_every_n_frames:=1
+```
+
+Important: the laptop detector command uses `--prefix .../.venv-ros-live/bin/python` because the installed ROS console script points to `/usr/bin/python3`, which does not have the CUDA Torch environment.
+
+For the Pi camera topic that the laptop detector consumes, use Ethernet-only DDS in the Pi container:
+
+```bash
+cat > /tmp/cyclonedds_gate5_pi_eth.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="169.254.214.5"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="169.254.214.5"/>
+        <Peer Address="169.254.214.49"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5_pi_eth.xml
+
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0
+```
+
+The tested Pi USB+Ethernet DDS config for running the navigator/controller on the Pi while consuming laptop detections still needs work. It preserved controller safety, but the Pi did not reliably discover `/sut_aruconet/detections`.
+
+Navigation dry-run target:
+
+```text
+room_tag_navigator dry_run=true.
+room_motion_controller motion_enabled=false and controller_dry_run=true.
+/room_navigation/status is produced.
+/cmd_vel remains zero for no_detection, tag_visible, target_found, and timeout.
+```
+
+Observed Gate 5 result on 2026-06-09:
+
+```text
+Create 3 USB-C control visibility: PASS.
+Pi camera at 1 FPS: PASS for about 150 seconds.
+/cmd_vel subscriber: PASS, /motion_control remained the only subscriber.
+Power before/after camera: PASS, vcgencmd get_throttled reported throttled=0x0.
+Pi CPU SUT: PARTIAL, decoded tag 826 but the Pi later rebooted/red-lighted during/after the dry-run stack attempt.
+Laptop GPU SUT: PASS, RTX 5060 Laptop GPU, matched 40/40 unique camera stamps.
+Laptop GPU SUT timing: mean detect_ms 15.39, p95 detect_ms 22.61; mean end_to_end_ms 41.04, p95 50.61.
+Controller safety: PASS, /cmd_vel stayed zero for live dry-run status, injected no_detection, tag_visible, target_found, and timeout.
+Navigation input from laptop detections to Pi: BLOCKED, Pi navigator did not reliably discover /sut_aruconet/detections with the tested multi-interface DDS config.
+Autonomous motion: not started.
+Current decision: keep SUT inference on laptop GPU; keep room_motion_controller on Pi; resolve reliable detection transport before enabling motion.
+```

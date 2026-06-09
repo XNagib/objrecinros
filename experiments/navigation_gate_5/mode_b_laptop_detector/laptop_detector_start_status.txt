@@ -1,0 +1,1 @@
+started sut_aruconet_detector_node laptop gpu

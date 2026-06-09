@@ -1,0 +1,35 @@
+header:
+  stamp:
+    sec: 1780971059
+    nanosec: 976169759
+  frame_id: camera_color_optical_frame
+detections:
+- header:
+    stamp:
+      sec: 1780971059
+      nanosec: 976169759
+    frame_id: camera_color_optical_frame
+  id: 826
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9861467480659485
+  decoder_confidence: 1.0
+  detect_ms: 21.856340408325195
+  callback_ms: 22.40702247619629
+  end_to_end_ms: 41.708778381347656
+  center_x: 347.72967529296875
+  center_y: 97.69831848144531
+  corners:
+  - 394.22235107421875
+  - 58.441558837890625
+  - 398.6414794921875
+  - 169.83935546875
+  - 297.99163818359375
+  - 143.20208740234375
+  - 300.06329345703125
+  - 19.310285568237305
+image_width: 640
+image_height: 480
+---
