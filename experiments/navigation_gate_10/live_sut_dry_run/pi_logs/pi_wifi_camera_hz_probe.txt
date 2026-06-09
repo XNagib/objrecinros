@@ -1,0 +1,2 @@
+average rate: 1.001
+	min: 0.998s max: 1.000s std dev: 0.00127s window: 2

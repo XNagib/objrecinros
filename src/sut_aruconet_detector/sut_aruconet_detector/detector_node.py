@@ -41,6 +41,7 @@ class SutArucoNetDetectorNode(Node):
         self.declare_parameter("marker_size", 0.0)
         self.declare_parameter("publish_decode_failures", True)
         self.declare_parameter("image_queue_depth", 1)
+        self.declare_parameter("image_reliability", "best_effort")
         self.declare_parameter("log_every_n_frames", 10)
 
         self.image_topic = str(self.get_parameter("image_topic").value)
@@ -55,6 +56,7 @@ class SutArucoNetDetectorNode(Node):
         self.marker_size = _param_float(self.get_parameter("marker_size").value)
         self.publish_decode_failures = _param_bool(self.get_parameter("publish_decode_failures").value)
         self.image_queue_depth = _param_int(self.get_parameter("image_queue_depth").value)
+        self.image_reliability = str(self.get_parameter("image_reliability").value)
         self.log_every_n_frames = _param_int(self.get_parameter("log_every_n_frames").value)
 
         model_dir_param = str(self.get_parameter("model_dir").value)
@@ -72,7 +74,7 @@ class SutArucoNetDetectorNode(Node):
             Image,
             self.image_topic,
             self.image_callback,
-            _image_qos(self.image_queue_depth),
+            _image_qos(self.image_queue_depth, self.image_reliability),
         )
 
         self.get_logger().info(
@@ -82,7 +84,8 @@ class SutArucoNetDetectorNode(Node):
             f"actual_torch_device={self.model.torch_device}, actual_yolo_device={self.model.yolo_device}, "
             f"torch.cuda.is_available()={self.cuda_available}, gpu={self.gpu_name}, "
             f"dictionary={self.dictionary}, conf={self.conf}, iou={self.iou}, "
-            f"imgsz={self.imgsz}, max_hamming={self.max_hamming}"
+            f"imgsz={self.imgsz}, max_hamming={self.max_hamming}, "
+            f"image_reliability={self.image_reliability}, image_queue_depth={self.image_queue_depth}"
         )
 
     def image_callback(self, msg: Image) -> None:
@@ -274,11 +277,14 @@ def _param_bool(value: Any) -> bool:
     return bool(value)
 
 
-def _image_qos(depth: int) -> QoSProfile:
+def _image_qos(depth: int, reliability: str) -> QoSProfile:
+    reliability_value = ReliabilityPolicy.RELIABLE
+    if str(reliability).strip().lower() in {"best_effort", "besteffort", "best-effort"}:
+        reliability_value = ReliabilityPolicy.BEST_EFFORT
     return QoSProfile(
         history=HistoryPolicy.KEEP_LAST,
         depth=max(1, int(depth)),
-        reliability=ReliabilityPolicy.BEST_EFFORT,
+        reliability=reliability_value,
     )
 
 

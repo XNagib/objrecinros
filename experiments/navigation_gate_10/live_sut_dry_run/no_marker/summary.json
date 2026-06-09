@@ -1,0 +1,50 @@
+{
+  "battery_count": 0,
+  "decoded_ids_observed": [],
+  "detection_message_count": 19,
+  "detections_topic": "/sut_aruconet/detections",
+  "duration_sec": 20.0,
+  "failures": [],
+  "image_message_count": 19,
+  "image_topic": "/camera/color/image_raw",
+  "invalid_status_count": 0,
+  "logs": {
+    "battery_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/battery.jsonl",
+    "cmd_vel_test_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/cmd_vel_test.jsonl",
+    "detections_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/detections.jsonl",
+    "image_manifest_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/image_manifest.jsonl",
+    "invalid_status_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/invalid_status.jsonl",
+    "odom_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/odom.jsonl",
+    "real_cmd_vel_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/real_cmd_vel.jsonl",
+    "status_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/status.jsonl",
+    "tf_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/tf.jsonl",
+    "tf_static_jsonl": "experiments/navigation_gate_10/live_sut_dry_run/no_marker/tf_static.jsonl"
+  },
+  "max_abs_test_angular_z": 0.0,
+  "max_abs_test_linear_x": 0.0,
+  "nonzero_real_cmd_vel_count": 0,
+  "observations": [
+    "no marker produced rotate_search"
+  ],
+  "odom_count": 0,
+  "real_cmd_vel_count": 0,
+  "real_cmd_vel_messages": 0,
+  "real_cmd_vel_topic": "/cmd_vel",
+  "saved_image_count": 12,
+  "scenario": "no_marker",
+  "scenario_counts": {
+    "no_detection_rotate_search": 19,
+    "non_target_continue_search": 0,
+    "target_candidate": 0,
+    "target_found": 0,
+    "undecoded_center_unknown": 0
+  },
+  "status": "PASS",
+  "status_count": 19,
+  "status_topic": "/room_navigation/status",
+  "test_cmd_vel_count": 199,
+  "test_cmd_vel_topic": "/gate10b/cmd_vel_test",
+  "tf_count": 0,
+  "tf_static_count": 0,
+  "undecoded_detection_messages": 0
+}

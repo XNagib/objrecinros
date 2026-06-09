@@ -16,6 +16,8 @@ def generate_launch_description():
         DeclareLaunchArgument("conf", default_value="0.25"),
         DeclareLaunchArgument("iou", default_value="0.5"),
         DeclareLaunchArgument("max_hamming", default_value="0"),
+        DeclareLaunchArgument("image_reliability", default_value="best_effort"),
+        DeclareLaunchArgument("image_queue_depth", default_value="1"),
         DeclareLaunchArgument("python_prefix", default_value=""),
         Node(
             package="sut_aruconet_detector",
@@ -34,6 +36,8 @@ def generate_launch_description():
                 "conf": LaunchConfiguration("conf"),
                 "iou": LaunchConfiguration("iou"),
                 "max_hamming": LaunchConfiguration("max_hamming"),
+                "image_reliability": LaunchConfiguration("image_reliability"),
+                "image_queue_depth": LaunchConfiguration("image_queue_depth"),
             }],
         ),
     ])

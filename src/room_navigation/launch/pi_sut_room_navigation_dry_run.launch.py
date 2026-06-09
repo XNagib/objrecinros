@@ -21,6 +21,8 @@ def generate_launch_description():
         DeclareLaunchArgument("max_detection_age_sec", default_value="1.5"),
         DeclareLaunchArgument("max_inter_detection_gap_sec", default_value="2.5"),
         DeclareLaunchArgument("dry_run", default_value="true"),
+        DeclareLaunchArgument("image_reliability", default_value="best_effort"),
+        DeclareLaunchArgument("image_queue_depth", default_value="1"),
         DeclareLaunchArgument("log_every_n_frames", default_value="1"),
         DeclareLaunchArgument("log_every_n_status", default_value="1"),
         Node(
@@ -40,6 +42,8 @@ def generate_launch_description():
                 "iou": 0.5,
                 "max_hamming": 0,
                 "publish_decode_failures": True,
+                "image_reliability": LaunchConfiguration("image_reliability"),
+                "image_queue_depth": LaunchConfiguration("image_queue_depth"),
                 "log_every_n_frames": LaunchConfiguration("log_every_n_frames"),
             }],
         ),

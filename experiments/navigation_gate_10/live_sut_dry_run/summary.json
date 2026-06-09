@@ -1,0 +1,121 @@
+{
+  "model_identity_decision": "PASS: robot node uses the public release SUT-ArUcoNet v1 deployment model. The manifest records equivalence to the detector-project stable checkpoint by tensor SHA256.",
+  "model_identity_status": "PASS",
+  "safety": {
+    "max_abs_test_linear_x": 0,
+    "real_cmd_vel_used": false,
+    "test_cmd_vel_topic": "/gate10b/cmd_vel_test"
+  },
+  "scenarios": {
+    "no_marker": {
+      "decoded_ids_observed": [],
+      "detection_message_count": 19,
+      "failures": [],
+      "image_message_count": 19,
+      "max_abs_test_angular_z": 0.0,
+      "max_abs_test_linear_x": 0.0,
+      "observations": [
+        "no marker produced rotate_search"
+      ],
+      "real_cmd_vel_messages": 0,
+      "saved_image_count": 12,
+      "scenario_counts": {
+        "no_detection_rotate_search": 19,
+        "non_target_continue_search": 0,
+        "target_candidate": 0,
+        "target_found": 0,
+        "undecoded_center_unknown": 0
+      },
+      "status": "PASS",
+      "status_count": 19,
+      "undecoded_detection_messages": 0
+    },
+    "non_target_825": {
+      "decoded_ids_observed": [
+        825
+      ],
+      "detection_message_count": 20,
+      "failures": [],
+      "image_message_count": 19,
+      "max_abs_test_angular_z": 0.0,
+      "max_abs_test_linear_x": 0.0,
+      "observations": [
+        "decoded 825 stayed non-target with continue_search"
+      ],
+      "real_cmd_vel_messages": 0,
+      "saved_image_count": 12,
+      "scenario_counts": {
+        "no_detection_rotate_search": 0,
+        "non_target_continue_search": 20,
+        "target_candidate": 0,
+        "target_found": 0,
+        "undecoded_center_unknown": 0
+      },
+      "status": "PASS",
+      "status_count": 20,
+      "undecoded_detection_messages": 0
+    },
+    "sequence_825_then_826": {
+      "decoded_ids_observed": [
+        825,
+        826
+      ],
+      "detection_message_count": 50,
+      "failures": [],
+      "image_message_count": 49,
+      "max_abs_test_angular_z": 0.0,
+      "max_abs_test_linear_x": 0.0,
+      "observations": [
+        "825 stayed non-target before 826 reached target_found"
+      ],
+      "real_cmd_vel_messages": 0,
+      "saved_image_count": 32,
+      "scenario_counts": {
+        "no_detection_rotate_search": 0,
+        "non_target_continue_search": 30,
+        "target_candidate": 2,
+        "target_found": 13,
+        "undecoded_center_unknown": 0
+      },
+      "status": "PASS",
+      "status_count": 52,
+      "undecoded_detection_messages": 1
+    },
+    "target_826": {
+      "decoded_ids_observed": [
+        826
+      ],
+      "detection_message_count": 30,
+      "failures": [],
+      "image_message_count": 30,
+      "max_abs_test_angular_z": 0.0,
+      "max_abs_test_linear_x": 0.0,
+      "observations": [
+        "decoded target 826 produced target_candidate before stability",
+        "decoded target 826 reached target_found/stop"
+      ],
+      "real_cmd_vel_messages": 0,
+      "saved_image_count": 20,
+      "scenario_counts": {
+        "no_detection_rotate_search": 1,
+        "non_target_continue_search": 0,
+        "target_candidate": 2,
+        "target_found": 4,
+        "undecoded_center_unknown": 0
+      },
+      "status": "PASS",
+      "status_count": 7,
+      "undecoded_detection_messages": 0
+    }
+  },
+  "status": "PASS",
+  "transport": {
+    "dds_config": "Wi-Fi-only CycloneDDS explicit peers for Gate 10B dry-run",
+    "firewall_note": "Windows firewall initially blocked Pi->WSL. A scoped inbound rule for remote address 192.168.1.103 restored DDS discovery.",
+    "pi_wifi_ip": "192.168.1.103",
+    "qos_note": "SUT image subscription used image_reliability:=reliable to match the Pi camera publisher over the new router.",
+    "wsl_ip": "192.168.1.196"
+  },
+  "undecoded_note": "One sequence frame included decoded 826 plus decode_failed candidates; decoded target policy correctly won. No live frame with only undecoded candidates and zero decoded IDs was observed.",
+  "undecoded_only_case_observed": false
+}

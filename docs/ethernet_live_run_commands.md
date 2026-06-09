@@ -2261,3 +2261,231 @@ centered or within deadband -> angular.z zero
 ```
 
 Do not enable physical centering motion until a live SUT dry-run confirms fresh, matching-frame undecoded candidate behavior.
+
+## 25. Navigation Gate 10B Live SUT Camera Dry Run
+
+Gate 10B validates Gate 10A with real camera frames and the live SUT-ArUcoNet v1 detector. It does not publish real `/cmd_vel`.
+
+Required safety:
+
+```text
+No real /cmd_vel publisher from this gate.
+No dock/undock.
+No audio/light.
+No autonomous navigation.
+Controller cmd_vel_topic must be /gate10b/cmd_vel_test.
+```
+
+Observed Gate 10B router/DDS facts:
+
+```text
+Pi Wi-Fi IP: 192.168.1.103
+WSL IP: 192.168.1.196
+Gate 10B DDS config: Wi-Fi-only explicit peers
+```
+
+Windows firewall initially blocked Pi-to-WSL traffic. If `ping 192.168.1.196` from the Pi fails, run this in Windows PowerShell as Administrator, replacing the IP if the Pi address changed:
+
+```powershell
+New-NetFirewallRule `
+  -DisplayName "ObjRec Pi inbound ROS2 DDS" `
+  -Direction Inbound `
+  -Action Allow `
+  -RemoteAddress 192.168.1.103 `
+  -Profile Any
+```
+
+First confirm the SUT model identity on the laptop/WSL checkout:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+python3 scripts/navigation_gate10b_model_identity.py \
+  --output-dir experiments/navigation_gate_10/live_sut_dry_run
+```
+
+Expected result:
+
+```text
+status: PASS
+public detector.pt SHA256: 4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f
+stable detector.pt SHA256: 6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df
+detector tensor SHA256: 72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f
+corner_refiner.pt SHA256: 8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
+```
+
+Pi terminal 1, start camera node:
+
+```bash
+ssh nagib@<PI_WIFI_OR_ETHERNET_IP>
+cd ~/objrecinros
+docker compose --profile pi up -d pi-runtime
+docker compose --profile pi exec pi-runtime bash
+
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///workspaces/ObjRecInROS/cyclonedds_gate10b_pi_wifi.xml
+ros2 daemon stop
+
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0
+```
+
+Pi terminal 2, start navigator and test-topic controller. Use the active Pi DDS config for the selected laptop-Pi link.
+
+```bash
+cd ~/objrecinros
+docker compose --profile pi exec pi-runtime bash
+
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///workspaces/ObjRecInROS/cyclonedds_gate10b_pi_wifi.xml
+ros2 daemon stop
+
+ros2 run room_navigation room_tag_navigator --ros-args \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p status_topic:=/room_navigation/status \
+  -p target_tag_id:=826 \
+  -p stable_frames:=3 \
+  -p max_detection_age_sec:=1.5 \
+  -p max_inter_detection_gap_sec:=2.5 \
+  -p route_policy_enabled:=false \
+  -p non_target_action:=continue_search \
+  -p dry_run:=true \
+  -p log_every_n_status:=1
+```
+
+Pi terminal 3, start the controller on the test topic only:
+
+```bash
+cd ~/objrecinros
+docker compose --profile pi exec pi-runtime bash
+
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///workspaces/ObjRecInROS/cyclonedds_gate10b_pi_wifi.xml
+ros2 daemon stop
+
+ros2 run room_navigation room_motion_controller --ros-args \
+  -p status_topic:=/room_navigation/status \
+  -p cmd_vel_topic:=/gate10b/cmd_vel_test \
+  -p motion_enabled:=true \
+  -p dry_run:=false \
+  -p max_linear_speed:=0.0 \
+  -p max_angular_speed:=0.10 \
+  -p status_timeout_sec:=1.5 \
+  -p publish_period_sec:=0.1 \
+  -p log_every_n_commands:=1 \
+  -p center_unknown_gain:=0.001 \
+  -p center_unknown_deadband_px:=20.0
+```
+
+Expected controller startup warning:
+
+```text
+Non-dry-run controller output is enabled on test/nonstandard topic /gate10b/cmd_vel_test.
+```
+
+Laptop/WSL terminal 1, start SUT detector at thesis settings:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate10b_laptop.xml
+ros2 daemon stop
+
+ros2 run --prefix /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  sut_aruconet_detector sut_detector_node --ros-args \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p debug_topic:=/sut_aruconet/debug_image \
+  -p dictionary:=4x4_1000 \
+  -p device:=0 \
+  -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
+  -p publish_decode_failures:=true \
+  -p image_reliability:=reliable \
+  -p image_queue_depth:=3 \
+  -p log_every_n_frames:=1
+```
+
+The `--prefix` is required on this laptop because the ROS console script uses `/usr/bin/python3`, while torch/CUDA is installed in `.venv-ros-live`. `image_reliability:=reliable` matches the Pi camera publisher and avoided one-frame stalls on the current router.
+
+Laptop/WSL terminal 2, record each live scenario:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate10b_laptop.xml
+ros2 daemon stop
+
+python3 scripts/navigation_gate10b_live_recorder.py \
+  --scenario no_marker \
+  --duration-sec 20 \
+  --output-dir experiments/navigation_gate_10/live_sut_dry_run \
+  --save-images \
+  --max-saved-images 30 \
+  --image-reliability reliable
+```
+
+Repeat with:
+
+```text
+--scenario non_target_825
+--scenario target_826
+--scenario sequence_825_then_826
+--scenario undecoded_candidate   # only if a real decode failure can be produced safely
+```
+
+Expected:
+
+```text
+real_cmd_vel_messages: 0
+max_abs_test_linear_x: 0.0
+test_cmd_vel_topic: /gate10b/cmd_vel_test
+```
+
+Observed Gate 10B result:
+
+```text
+PASS
+no_marker -> no_detection / rotate_search
+825 only -> non_target / continue_search
+826 only -> target_candidate, then target_found / stop
+825 then 826 -> 825 stayed non-target, then 826 reached target_found
+real /cmd_vel messages: 0
+test cmd_vel topic: /gate10b/cmd_vel_test
+max test linear.x: 0.0
+```
+
+One live sequence frame included decoded 826 plus decode_failed candidates. The decoded target policy won. A pure live undecoded-only candidate was not observed in Gate 10B and should be tested separately before any physical centering motion.
+
+Check real `/cmd_vel` after every scenario:
+
+```bash
+ros2 topic info -v /cmd_vel
+```
+
+Expected:
+
+```text
+Publisher count: 0
+Subscription count: 1
+Node name: motion_control
+```

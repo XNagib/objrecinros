@@ -1,0 +1,255 @@
+{
+  "canonical_public_release_model_dir": "D:\\ObjRecinROS\\public_release\\SUT-ArUcoNet\\models\\SUT-ArUcoNet-v1",
+  "detector_project_stable_model_dir": "D:\\ObjRecinROS\\aruco_detection\\model_versions\\SUT-ArUcoNet-v1.0.0-live-stable",
+  "expected_identity": {
+    "corner_refiner_file_sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+    "detector_tensor_sha256": "72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f",
+    "public_detector_file_sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+    "research_stable_detector_file_sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df"
+  },
+  "failures": [],
+  "identity_decision": "PASS: robot node uses the public release SUT-ArUcoNet v1 deployment model. The manifest records equivalence to the detector-project stable checkpoint by tensor SHA256.",
+  "model_manifest": {
+    "assets": {
+      "corner_refiner": {
+        "architecture": "CornerRefiner64",
+        "file": "corner_refiner.pt",
+        "input_resolution": 64,
+        "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+        "size_bytes": 946109
+      },
+      "detector": {
+        "architecture": "YOLO26n detector",
+        "file": "detector.pt",
+        "input_resolution": 416,
+        "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+        "size_bytes": 5388541
+      }
+    },
+    "core_supported_dictionary": "4x4_1000",
+    "dictionary_status": {
+      "4x4_1000": "core",
+      "mip36h12": "SUT-ArUcoNet v1 MIP extension"
+    },
+    "license": "AGPL-3.0",
+    "model_identity": {
+      "checked_at": "2026-06-08T19:14:17+02:00",
+      "deployment_canonical": true,
+      "equivalent_research_detector_file_sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df",
+      "file_hash_note": "The detector.pt file hash differs from the research checkpoint because this public checkpoint has sanitized public-release metadata. The loaded detector model.state_dict tensor digest matches exactly.",
+      "max_abs_tensor_difference_vs_research_checkpoint": 0.0,
+      "model_identity_key": {
+        "corner_refiner_file_sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+        "detector_tensor_sha256": "72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f"
+      },
+      "public_detector_file_sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+      "robot_integration_note": "Use this model directory as the deployment artifact for SUT-ArUcoNet v1.",
+      "status": "closed"
+    },
+    "name": "SUT-ArUcoNet v1",
+    "pipeline": [
+      "YOLO26n detector",
+      "CornerRefiner64",
+      "deterministic 4x4_1000 bit decoder"
+    ],
+    "public_release_scope": [
+      "inference package",
+      "model weights",
+      "usage documentation"
+    ],
+    "release_type": "public_inference_release",
+    "runtime_defaults": {
+      "conf": 0.25,
+      "dictionary": "4x4_1000",
+      "imgsz": 416,
+      "iou": 0.5,
+      "max_hamming": 0,
+      "padding": 0.2
+    },
+    "supported_dictionaries": [
+      "4x4_1000",
+      "mip36h12"
+    ],
+    "version": "v1"
+  },
+  "notes": [
+    "The robot deployment uses the public release checkpoint file.",
+    "The detector-project stable checkpoint has a different file hash, but the recorded detector tensor SHA256 is identical.",
+    "SUT-ArUcoNet v1 uses a deterministic code decoder in sut_aruconet/decoder.py; no external codebook file is loaded by the ROS node."
+  ],
+  "provenance_manifest": {
+    "assets": {
+      "corner_refiner": {
+        "file": "corner_refiner.pt",
+        "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+        "size_bytes": 946109,
+        "source_path": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1/corner_refiner.pt"
+      },
+      "detector": {
+        "equivalent_research_file_sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df",
+        "file": "detector.pt",
+        "file_hash_note": "The public detector file hash differs from the research checkpoint because the public checkpoint has sanitized public-release metadata. The loaded detector tensor digest is identical.",
+        "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+        "size_bytes": 5388541,
+        "source_path": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1/detector.pt",
+        "tensor_sha256": "72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f"
+      }
+    },
+    "canonical_model_dir": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1",
+    "detector_project_commit": "1730fd31",
+    "detector_project_identity_gate_reference": {
+      "detector_tensor_sha256": "72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f",
+      "equivalent_research_detector_file_sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df",
+      "max_abs_tensor_difference_vs_research_checkpoint": 0.0,
+      "public_detector_file_sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+      "status": "closed"
+    },
+    "extra_live_tuning_settings_not_thesis_stable": {
+      "conf": 0.1,
+      "imgsz": 640
+    },
+    "license_source_note": "Robot-local copy from the public SUT-ArUcoNet release. Public release package license is AGPL-3.0.",
+    "limitations": [
+      "SUT-ArUcoNet v1 remains the final navigation detector, but navigation must not start until this corrected live detector gate is complete.",
+      "Use decoded=false/decode_status and confidence fields to reject partial or occluded marker candidates for control."
+    ],
+    "name": "SUT-ArUcoNet v1 canonical robot deployment model",
+    "public_release_commit": "fb547c5",
+    "robot_package": "sut_aruconet_detector",
+    "supported_dictionary": "4x4_1000",
+    "thesis_stable_runtime_settings": {
+      "conf": 0.25,
+      "dictionary": "4x4_1000",
+      "imgsz": 416,
+      "iou": 0.5,
+      "max_hamming": 0,
+      "padding": 0.2
+    }
+  },
+  "public_release_files": {
+    "corner_refiner.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\public_release\\SUT-ArUcoNet\\models\\SUT-ArUcoNet-v1\\corner_refiner.pt",
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+      "size_bytes": 946109
+    },
+    "detector.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\public_release\\SUT-ArUcoNet\\models\\SUT-ArUcoNet-v1\\detector.pt",
+      "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+      "size_bytes": 5388541
+    },
+    "model_manifest.json": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\public_release\\SUT-ArUcoNet\\models\\SUT-ArUcoNet-v1\\model_manifest.json",
+      "sha256": "e5f444d6617298b8c09dd2f91b0c9d3dbf6b1786f7510699438fc91ac85cefe5",
+      "size_bytes": 2248
+    }
+  },
+  "research_stable_files": {
+    "README.md": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\aruco_detection\\model_versions\\SUT-ArUcoNet-v1.0.0-live-stable\\README.md",
+      "sha256": "c1bba79e35160ee47e4cf9d047d0fb111118ed86c59b97f8efd7e7312c12bb6d",
+      "size_bytes": 1488
+    },
+    "corner_refiner.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\aruco_detection\\model_versions\\SUT-ArUcoNet-v1.0.0-live-stable\\corner_refiner.pt",
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+      "size_bytes": 946109
+    },
+    "detector.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\aruco_detection\\model_versions\\SUT-ArUcoNet-v1.0.0-live-stable\\detector.pt",
+      "sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df",
+      "size_bytes": 5354373
+    },
+    "model_manifest.json": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\aruco_detection\\model_versions\\SUT-ArUcoNet-v1.0.0-live-stable\\model_manifest.json",
+      "sha256": "33b8c9c4603244cedfba68709d9b15ab138398f7a6126e3335f96b37d599b00a",
+      "size_bytes": 6044
+    }
+  },
+  "robot_model_dir": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\models\\SUT-ArUcoNet-v1",
+  "robot_model_files": {
+    "corner_refiner.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\models\\SUT-ArUcoNet-v1\\corner_refiner.pt",
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+      "size_bytes": 946109
+    },
+    "detector.pt": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\models\\SUT-ArUcoNet-v1\\detector.pt",
+      "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+      "size_bytes": 5388541
+    },
+    "model_manifest.json": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\models\\SUT-ArUcoNet-v1\\model_manifest.json",
+      "sha256": "e5f444d6617298b8c09dd2f91b0c9d3dbf6b1786f7510699438fc91ac85cefe5",
+      "size_bytes": 2248
+    },
+    "provenance_manifest.json": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\models\\SUT-ArUcoNet-v1\\provenance_manifest.json",
+      "sha256": "0c7aad044edc793407a70c9777c52638a140856f09f01ac619905685e134bda7",
+      "size_bytes": 2431
+    }
+  },
+  "runtime_files": {
+    "motion_controller_node": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\room_navigation\\room_navigation\\room_motion_controller_node.py",
+      "sha256": "0de64cd917180347749c5684bf4e5395a216cc42209555262cbf323ccede0208",
+      "size_bytes": 10419
+    },
+    "navigator_node": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\room_navigation\\room_navigation\\room_tag_navigator_node.py",
+      "sha256": "67cfef5282c1821c5058616ed02aecba51afdb9e8801970fe437e10ab3604445",
+      "size_bytes": 25996
+    },
+    "room_config": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\room_navigation\\config\\rooms.json",
+      "sha256": "216f66c582e6542db1ba7ca0102e06a35f0220d16dec8b3fed01987e61740ede",
+      "size_bytes": 1022
+    },
+    "ros_detector_node": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\sut_aruconet_detector\\detector_node.py",
+      "sha256": "f42d7dac8d7af099b71a3acd3c13f49c371a055dcb82cdc568edc609fa7bca89",
+      "size_bytes": 12722
+    },
+    "sut_decoder_runtime": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\sut_aruconet\\decoder.py",
+      "sha256": "873ff60ed935643bf42a237e3dd8a5797b7350f17d71b8f46909b74d7a10c018",
+      "size_bytes": 4202
+    },
+    "sut_detector_runtime": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\sut_aruconet\\detector.py",
+      "sha256": "9f0d9538892ea3d95ff233909d831a7fbdf11dabc19585d4cfb06e332fe1da1b",
+      "size_bytes": 8442
+    },
+    "sut_geometry_runtime": {
+      "exists": true,
+      "path": "D:\\ObjRecinROS\\objrecinros_robot\\src\\sut_aruconet_detector\\sut_aruconet\\geometry.py",
+      "sha256": "78a99ca515cfab907f6ea8d3827f4e383b5c697989752920ed0e57f044640193",
+      "size_bytes": 3870
+    }
+  },
+  "runtime_settings": {
+    "conf": 0.25,
+    "dictionary": "4x4_1000",
+    "imgsz": 416,
+    "iou": 0.5,
+    "max_hamming": 0,
+    "publish_decode_failures": true
+  },
+  "status": "PASS"
+}

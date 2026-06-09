@@ -1,0 +1,20 @@
+Type: perception_msgs/msg/ArucoDetections
+
+Publisher count: 1
+
+Node name: sut_aruconet_detector_node
+Node namespace: /
+Topic type: perception_msgs/msg/ArucoDetections
+Topic type hash: RIHS01_8ea79d4f1c7664190ad33e5b9a386e4652815b4c14c3b53aba241ea91081e43f
+Endpoint type: PUBLISHER
+GID: 01.10.3a.04.ce.27.2f.ca.9a.c6.64.d9.00.00.16.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 0

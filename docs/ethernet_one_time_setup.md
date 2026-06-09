@@ -175,6 +175,19 @@ New-NetFirewallRule `
   -InterfaceAlias "Wi-Fi"
 ```
 
+For the current router used in Gate 10B, the Pi Wi-Fi IP was `192.168.1.103` and WSL was `192.168.1.196`. Windows initially marked the router network as Public and blocked Pi-to-WSL traffic. If `ping <WSL_IP>` from the Pi fails, add a scoped inbound rule from the current Pi IP:
+
+```powershell
+New-NetFirewallRule `
+  -DisplayName "ObjRec Pi inbound ROS2 DDS" `
+  -Direction Inbound `
+  -Action Allow `
+  -RemoteAddress 192.168.1.103 `
+  -Profile Any
+```
+
+If the router assigns a new Pi IP, replace `192.168.1.103` with the current Pi address from `ip -br -4 addr`.
+
 If Windows does not keep `169.254.214.49` automatically, set it manually:
 
 ```powershell
@@ -877,4 +890,67 @@ enable_audio:=false
 enable_lightring:=false
 No /cmd_vel publisher is created.
 No dock/undock action goal is sent.
+```
+
+## 14. Navigation Gate 10B Live Evidence Tooling
+
+Gate 10B adds reusable evidence scripts only. It does not add detector/model dependencies and does not enable real robot motion.
+
+New scripts:
+
+```text
+scripts/navigation_gate10b_model_identity.py
+scripts/navigation_gate10b_live_recorder.py
+```
+
+After pulling Gate 10B changes on WSL/laptop:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select perception_msgs sut_aruconet_detector room_navigation
+source install/setup.bash
+```
+
+After pulling Gate 10B changes on the Pi container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select perception_msgs camera_bridge room_navigation
+source install/setup.bash
+```
+
+No new apt or pip package is required for the policy logic. The live recorder can optionally save PNG frames if `cv2` and `numpy` are available in the ROS environment. If image saving is not available, it still records image timestamps and topic evidence in JSONL.
+
+On the current router, the laptop SUT node should use reliable image QoS:
+
+```bash
+-p image_reliability:=reliable
+-p image_queue_depth:=3
+```
+
+The Pi camera publisher is reliable. Matching that reliability avoided a one-frame detector stall seen with the default best-effort subscription after the router/firewall change.
+
+Model identity must pass before live Gate 10B testing:
+
+```bash
+python3 scripts/navigation_gate10b_model_identity.py \
+  --output-dir experiments/navigation_gate_10/live_sut_dry_run
+```
+
+Expected SUT identity:
+
+```text
+public detector.pt SHA256:
+  4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f
+
+detector-project stable detector.pt SHA256:
+  6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df
+
+detector tensor SHA256:
+  72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f
+
+corner_refiner.pt SHA256:
+  8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
 ```

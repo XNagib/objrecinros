@@ -1,0 +1,9 @@
+WSL_TOPICS
+/camera/color/camera_info [sensor_msgs/msg/CameraInfo]
+/camera/color/image_raw [sensor_msgs/msg/Image]
+/gate10b/cmd_vel_test [geometry_msgs/msg/Twist]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/room_navigation/status [std_msgs/msg/String]
+/rosout [rcl_interfaces/msg/Log]
+/sut_aruconet/debug_image [sensor_msgs/msg/Image]
+/sut_aruconet/detections [perception_msgs/msg/ArucoDetections]

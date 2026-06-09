@@ -28,5 +28,10 @@ experiments/navigation_gate_3/
 experiments/navigation_gate_4/
 experiments/rosbags/
 
+# Local operator scratch files and temporary helper scripts
+.codex_*.sh
+Run commands.txt
+*.pid
+
 .DS_Store
 Thumbs.db
