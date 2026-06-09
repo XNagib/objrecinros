@@ -219,7 +219,7 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI=file:///tmp/cyclonedds_ethernet.xml
 # export CYCLONEDDS_URI=file:///tmp/cyclonedds_wifi.xml
 
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=1 fps:=1.0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=1 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 If the camera index changed:
@@ -1346,7 +1346,7 @@ export ROS_DOMAIN_ID=23
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5_pi_eth.xml
 
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 The tested Pi USB+Ethernet DDS config for running the navigator/controller on the Pi while consuming laptop detections still needs work. It preserved controller safety, but the Pi did not reliably discover `/sut_aruconet/detections`.
@@ -1474,7 +1474,7 @@ export ROS_DOMAIN_ID=23
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
 ros2 daemon stop
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 Start laptop GPU SUT:
@@ -2329,7 +2329,7 @@ export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI=file:///workspaces/ObjRecInROS/cyclonedds_gate10b_pi_wifi.xml
 ros2 daemon stop
 
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 Pi terminal 2, start navigator and test-topic controller. Use the active Pi DDS config for the selected laptop-Pi link.
@@ -2786,7 +2786,7 @@ export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate12b_pi_wifi.xml
 ros2 daemon stop
 sleep 5
 
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 In another Pi container terminal, verify RGB-only graph:

@@ -1,5 +1,6 @@
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 
 from sensor_msgs.msg import Image, CameraInfo
 from cv_bridge import CvBridge
@@ -18,6 +19,8 @@ class RgbCameraNode(Node):
         self.declare_parameter("width", 640)
         self.declare_parameter("height", 480)
         self.declare_parameter("fps", 15.0)
+        self.declare_parameter("image_reliability", "best_effort")
+        self.declare_parameter("image_queue_depth", 1)
 
         self.device_index = int(self.get_parameter("device_index").value)
         self.frame_id = str(self.get_parameter("frame_id").value)
@@ -26,9 +29,11 @@ class RgbCameraNode(Node):
         self.width = int(self.get_parameter("width").value)
         self.height = int(self.get_parameter("height").value)
         self.fps = float(self.get_parameter("fps").value)
+        self.image_reliability = str(self.get_parameter("image_reliability").value)
+        self.image_queue_depth = int(self.get_parameter("image_queue_depth").value)
 
         self.bridge = CvBridge()
-        self.image_pub = self.create_publisher(Image, self.image_topic, 10)
+        self.image_pub = self.create_publisher(Image, self.image_topic, _image_qos(self.image_queue_depth, self.image_reliability))
         self.info_pub = self.create_publisher(CameraInfo, self.camera_info_topic, 10)
 
         self.get_logger().info(f"Trying to open camera device index {self.device_index}")
@@ -45,7 +50,8 @@ class RgbCameraNode(Node):
 
         self.get_logger().info(
             f"RGB camera node started on device {self.device_index}, "
-            f"publishing {self.image_topic}"
+            f"publishing {self.image_topic}, "
+            f"image_reliability={self.image_reliability}, image_queue_depth={self.image_queue_depth}"
         )
 
     def build_camera_info(self, stamp, width: int, height: int) -> CameraInfo:
@@ -95,6 +101,17 @@ class RgbCameraNode(Node):
         if hasattr(self, "cap") and self.cap is not None:
             self.cap.release()
         super().destroy_node()
+
+
+def _image_qos(depth: int, reliability: str) -> QoSProfile:
+    reliability_value = ReliabilityPolicy.RELIABLE
+    if str(reliability).strip().lower() in {"best_effort", "besteffort", "best-effort"}:
+        reliability_value = ReliabilityPolicy.BEST_EFFORT
+    return QoSProfile(
+        history=HistoryPolicy.KEEP_LAST,
+        depth=max(1, int(depth)),
+        reliability=reliability_value,
+    )
 
 
 def main(args=None) -> None:

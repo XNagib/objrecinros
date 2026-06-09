@@ -349,7 +349,7 @@ experiments/navigation_gate_12/rgb_camera_power_audit/
 The only camera node started was:
 
 ```bash
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 The camera graph during the run contained only:
