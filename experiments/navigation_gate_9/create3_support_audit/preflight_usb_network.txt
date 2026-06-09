@@ -1,0 +1,33 @@
+2026-06-09T11:43:50,059967414+02:00
+ROS_DOMAIN_ID=23
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.186.3"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+lo               UNKNOWN        127.0.0.1/8 
+usb0             UP             192.168.186.3/24 
+wlan0            UP             192.168.1.103/24 metric 600 
+docker0          DOWN           172.17.0.1/16 
+PING 192.168.186.2 (192.168.186.2) 56(84) bytes of data.
+64 bytes from 192.168.186.2: icmp_seq=1 ttl=64 time=0.381 ms
+64 bytes from 192.168.186.2: icmp_seq=2 ttl=64 time=0.829 ms
+64 bytes from 192.168.186.2: icmp_seq=3 ttl=64 time=0.426 ms
+64 bytes from 192.168.186.2: icmp_seq=4 ttl=64 time=0.449 ms
+
+--- 192.168.186.2 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3080ms
+rtt min/avg/max/mdev = 0.381/0.521/0.829/0.179 ms

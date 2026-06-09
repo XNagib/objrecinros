@@ -1,0 +1,36 @@
+{
+  "audio_publish_count": 0,
+  "audio_topic_publishers": 0,
+  "cmd_vel_publishers": 0,
+  "dry_run": true,
+  "dry_run_event_count": 4,
+  "lightring_publish_count": 0,
+  "lightring_topic_publishers": 0,
+  "scenarios": [
+    {
+      "expected_event": "searching",
+      "name": "no_detection",
+      "observed_event": "searching",
+      "passed": true
+    },
+    {
+      "expected_event": "non_target",
+      "name": "non_target",
+      "observed_event": "non_target",
+      "passed": true
+    },
+    {
+      "expected_event": "target_found",
+      "name": "target_found",
+      "observed_event": "target_found",
+      "passed": true
+    },
+    {
+      "expected_event": "stale_or_stop",
+      "name": "stale",
+      "observed_event": "stale_or_stop",
+      "passed": true
+    }
+  ],
+  "status": "PASS"
+}

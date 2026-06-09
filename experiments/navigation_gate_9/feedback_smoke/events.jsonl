@@ -1,0 +1,4 @@
+{"audio_enabled": true, "dry_run": true, "event": "searching", "label": "neutral search light", "lightring_enabled": true, "proposed_action": "rotate_search", "route_role": "none", "state": "no_detection"}
+{"audio_enabled": true, "dry_run": true, "event": "non_target", "label": "amber non-target cue", "lightring_enabled": true, "proposed_action": "continue_search", "route_role": "non_target", "state": "tag_visible"}
+{"audio_enabled": true, "dry_run": true, "event": "target_found", "label": "green success cue", "lightring_enabled": true, "proposed_action": "stop", "route_role": "target", "state": "target_found"}
+{"audio_enabled": true, "dry_run": true, "event": "stale_or_stop", "label": "red/neutral warning cue", "lightring_enabled": true, "proposed_action": "stop", "route_role": "none", "state": "stale"}

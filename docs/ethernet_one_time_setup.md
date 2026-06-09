@@ -824,3 +824,57 @@ src/room_navigation/config/rooms_gate8_waypoint_approach.json
 Default behavior is safe: `route_policy_enabled:=false` and non-target tags use `non_target_action:=continue_search`, so a visible non-target marker cannot produce a forward approach command.
 
 Gate 8B adds `scripts/navigation_gate8b_live_monitor.py` for live status/cmd_vel logging. It uses existing ROS 2 Python dependencies and does not require additional package installation.
+
+## 13. Navigation Gate 9A Create 3 Feedback Setup
+
+Gate 9A adds optional Create 3 feedback helpers. It does not add detector/model dependencies and does not enable motion.
+
+New package:
+
+```text
+src/create3_support
+```
+
+The feedback node works in `dry_run:=true` without `irobot_create_msgs` installed because it only logs intended cues. Real audio/light publishing requires the Create 3 message package:
+
+```bash
+sudo apt update
+sudo apt install -y ros-jazzy-irobot-create-msgs
+```
+
+The Pi runtime Dockerfile now includes `ros-jazzy-irobot-create-msgs`. After pulling this gate, rebuild the Pi runtime image when you want real audio/light feedback:
+
+```bash
+cd ~/objrecinros
+docker compose --profile pi build pi-runtime
+docker compose --profile pi up -d pi-runtime
+```
+
+Rebuild the ROS workspace after pulling:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select create3_support
+source install/setup.bash
+```
+
+For WSL dry-run testing:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select create3_support
+source install/setup.bash
+python3 scripts/navigation_gate9_feedback_smoke.py --output-dir experiments/navigation_gate_9/feedback_smoke
+```
+
+Default behavior is safe:
+
+```text
+dry_run:=true
+enable_audio:=false
+enable_lightring:=false
+No /cmd_vel publisher is created.
+No dock/undock action goal is sent.
+```

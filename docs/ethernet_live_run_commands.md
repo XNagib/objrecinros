@@ -2084,3 +2084,127 @@ nonzero_real_cmd_vel_count=0
 ```
 
 After Gate 8B passes, the next physical gate should be rotate-only again with `max_linear_speed:=0.0`.
+
+## 23. Navigation Gate 9A Create 3 Support Feedback Dry Run
+
+Gate 9A is support feedback only. It does not run detector/model changes, autonomous navigation, dock/undock, or `/cmd_vel` motion.
+
+Current Gate 9A observed network after the router change:
+
+```text
+Pi wlan0: 192.168.1.103
+WSL/laptop: 192.168.1.196
+Pi usb0: 192.168.186.3
+Create 3 USB: 192.168.186.2
+```
+
+If the router changes again, re-check the Wi-Fi IPs before using any laptop-Pi DDS commands. Windows/router firewall or client isolation can affect Pi-to-WSL DDS. It does not affect the Pi-to-Create 3 USB-C link.
+
+Start or enter the Pi runtime container:
+
+```bash
+ssh nagib@192.168.1.103
+cd ~/objrecinros
+docker compose --profile pi up -d pi-runtime
+docker compose --profile pi exec pi-runtime bash
+```
+
+Create 3 USB-C ROS setup inside the Pi container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+cat > /tmp/cyclonedds_create3_usb.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.186.3"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml
+ros2 daemon stop
+sleep 5
+```
+
+If only `/parameter_events` and `/rosout` appear even though `ping 192.168.186.2` works, restart only the Create 3 ROS application:
+
+```bash
+curl -X POST --max-time 10 http://192.168.186.2/api/restart-app || true
+sleep 45
+ros2 daemon stop
+sleep 5
+```
+
+Then verify support interfaces:
+
+```bash
+ros2 action list -t
+ros2 topic list -t | grep -E 'cmd_audio|cmd_lightring|dock|battery|cmd_vel|odom'
+ros2 topic info -v /cmd_audio
+ros2 topic info -v /cmd_lightring
+ros2 action info /led_animation
+ros2 action info /undock
+ros2 action info /dock
+ros2 topic info -v /cmd_vel
+```
+
+Expected:
+
+```text
+/cmd_audio has /ui_mgr subscription
+/cmd_lightring has /ui_mgr subscription
+/led_animation has /ui_mgr action server
+/undock has /motion_control action server
+/dock has /motion_control action server
+/cmd_vel Publisher count: 0
+/cmd_vel Subscription count: 1 from /motion_control
+```
+
+Run the feedback node in dry-run mode:
+
+```bash
+ros2 launch create3_support create3_feedback_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  enable_audio:=false \
+  enable_lightring:=false \
+  dry_run:=true \
+  event_cooldown_sec:=2.0 \
+  log_every_n_events:=1
+```
+
+Synthetic dry-run smoke test from WSL:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+python3 scripts/navigation_gate9_feedback_smoke.py \
+  --output-dir experiments/navigation_gate_9/feedback_smoke
+```
+
+Expected smoke summary:
+
+```text
+status: PASS
+audio_publish_count: 0
+lightring_publish_count: 0
+cmd_vel_publishers: 0
+```
+
+Do not run real feedback until `ros-jazzy-irobot-create-msgs` is installed in the active Pi container. Do not run `/dock` or `/undock` in Gate 9A.

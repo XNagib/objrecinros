@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>create3_support</name>
+  <version>0.0.1</version>
+  <description>Optional Create 3 feedback and mission helper integration for ObjRecInROS.</description>
+  <maintainer email="khnagib93@gmail.com">Nagib</maintainer>
+  <license>AGPL-3.0</license>
+
+  <depend>builtin_interfaces</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+
+  <exec_depend>irobot_create_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
