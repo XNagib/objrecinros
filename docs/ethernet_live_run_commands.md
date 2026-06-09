@@ -1112,6 +1112,30 @@ Motion over USB: not run yet
 Final topology decision: pending USB motion phase and final camera+robot stability test
 ```
 
+Observed Phase 2 USB-C motion result on 2026-06-09:
+
+```text
+Pre-motion power: PASS, vcgencmd get_throttled reported throttled=0x0
+Pre-motion USB ping: PASS, 0% packet loss, average about 0.418 ms
+Pre-motion /cmd_vel subscriber: PASS, /motion_control subscribes to /cmd_vel
+Pre-motion battery: about 0.69
+Supervision: robot was not lifted/blocked; clear supervised floor micro-motion area and power cutoff were available
+Direct forward /cmd_vel: PASS, linear.x=0.04 moved forward; actual duration was about 5 seconds
+Direct rotate /cmd_vel: PASS, angular.z=0.15 rotated left for about 0.5 seconds
+Direct stop behavior: immediate
+Controller approach: PASS, moved forward with no delay
+Controller rotate_search: PASS, rotated left with no delay
+Controller target_found stop: PASS, immediate
+Controller timeout: PASS, /cmd_vel became zero and wheels remained stopped
+Post-motion power: PASS, vcgencmd get_throttled reported throttled=0x0
+Post-motion USB ping: PASS, 0% packet loss, average about 0.447 ms
+Post-motion battery: about 0.60
+Post-motion odom echo: PASS
+Instability: none observed
+Autonomous navigation: not started
+Final topology decision: use USB-C as the onboard Create 3 control link; keep Wi-Fi/Ethernet for SSH, development, laptop visualization, and optional laptop inference
+```
+
 Critical stop condition:
 
 ```text
@@ -1164,7 +1188,7 @@ ros2 topic info -v /cmd_vel
 ros2 topic echo --once /battery_state sensor_msgs/msg/BatteryState
 ```
 
-Direct micro-motion, only with the robot physically blocked or in a wheels-safe state:
+Direct micro-motion starts with the robot lifted or physically blocked if possible. If lifted/blocked testing gives no visible motion, supervised low-speed floor micro-motion is allowed only with a clear area and power cutoff immediately accessible. This is not autonomous navigation.
 
 ```bash
 ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \

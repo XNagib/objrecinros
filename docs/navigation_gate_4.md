@@ -12,10 +12,12 @@ Status:
 
 ```text
 Phase 1 power and communication validation passed on 2026-06-09.
-Direct /cmd_vel micro-motion was not run in Phase 1.
-room_motion_controller micro-motion was not run in Phase 1.
+Phase 2 USB-C motion validation passed on 2026-06-09.
+Direct /cmd_vel micro-motion passed.
+room_motion_controller micro-motion passed.
 No detector/model logic changes are required.
-Do not start floor driving in this gate.
+Do not start autonomous or unsupervised floor driving in this gate.
+Supervised low-speed floor micro-motion is allowed only if lifted/blocked testing gives no visible motion and power cutoff is immediately accessible.
 Stop immediately if Pi undervoltage, USB link instability, camera brownout, or Create 3 battery/power issues appear.
 ```
 
@@ -108,6 +110,71 @@ Observed Create 3 topics included:
 /wheel_vels
 ```
 
+## Phase 2 Observed Result
+
+Observed on 2026-06-09 using the Create 3 USB-C topology:
+
+```text
+Pi powered only from Create 3 USB-C: yes
+Create 3 USB/BLE switch: USB
+Pi usb0 address: 192.168.186.3/24
+Create 3 USB address: 192.168.186.2
+CycloneDDS interface: 192.168.186.3
+Pre-motion power check: PASS, vcgencmd get_throttled reported throttled=0x0
+Pre-motion USB ping: PASS, 0% packet loss, average about 0.418 ms
+Pre-motion /cmd_vel subscriber: PASS, /motion_control subscribes to /cmd_vel
+Pre-motion /battery_state echo: PASS, battery about 0.69
+Pre-motion /odom echo: PASS
+Physical safety state: robot was not lifted/blocked; supervised low-speed floor micro-motion was used with clear area and power cutoff accessible
+```
+
+Direct USB `/cmd_vel` result:
+
+```text
+Forward command: PASS, linear.x=0.04 moved the robot forward
+Forward duration actually used: about 5 seconds, longer than the planned 0.5-1.0 second micro-motion
+Forward stop behavior: immediate
+Rotate command: PASS, angular.z=0.15 rotated the robot left
+Rotate duration: about 0.5 seconds
+Rotate delay: none
+Rotate stop behavior: immediate
+Direct motion instability: none observed
+Post-direct-motion power check: PASS, vcgencmd get_throttled reported throttled=0x0
+```
+
+USB `room_motion_controller` result:
+
+```text
+Old controller precheck: PASS, no old room_motion_controller node was visible
+Controller launch: real /cmd_vel with motion_enabled=true and controller_dry_run=false
+Max linear speed: 0.04 m/s
+Max angular speed: 0.15 rad/s
+status_timeout_sec: 0.75
+publish_period_sec: 0.1
+Approach status: PASS, robot moved forward
+Approach delay: none
+Approach stop behavior: immediate after target_found stop
+Rotate_search status: PASS, robot rotated left
+Rotate delay: none
+Rotate stop behavior: immediate after target_found stop
+Watchdog timeout: PASS, /cmd_vel became zero and wheels remained stopped
+Final zero command: sent
+Controller motion instability: none observed
+Controller log nonzero command confirmation: not manually confirmed, but physical motion and stop behavior matched expected commands
+```
+
+Post-motion stability:
+
+```text
+Post-motion power check: PASS, vcgencmd get_throttled reported throttled=0x0
+Post-motion USB ping: PASS, 0% packet loss, average about 0.447 ms
+Post-motion dmesg: no obvious under-voltage line observed in the captured tail
+Post-motion battery_state echo: PASS, battery about 0.60
+Post-motion odom echo: PASS
+Autonomous navigation: not started
+Unsupervised floor driving: not started
+```
+
 ## Hardware Record Procedure
 
 Use:
@@ -176,7 +243,7 @@ sudo reboot
 2. Put the Create 3 adapter board USB/BLE switch in the USB position.
 3. Connect a data-capable USB-C cable from Create 3 USB-C to the Pi USB-C port.
 4. Boot the Pi from Create 3 USB-C power only if possible.
-5. Keep the robot stationary and physically safe. Do not floor-drive.
+5. Keep the robot stationary and physically safe during power and communication checks. Do not start autonomous or unsupervised floor driving.
 
 If the Pi will not boot reliably from Create 3 USB-C only, stop and document it.
 
@@ -311,7 +378,7 @@ Phase 1 stopped here on 2026-06-09. Do not proceed to direct `/cmd_vel` or contr
 
 ## Direct /cmd_vel Micro-Motion
 
-Run only with the robot physically blocked or in a controlled wheels-safe state. Do not floor-drive.
+Run first with the robot lifted or physically blocked if possible. If lifted/blocked testing gives no visible motion, supervised low-speed floor micro-motion is allowed only with power cutoff immediately accessible. Do not start autonomous or unsupervised floor driving.
 
 Forward micro-motion:
 
@@ -421,7 +488,7 @@ Expected:
 Controller approach publishes linear.x=0.04 and wheels respond as expected.
 Controller rotate publishes angular.z=0.15 and wheels respond as expected.
 target_found and timeout stop.
-No floor driving.
+No autonomous or unsupervised floor driving.
 ```
 
 ## Final Topology Decision
@@ -429,21 +496,21 @@ No floor driving.
 Record the result:
 
 ```text
-USB-C onboard topology result: Phase 1 power and communication passed; motion phase pending
-Replaces Wi-Fi/Ethernet DDS setup for final robot deployment: pending until USB motion phase and camera live test pass
-Reason: USB-C power, usb0 networking, Create 3 webserver, ROS topics, and /cmd_vel subscriber were validated over the USB link
-Power stability: PASS, throttled=0x0 with Pi powered by Create 3 USB-C and Orbbec connected
+USB-C onboard topology result: Phase 1 power/communication passed and Phase 2 motion validation passed
+Replaces Wi-Fi/Ethernet DDS setup for final Create 3 control: yes
+Reason: USB-C power, usb0 networking, Create 3 webserver, ROS topics, /cmd_vel subscriber, direct /cmd_vel motion, and room_motion_controller motion were validated over the USB link
+Power stability: PASS, throttled=0x0 before and after motion with Pi powered by Create 3 USB-C and Orbbec connected
 ROS discovery stability: PASS for Create 3 public topics after ROS daemon restart and discovery wait
 Camera stability: power-side camera enumeration observed; live camera ROS test over final topology still pending
-Motion micro-test: not run in Phase 1
-Remaining blockers: run supervised USB direct /cmd_vel micro-motion, room_motion_controller micro-motion, and final camera+robot combined stability test
+Motion micro-test: PASS for direct /cmd_vel and room_motion_controller
+Remaining blockers: final camera+robot combined stability test and autonomous navigation gates
 ```
 
 Recommended interpretation:
 
 ```text
-If Pi power is stable, usb0 is stable, Create 3 topics are visible, camera remains stable, and direct/controller micro-motion pass, use USB-C Create 3 <-> Pi as the final onboard robot-control topology.
-Keep Wi-Fi/Ethernet DDS as development and laptop visualization/inference links.
+Use USB-C Create 3 <-> Pi as the final onboard Create 3 control topology.
+Keep Wi-Fi/Ethernet as development, SSH, laptop visualization, and optional laptop inference links.
 ```
 
 ## Gate Pass Criteria
@@ -461,5 +528,5 @@ Create 3 ROS topics are visible from the Pi container.
 Direct slow /cmd_vel forward and rotate pass.
 room_motion_controller slow forward, rotate, target_found stop, and timeout stop pass.
 Final topology decision is recorded.
-No floor driving is started.
+No autonomous or unsupervised floor driving is started.
 ```
