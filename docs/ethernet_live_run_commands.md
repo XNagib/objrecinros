@@ -2624,3 +2624,104 @@ Start dock status: is_docked=true.
 /cmd_vel publisher count after dock/undock: 0.
 Pi throttling before/after dock/undock: throttled=0x0.
 ```
+
+## 17. Navigation Gate 12A Create 3 Safety Monitor
+
+Gate 12A is safety scaffolding only. It does not run detector/model changes, autonomous navigation, or real `/cmd_vel` motion.
+
+Use the Create 3 USB-C ROS setup from Gate 11A, then build the safety package if needed:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml
+ros2 daemon stop
+sleep 5
+
+colcon build --symlink-install --packages-select robot_safety
+source install/setup.bash
+ros2 pkg executables robot_safety
+```
+
+Expected executables:
+
+```text
+robot_safety robot_safety_monitor_node
+robot_safety cmd_vel_safety_gate_node
+```
+
+Run the safety monitor:
+
+```bash
+ros2 run robot_safety robot_safety_monitor_node --ros-args \
+  -p status_topic:=/robot_safety/status \
+  -p stale_timeout_sec:=5.0 \
+  -p required_topics:=stop_status,kidnap_status,slip_status,wheel_status,battery_state,odom \
+  -p log_every_n_status:=2
+```
+
+Watch status:
+
+```bash
+ros2 topic echo /robot_safety/status std_msgs/msg/String --field data
+```
+
+Run the command gate on test topics only:
+
+```bash
+ros2 run robot_safety cmd_vel_safety_gate_node --ros-args \
+  -p safety_status_topic:=/robot_safety/status \
+  -p proposed_cmd_vel_topic:=/gate12a/cmd_vel_proposed \
+  -p safe_cmd_vel_topic:=/gate12a/cmd_vel_safe_test \
+  -p gate_status_topic:=/robot_safety/cmd_gate_status \
+  -p safety_timeout_sec:=1.0 \
+  -p allow_rotation_in_warning:=true \
+  -p log_every_n_commands:=1
+```
+
+Do not remap `safe_cmd_vel_topic` to `/cmd_vel` in Gate 12A.
+
+Run the smoke test:
+
+```bash
+python3 scripts/navigation_gate12a_safety_smoke.py \
+  --output-dir experiments/navigation_gate_12/obstacle_safety_monitor
+```
+
+Expected:
+
+```text
+status: PASS
+real_cmd_vel_used: false
+cmd_vel_topic: /gate12a/cmd_vel_safe_test
+safety monitor states clear/blocked/stale: PASS
+command gate blocks blocked/stale/timeout: PASS
+```
+
+Gate 12A observed live state while docked:
+
+```text
+/robot_safety/status safety_state=blocked
+reason=stop_status:is_stopped
+/cmd_vel Publisher count: 0
+```
+
+Before Gate 13 tag-approach motion, undock or place the robot in the intended test state and confirm:
+
+```bash
+ros2 topic echo --once /robot_safety/status std_msgs/msg/String --field data
+ros2 topic info -v /cmd_vel
+vcgencmd get_throttled
+```
+
+Expected before allowing any approach motion:
+
+```text
+safety_state: clear
+stop_required: false
+/cmd_vel has only the intended publisher
+throttled=0x0
+```

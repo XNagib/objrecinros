@@ -1,0 +1,4 @@
+Action: /wall_follow
+Action clients: 0
+Action servers: 1
+    /motion_control

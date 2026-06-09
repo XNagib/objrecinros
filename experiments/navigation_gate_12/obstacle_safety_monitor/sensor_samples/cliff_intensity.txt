@@ -1,0 +1,31 @@
+header:
+  stamp:
+    sec: 1781009260
+    nanosec: 643295684
+  frame_id: base_link
+readings:
+- header:
+    stamp:
+      sec: 1781009260
+      nanosec: 643295684
+    frame_id: cliff_side_left
+  value: 2167
+- header:
+    stamp:
+      sec: 1781009260
+      nanosec: 643295684
+    frame_id: cliff_front_left
+  value: 2176
+- header:
+    stamp:
+      sec: 1781009260
+      nanosec: 643295684
+    frame_id: cliff_front_right
+  value: 2182
+- header:
+    stamp:
+      sec: 1781009260
+      nanosec: 643295684
+    frame_id: cliff_side_right
+  value: 2154
+---

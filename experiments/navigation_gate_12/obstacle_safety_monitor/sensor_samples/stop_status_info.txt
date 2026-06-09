@@ -1,0 +1,50 @@
+Type: irobot_create_msgs/msg/StopStatus
+
+Publisher count: 1
+
+Node name: robot_state
+Node namespace: /
+Topic type: irobot_create_msgs/msg/StopStatus
+Topic type hash: RIHS01_5c162422e126c07336bfe07de32eda905dfdd67072ec24845492b4f52c50f5d8
+Endpoint type: PUBLISHER
+GID: 01.10.8b.ce.9d.48.df.55.08.c3.73.b9.00.01.47.03
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 2
+
+Node name: robot_safety_monitor_node
+Node namespace: /
+Topic type: irobot_create_msgs/msg/StopStatus
+Topic type hash: RIHS01_5c162422e126c07336bfe07de32eda905dfdd67072ec24845492b4f52c50f5d8
+Endpoint type: SUBSCRIPTION
+GID: 01.10.00.03.6a.a9.b1.58.e4.7c.41.5b.00.00.18.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: robot_safety_monitor_node
+Node namespace: /
+Topic type: irobot_create_msgs/msg/StopStatus
+Topic type hash: RIHS01_5c162422e126c07336bfe07de32eda905dfdd67072ec24845492b4f52c50f5d8
+Endpoint type: SUBSCRIPTION
+GID: 01.10.45.ca.44.c0.13.43.6e.02.70.6a.00.00.18.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

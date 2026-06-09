@@ -1,0 +1,49 @@
+header:
+  stamp:
+    sec: 1781009262
+    nanosec: 584818960
+  frame_id: base_link
+readings:
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_side_left
+  value: 3
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_left
+  value: 17
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_front_left
+  value: 3
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_front_center_left
+  value: 256
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_front_center_right
+  value: 46
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_front_right
+  value: 7
+- header:
+    stamp:
+      sec: 1781009262
+      nanosec: 584818960
+    frame_id: ir_intensity_right
+  value: 0
+---

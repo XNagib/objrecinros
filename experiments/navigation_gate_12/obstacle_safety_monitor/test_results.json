@@ -1,0 +1,445 @@
+{
+  "cmd_vel_topic": "/gate12a/cmd_vel_safe_test",
+  "real_cmd_vel_used": false,
+  "results": [
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "pass",
+        "linear_x": 0.04
+      },
+      "name": "clear_forward_pass",
+      "observed_gate_status": {
+        "decision": "pass",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "clear",
+        "safety_state": "clear",
+        "stop_required": false
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.04,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11803.457767022
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "zero",
+        "linear_x": 0.0
+      },
+      "name": "blocked_forward_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "hazard:BUMP",
+        "safety_state": "blocked",
+        "stop_required": true
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11803.807808702
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "zero",
+        "linear_x": 0.0
+      },
+      "name": "stale_status_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "stale:hazard_detection",
+        "safety_state": "stale",
+        "stop_required": true
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11804.20782585
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.12,
+        "decision": "warning_rotation_only",
+        "linear_x": 0.0
+      },
+      "name": "warning_rotation_allowed",
+      "observed_gate_status": {
+        "decision": "warning_rotation_only",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.12,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.12,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "warning_allows_rotation_only",
+        "safety_state": "warning",
+        "stop_required": false
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.12,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11804.557667085
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.1,
+        "decision": "warning_rotation_only",
+        "linear_x": 0.0
+      },
+      "name": "warning_forward_blocked_rotation_preserved",
+      "observed_gate_status": {
+        "decision": "warning_rotation_only",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.1,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.1,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "warning_allows_rotation_only",
+        "safety_state": "warning",
+        "stop_required": false
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.1,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11804.907668766
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "zero",
+        "linear_x": 0.0,
+        "safety_state": "stale"
+      },
+      "name": "safety_status_timeout_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.04,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "safety_status_timeout:0.757s",
+        "safety_state": "stale",
+        "stop_required": true
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0,
+        "received_monotonic": 11805.707726914
+      },
+      "passed": true
+    }
+  ],
+  "safety_monitor_results": [
+    {
+      "name": "monitor_clear_state",
+      "observed": {
+        "message_ages_sec": {
+          "battery_state": 0.0,
+          "kidnap_status": 0.0,
+          "odom": 0.0,
+          "slip_status": 0.0,
+          "stop_status": 0.0,
+          "wheel_status": 0.0
+        },
+        "reasons": [],
+        "safety_state": "clear",
+        "stale_topics": [],
+        "stop_required": false,
+        "summaries": {
+          "battery_state": {
+            "current": 0.0,
+            "percentage": 0.9,
+            "power_supply_status": 0,
+            "temperature": 40.0,
+            "voltage": 16.4
+          },
+          "cliff_intensity": {},
+          "dock_status": {},
+          "hazard_detection": {
+            "count": 0,
+            "detections": []
+          },
+          "ir_intensity": {},
+          "ir_opcode": {},
+          "kidnap_status": {
+            "is_kidnapped": false
+          },
+          "odom": {
+            "angular_z": 0.0,
+            "linear_x": 0.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "slip_status": {
+            "is_slipping": false
+          },
+          "stop_status": {
+            "is_stopped": false
+          },
+          "wheel_status": {
+            "current_ma_left": 0,
+            "current_ma_right": 0,
+            "pwm_left": 0,
+            "pwm_right": 0,
+            "wheels_enabled": true
+          }
+        },
+        "warnings": []
+      },
+      "passed": true
+    },
+    {
+      "name": "monitor_blocked_hazard_state",
+      "observed": {
+        "message_ages_sec": {
+          "battery_state": 0.0,
+          "kidnap_status": 0.0,
+          "odom": 0.0,
+          "slip_status": 0.0,
+          "stop_status": 0.0,
+          "wheel_status": 0.0
+        },
+        "reasons": [
+          "hazard:BUMP"
+        ],
+        "safety_state": "blocked",
+        "stale_topics": [],
+        "stop_required": true,
+        "summaries": {
+          "battery_state": {
+            "current": 0.0,
+            "percentage": 0.9,
+            "power_supply_status": 0,
+            "temperature": 40.0,
+            "voltage": 16.4
+          },
+          "cliff_intensity": {},
+          "dock_status": {},
+          "hazard_detection": {
+            "count": 1,
+            "detections": [
+              {
+                "frame_id": "base_link",
+                "type": "BUMP"
+              }
+            ]
+          },
+          "ir_intensity": {},
+          "ir_opcode": {},
+          "kidnap_status": {
+            "is_kidnapped": false
+          },
+          "odom": {
+            "angular_z": 0.0,
+            "linear_x": 0.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "slip_status": {
+            "is_slipping": false
+          },
+          "stop_status": {
+            "is_stopped": false
+          },
+          "wheel_status": {
+            "current_ma_left": 0,
+            "current_ma_right": 0,
+            "pwm_left": 0,
+            "pwm_right": 0,
+            "wheels_enabled": true
+          }
+        },
+        "warnings": []
+      },
+      "passed": true
+    },
+    {
+      "name": "monitor_stale_state",
+      "observed": {
+        "message_ages_sec": {
+          "battery_state": 1.0,
+          "kidnap_status": 1.0,
+          "odom": 1.0,
+          "slip_status": 1.0,
+          "stop_status": 1.0,
+          "wheel_status": 1.0
+        },
+        "reasons": [
+          "stale:battery_state",
+          "stale:kidnap_status",
+          "stale:odom",
+          "stale:slip_status",
+          "stale:stop_status",
+          "stale:wheel_status"
+        ],
+        "safety_state": "stale",
+        "stale_topics": [
+          "battery_state",
+          "kidnap_status",
+          "odom",
+          "slip_status",
+          "stop_status",
+          "wheel_status"
+        ],
+        "stop_required": true,
+        "summaries": {
+          "battery_state": {
+            "current": 0.0,
+            "percentage": 0.9,
+            "power_supply_status": 0,
+            "temperature": 40.0,
+            "voltage": 16.4
+          },
+          "cliff_intensity": {},
+          "dock_status": {},
+          "hazard_detection": {
+            "count": 0,
+            "detections": []
+          },
+          "ir_intensity": {},
+          "ir_opcode": {},
+          "kidnap_status": {
+            "is_kidnapped": false
+          },
+          "odom": {
+            "angular_z": 0.0,
+            "linear_x": 0.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "slip_status": {
+            "is_slipping": false
+          },
+          "stop_status": {
+            "is_stopped": false
+          },
+          "wheel_status": {
+            "current_ma_left": 0,
+            "current_ma_right": 0,
+            "pwm_left": 0,
+            "pwm_right": 0,
+            "wheels_enabled": true
+          }
+        },
+        "warnings": []
+      },
+      "passed": true
+    }
+  ],
+  "status": "PASS"
+}

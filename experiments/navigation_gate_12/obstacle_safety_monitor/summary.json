@@ -1,0 +1,109 @@
+{
+  "gate": "Navigation Gate 12A",
+  "title": "Create 3 obstacle safety monitor and base-sensor audit",
+  "status": "PASS",
+  "date_local": "2026-06-09",
+  "real_cmd_vel_used": false,
+  "real_navigation_motion_used": false,
+  "detector_model_files_changed": false,
+  "topology": {
+    "control_link": "Create 3 <-> Raspberry Pi over USB-C",
+    "pi_usb_ip": "192.168.186.3",
+    "create3_usb_ip": "192.168.186.2",
+    "ros_domain_id": 23,
+    "rmw": "rmw_cyclonedds_cpp",
+    "cyclonedds_uri": "file:///tmp/cyclonedds_create3_usb.xml"
+  },
+  "live_safety_monitor": {
+    "status_topic": "/robot_safety/status",
+    "observed_state": "blocked",
+    "observed_block_reason": "stop_status:is_stopped",
+    "interpretation": "Robot was docked/stationary; Create 3 reported stop_status.is_stopped=true, so the monitor required stop.",
+    "default_required_topics": [
+      "stop_status",
+      "kidnap_status",
+      "slip_status",
+      "wheel_status",
+      "battery_state",
+      "odom"
+    ],
+    "hazard_detection_required_for_liveness": false,
+    "hazard_detection_handled_when_published": true
+  },
+  "smoke_tests": {
+    "test_results_file": "test_results.json",
+    "status": "PASS",
+    "safety_monitor_states_tested": [
+      "clear",
+      "blocked",
+      "stale"
+    ],
+    "cmd_gate_cases_tested": [
+      "clear_forward_pass",
+      "blocked_forward_zero",
+      "stale_status_zero",
+      "warning_rotation_allowed",
+      "warning_forward_blocked_rotation_preserved",
+      "safety_status_timeout_zero"
+    ],
+    "cmd_vel_output_topic": "/gate12a/cmd_vel_safe_test"
+  },
+  "sensor_audit": {
+    "topics_with_real_sample_data": [
+      "/stop_status",
+      "/cliff_intensity",
+      "/ir_intensity",
+      "/dock_status",
+      "/kidnap_status",
+      "/slip_status",
+      "/wheel_status",
+      "/battery_state",
+      "/odom"
+    ],
+    "topics_available_but_no_once_sample_in_window": [
+      "/hazard_detection",
+      "/ir_opcode"
+    ],
+    "hazard_detection": "Publisher exists from /robot_state. No /ros2 topic echo --once sample arrived during the 8 s stationary audit window.",
+    "ir_opcode": "Publisher exists from /robot_state. No opcode sample arrived during the 8 s stationary audit window.",
+    "dock_status": {
+      "dock_visible": false,
+      "is_docked": true,
+      "use": "Useful for dock/base state, not general obstacle detection."
+    },
+    "ir_intensity": {
+      "frames": [
+        "ir_intensity_side_left",
+        "ir_intensity_left",
+        "ir_intensity_front_left",
+        "ir_intensity_front_center_left",
+        "ir_intensity_front_center_right",
+        "ir_intensity_front_right",
+        "ir_intensity_right"
+      ],
+      "sample_max": 256,
+      "use": "Potentially useful for later wall-parallel or proximity heuristics, but not calibrated or validated in Gate 12A."
+    },
+    "wall_follow_action_available": true
+  },
+  "power": {
+    "vcgencmd_before": "throttled=0x0",
+    "vcgencmd_after": "throttled=0x0",
+    "pi_temp_before": "temp=67.5'C",
+    "pi_temp_after": "temp=67.0'C",
+    "battery_percentage_sample": 0.9900000095367432
+  },
+  "pass_criteria": {
+    "create3_safety_topics_audited": true,
+    "safety_monitor_publishes_clear_blocked_stale": true,
+    "command_gate_blocks_blocked_or_stale": true,
+    "no_real_cmd_vel_navigation": true,
+    "no_detector_model_changes": true,
+    "evidence_saved": true
+  },
+  "blockers_before_gate_13": [
+    "Live obstacle triggering was not physically induced in Gate 12A; bump/cliff behavior should be supervised if needed before tag approach.",
+    "The monitor reported blocked while docked because /stop_status.is_stopped=true; Gate 13 preflight should verify undocked clear-state before allowing any approach motion.",
+    "IR intensity requires calibration before using it for wall-parallel behavior."
+  ]
+}

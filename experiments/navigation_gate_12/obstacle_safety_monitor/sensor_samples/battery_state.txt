@@ -1,0 +1,21 @@
+header:
+  stamp:
+    sec: 1781009283
+    nanosec: 669077430
+  frame_id: ''
+voltage: 16.78499984741211
+temperature: 41.75
+current: 0.6970000267028809
+charge: 1.8309999704360962
+capacity: 1.843999981880188
+design_capacity: 1.843999981880188
+percentage: 0.9900000095367432
+power_supply_status: 0
+power_supply_health: 0
+power_supply_technology: 0
+present: true
+cell_voltage: []
+cell_temperature: []
+location: ''
+serial_number: ''
+---

@@ -1009,3 +1009,59 @@ auto_release_lightring_sec:=1.0
 ```
 
 The `target_candidate` cue is distinct from `non_target`. The lightring release/reset publishes `override_system=False` after a real feedback cue so the Create 3 system can resume normal lightring control.
+
+## 16. Navigation Gate 12A Safety Monitor Setup
+
+Gate 12A adds the `robot_safety` ROS package:
+
+```text
+src/robot_safety
+```
+
+No detector/model dependency is added. The package uses existing ROS 2 dependencies plus `irobot_create_msgs`, which was already required for Gate 11A Create 3 support.
+
+After pulling Gate 12A changes on WSL/laptop:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select robot_safety
+source install/setup.bash
+python3 scripts/navigation_gate12a_safety_smoke.py \
+  --output-dir experiments/navigation_gate_12/obstacle_safety_monitor
+```
+
+After pulling Gate 12A changes on the Pi runtime:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+colcon build --symlink-install --packages-select robot_safety
+source install/setup.bash
+ros2 pkg executables robot_safety
+```
+
+Expected:
+
+```text
+robot_safety robot_safety_monitor_node
+robot_safety cmd_vel_safety_gate_node
+```
+
+Default safety monitor liveness topics:
+
+```text
+stop_status,kidnap_status,slip_status,wheel_status,battery_state,odom
+```
+
+`/hazard_detection` is subscribed and blocks on bump, cliff, stall, wheel-drop, backup-limit, or object-proximity warning, but it is not a required liveness topic by default because it behaved as sparse/event-like in Gate 12A.
+
+Gate 12A command-gate tests use only:
+
+```text
+/gate12a/cmd_vel_proposed
+/gate12a/cmd_vel_safe_test
+```
+
+Do not wire the Gate 12A safe command output to real `/cmd_vel`. Real `/cmd_vel` gating belongs to the next supervised physical gate.

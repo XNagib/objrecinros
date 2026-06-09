@@ -1,0 +1,4 @@
+lo               UNKNOWN        127.0.0.1/8
+usb0             UP             192.168.186.3/24
+wlan0            UP             192.168.1.103/24 metric 600
+docker0          DOWN           172.17.0.1/16

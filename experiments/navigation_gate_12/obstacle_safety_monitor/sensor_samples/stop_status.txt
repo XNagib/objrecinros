@@ -1,0 +1,7 @@
+header:
+  stamp:
+    sec: 1781009258
+    nanosec: 683409604
+  frame_id: base_link
+is_stopped: true
+---
