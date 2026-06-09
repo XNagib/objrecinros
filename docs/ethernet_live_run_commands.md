@@ -3114,6 +3114,8 @@ Gate 13B uses:
 ```text
 max_linear_speed=0.05
 max_angular_speed=0.15
+status_timeout_sec=1.5
+safety_stale_timeout_sec=12.0
 stop_area_ratio=0.0065
 allow_undecoded_approach=false
 ```
@@ -3177,8 +3179,9 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   center_deadband_px:=35.0 \
   stop_area_ratio:=0.0065 \
   stop_distance_m:=0.35 \
-  status_timeout_sec:=0.5 \
+  status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
+  safety_stale_timeout_sec:=12.0 \
   block_on_stop_status:=false \
   allow_undecoded_approach:=false \
   allow_rotation_in_warning:=false \

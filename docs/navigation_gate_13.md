@@ -291,11 +291,52 @@ Undecoded marker physical approach must remain disabled. Undecoded center-only p
 
 # Navigation Gate 13B: Supervised Physical Tag Visual-Servo Micro-Approach
 
-Status: PREPARED, not yet physically executed in this commit.
+Status: CENTERED-FORWARD PHYSICAL SUBTEST PASSED. Full Gate 13B remains partial until off-center steering, near-target stop, hidden/stale stop, and induced safety-block cases are physically validated.
 
 Gate 13B is the first physical tag visual-servo micro-approach. It is limited to one visible decoded target tag and remains supervised, time-boxed, and low speed.
 
 Gate 13B does not implement ordered-wall route movement. It does not use depth, does not change detector/model files, and does not run OpenCV, DeepTag, or DeepArUco++ for navigation.
+
+## Gate 13B Result
+
+The centered decoded-target physical micro-approach was executed with target tag `826` visible.
+
+Validated:
+
+```text
+target 826 decoded by SUT-ArUcoNet v1
+cmd_vel_safety_gate_node was the only real /cmd_vel publisher
+tag_approach_controller published only proposed commands
+room_motion_controller was not running
+real /cmd_vel reached linear.x=0.05 m/s
+real /cmd_vel angular.z remained 0.0 rad/s
+robot moved forward smoothly
+robot stopped immediately after the time-boxed run
+Pi remained throttled=0x0
+```
+
+Observed transport/safety settings required for the successful run:
+
+```text
+camera: 320x240, 1 FPS, best_effort, queue depth 1
+status_timeout_sec=1.5
+safety_stale_timeout_sec=12.0
+```
+
+Physical observation from operator:
+
+```text
+moved forward smoothly and stopped immediately; stable; no pulsing
+```
+
+Remaining Gate 13B physical checks before ordered-wall travel:
+
+```text
+off-center target left/right steering
+near-target stop using stop_area_ratio or stop_distance_m
+hidden/stale target stop during active run
+induced safety blocked/stale zero command
+```
 
 ## Required Topology
 
@@ -348,7 +389,8 @@ max_angular_speed=0.15 rad/s
 center_deadband_px=35
 stop_area_ratio=0.0065
 stop_distance_m=0.35
-status_timeout_sec=0.5
+status_timeout_sec=1.5
+safety_stale_timeout_sec=12.0
 allow_undecoded_approach=false
 ```
 
@@ -436,8 +478,9 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   center_deadband_px:=35.0 \
   stop_area_ratio:=0.0065 \
   stop_distance_m:=0.35 \
-  status_timeout_sec:=0.5 \
+  status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
+  safety_stale_timeout_sec:=12.0 \
   block_on_stop_status:=false \
   allow_undecoded_approach:=false \
   allow_rotation_in_warning:=false \

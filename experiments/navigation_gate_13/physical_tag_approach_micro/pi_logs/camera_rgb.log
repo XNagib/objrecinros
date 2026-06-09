@@ -1,0 +1,48 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-06-09-16-51-46-345282-objrec-pi-3437
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rgb_camera_node-1]: process started with pid [3458]
+[rgb_camera_node-1] [INFO] [1781016707.026986289] [rgb_camera_node]: Trying to open camera device index 0
+[rgb_camera_node-1] [INFO] [1781016708.215743205] [rgb_camera_node]: RGB camera node started on device 0, publishing /camera/color/image_raw
+[rgb_camera_node-1] Traceback (most recent call last):
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/build/camera_bridge/camera_bridge/rgb_camera_node.py", line 104, in main
+[rgb_camera_node-1]
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[rgb_camera_node-1]     executor.spin_once()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 923, in spin_once
+[rgb_camera_node-1]     self._spin_once_impl(timeout_sec)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+[rgb_camera_node-1]     raise handler.exception()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[rgb_camera_node-1]     result = coro.send(None)
+[rgb_camera_node-1]              ^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+[rgb_camera_node-1]     await call_coroutine()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 454, in _execute
+[rgb_camera_node-1]     await await_or_execute(tmr.callback)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 115, in await_or_execute
+[rgb_camera_node-1]     return callback(*args)
+[rgb_camera_node-1]            ^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/build/camera_bridge/camera_bridge/rgb_camera_node.py", line 92, in timer_callback
+[rgb_camera_node-1]     image_msg = self.bridge.cv2_to_imgmsg(frame, encoding="bgr8")
+[rgb_camera_node-1]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+[rgb_camera_node-1]     self.__publisher.publish(msg)
+[rgb_camera_node-1] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[rgb_camera_node-1]
+[rgb_camera_node-1] During handling of the above exception, another exception occurred:
+[rgb_camera_node-1]
+[rgb_camera_node-1] Traceback (most recent call last):
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/install/camera_bridge/lib/camera_bridge/rgb_camera_node", line 33, in <module>
+[rgb_camera_node-1]     sys.exit(load_entry_point('camera-bridge', 'console_scripts', 'rgb_camera_node')())
+[rgb_camera_node-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/workspaces/ObjRecInROS/build/camera_bridge/camera_bridge/rgb_camera_node.py", line 109, in main
+[rgb_camera_node-1]     reliability_value = ReliabilityPolicy.BEST_EFFORT
+[rgb_camera_node-1]     ^^^^^^^^^^^^^^^^
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+[rgb_camera_node-1]     _shutdown(context=context)
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+[rgb_camera_node-1]     context.shutdown()
+[rgb_camera_node-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+[rgb_camera_node-1]     self.__context.shutdown()
+[rgb_camera_node-1] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[ERROR] [rgb_camera_node-1]: process has died [pid 3458, exit code 1, cmd '/workspaces/ObjRecInROS/install/camera_bridge/lib/camera_bridge/rgb_camera_node --ros-args -r __node:=rgb_camera_node --params-file /tmp/launch_params_ribmv4c1'].

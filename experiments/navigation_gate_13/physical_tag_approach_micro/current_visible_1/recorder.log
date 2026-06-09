@@ -1,0 +1,35 @@
+[WARN] [1781020635.984524295] [navigation_gate13b_physical_recorder]: New publisher discovered on topic '/camera/color/image_raw', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+{
+  "approach_decisions": {
+    "stop": 49
+  },
+  "approach_status_count": 49,
+  "decoded_ids_observed": [
+    825
+  ],
+  "detections_count": 9,
+  "duration_sec": 10.0,
+  "gate_decisions": {
+    "pass": 18,
+    "zero": 32
+  },
+  "gate_status_count": 50,
+  "image_count": 0,
+  "max_abs_proposed_angular_z": 0.0,
+  "max_abs_proposed_linear_x": 0.0,
+  "max_abs_real_angular_z": 0.0,
+  "max_abs_real_linear_x": 0.0,
+  "navigation_states": {
+    "searching": 3,
+    "tag_visible": 5
+  },
+  "navigation_status_count": 8,
+  "nonzero_real_cmd_count": 0,
+  "proposed_cmd_count": 49,
+  "real_cmd_count": 51,
+  "route_roles": {
+    "non_target_candidate": 5,
+    "none": 3
+  },
+  "safety_status_count": 24
+}

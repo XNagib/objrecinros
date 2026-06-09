@@ -1,0 +1,38 @@
+{
+  "approach_decisions": {
+    "approach": 74,
+    "centered_hold": 10,
+    "stop": 6
+  },
+  "approach_status_count": 90,
+  "decoded_ids_observed": [
+    826
+  ],
+  "detections_count": 14,
+  "duration_sec": 14.0,
+  "gate_decisions": {
+    "pass": 43,
+    "zero": 46
+  },
+  "gate_status_count": 89,
+  "image_count": 0,
+  "max_abs_proposed_angular_z": 0.0,
+  "max_abs_proposed_linear_x": 0.05,
+  "max_abs_real_angular_z": 0.0,
+  "max_abs_real_linear_x": 0.05,
+  "navigation_states": {
+    "searching": 3,
+    "tag_visible": 8,
+    "undecoded_marker_visible": 1
+  },
+  "navigation_status_count": 12,
+  "nonzero_real_cmd_count": 43,
+  "proposed_cmd_count": 90,
+  "real_cmd_count": 90,
+  "route_roles": {
+    "none": 3,
+    "target_candidate": 8,
+    "undecoded_candidate": 1
+  },
+  "safety_status_count": 44
+}
