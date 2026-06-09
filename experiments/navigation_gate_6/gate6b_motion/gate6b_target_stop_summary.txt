@@ -1,0 +1,177 @@
+Result: target_found stop controller test completed.
+
+Controller log tail:
+[INFO] [1780982626.576066652] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=False, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982626.675761379] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=False, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982626.775743255] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=False, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982626.875830095] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=False, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982626.975742248] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.075785755] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.176082873] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.276049027] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.375836273] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.475761612] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.575752988] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.676034200] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.776114150] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.876028249] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982627.976019051] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=False, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.076128502] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.176041433] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.276007217] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.375920223] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.475868729] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.576145754] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.675975500] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.776205730] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.876037346] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982628.976025908] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.075843802] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.175834141] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.275773073] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.375768931] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.475710029] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.576153852] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.676185784] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.776203827] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.876063147] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982629.976007005] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982630.076128975] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982630.176082425] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982630.276115876] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982630.376043085] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+[INFO] [1780982630.475997869] [room_motion_controller]: Motion safety: state=target_found, action=stop, proposal_reason=stop_state_or_action, zero_reason=stop_state_or_action, motion_enabled=True, controller_dry_run=False, status_dry_run=True, proposed_linear=0.000, proposed_angular=0.000, published_linear=0.000, published_angular=0.000
+
+Navigator log tail:
+[INFO] [1780982620.171137965] [room_tag_navigator]: Room tag navigator started: detections_topic=/sut_aruconet/detections, status_topic=/room_navigation/status, config_file=/workspaces/ObjRecInROS/install/room_navigation/share/room_navigation/config/rooms.json, target_tag_id=826, stable_frames=3, max_detection_age_sec=1.5, max_inter_detection_gap_sec=2.5, dry_run=False
+[WARN] [1780982620.171973839] [room_tag_navigator]: dry_run is false, but Navigation Gate 1 does not publish /cmd_vel. This node only publishes decision status.
+[INFO] [1780982620.651933686] [room_tag_navigator]: Room decision: state=searching, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780982620.924764415] [room_tag_navigator]: Room decision: state=tag_visible, action=continue_search, nearest=826/Room 826, current=None/None, target=826/Room 826, stable=False, mode=marker_area, metric=2647.56062, dry_run=False
+[INFO] [1780982621.913856704] [room_tag_navigator]: Room decision: state=tag_visible, action=continue_search, nearest=826/Room 826, current=None/None, target=826/Room 826, stable=False, mode=marker_area, metric=2609.965359, dry_run=False
+[INFO] [1780982622.944373680] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2608.689566, dry_run=False
+[INFO] [1780982623.988886830] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2642.296138, dry_run=False
+[INFO] [1780982624.940491061] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2640.368001, dry_run=False
+[INFO] [1780982625.911186934] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2623.764654, dry_run=False
+[INFO] [1780982626.950576283] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2662.030401, dry_run=False
+[INFO] [1780982627.973137186] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2638.979886, dry_run=False
+[INFO] [1780982628.916177601] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2632.904512, dry_run=False
+[INFO] [1780982629.918796321] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2648.540656, dry_run=False
+
+/cmd_vel sample:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+
+/cmd_vel info after:
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 1
+
+Node name: room_motion_controller
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: PUBLISHER
+GID: 01.10.45.42.c1.30.4f.64.d6.1f.5b.e7.00.00.16.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: motion_control
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: SUBSCRIPTION
+GID: 01.10.29.9c.be.30.08.0a.30.d2.da.0d.00.00.9a.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (5)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

@@ -1553,3 +1553,132 @@ Wi-Fi age/latency warning: mean end_to_end_ms 472.44, p95 539.59; mean camera_ag
 Final power: PASS. Pi final throttled=0x0, temp about 58.2 C.
 Autonomous motion: not started.
 ```
+
+## 19. Navigation Gate 6 SUT-Only Supervised Micro-Motion
+
+Gate 6 uses the Gate 5B topology:
+
+```text
+Create 3 <-> Pi over USB-C for /cmd_vel, /odom, /battery_state
+Pi camera publishes /camera/color/image_raw
+Laptop GPU runs SUT-ArUcoNet v1 only
+Laptop publishes /sut_aruconet/detections only
+Pi runs room_tag_navigator and room_motion_controller
+Laptop must not publish /cmd_vel
+```
+
+Safety confirmation before real motion:
+
+```text
+READY FOR GATE 6B: clear area, power cutoff accessible, robot supervised.
+```
+
+Use conservative speeds:
+
+```text
+max_linear_speed <= 0.03 m/s
+max_angular_speed <= 0.10 rad/s
+status_timeout_sec around 1.0 s
+publish_period_sec 0.1 s
+```
+
+Before every real-motion subtest, verify no old room nodes and no `/cmd_vel` publisher:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
+
+ros2 node list --no-daemon | grep -E 'room_tag_navigator|room_motion_controller' || true
+ros2 topic info -v /cmd_vel
+```
+
+Expected:
+
+```text
+No room_tag_navigator or room_motion_controller nodes before the test.
+/cmd_vel Publisher count: 0.
+/cmd_vel Subscription count: 1 from /motion_control.
+```
+
+Explicit zero command:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Target-found stop test:
+
+```bash
+# Keep target tag 826 visible and nearest/largest.
+ros2 run room_navigation room_tag_navigator --ros-args \
+  -r __node:=room_tag_navigator \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p status_topic:=/room_navigation/status \
+  -p target_tag_id:=826 \
+  -p stable_frames:=3 \
+  -p max_detection_age_sec:=1.5 \
+  -p max_inter_detection_gap_sec:=2.5 \
+  -p publish_period_sec:=0.5 \
+  -p dry_run:=false \
+  -p log_every_n_status:=1
+```
+
+In another Pi terminal:
+
+```bash
+ros2 run room_navigation room_motion_controller --ros-args \
+  -r __node:=room_motion_controller \
+  -p status_topic:=/room_navigation/status \
+  -p cmd_vel_topic:=/cmd_vel \
+  -p motion_enabled:=true \
+  -p dry_run:=false \
+  -p max_linear_speed:=0.03 \
+  -p max_angular_speed:=0.10 \
+  -p status_timeout_sec:=1.0 \
+  -p publish_period_sec:=0.1 \
+  -p log_every_n_commands:=1
+```
+
+Expected target-found result:
+
+```text
+room_tag_navigator: state=target_found, proposed_action=stop, dry_run=false.
+room_motion_controller: published_linear=0.000, published_angular=0.000.
+Robot remains stopped.
+```
+
+No-marker search micro-motion:
+
+```text
+Move camera/tag view so no marker is visible.
+Confirm SUT detections decoded_count=0.
+Start exactly one real room_tag_navigator and one real room_motion_controller.
+Time-box the run to a few seconds.
+```
+
+Expected no-marker result:
+
+```text
+room_tag_navigator: state=no_detection or searching, proposed_action=rotate_search, dry_run=false.
+room_motion_controller: published_linear=0.000, published_angular=0.100.
+Physical motion: short slow left rotation on this robot.
+Timeout/stale/explicit zero stops the robot.
+```
+
+Gate 6 observed result on 2026-06-09:
+
+```text
+Gate 6A dry-run: PASS.
+Target-found real controller stop: PASS.
+No-marker clean search micro-motion: PASS.
+Physical motion: short left rotation.
+Stop behavior: immediate, no instability reported.
+Final /cmd_vel publisher count: 0.
+Final power: throttled=0x0, Pi temperature about 62 C.
+Limitation: run was intentionally short and did not attempt full target reacquisition.
+Decision: supervised SUT-only closed-loop micro-motion is validated; autonomous search/multi-room navigation is still deferred.
+```

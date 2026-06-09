@@ -1,0 +1,2 @@
+data: '{"area_px":null,"area_ratio":null,"current_room_name":null,"current_tag_id":null,"decoded_count":2,"detections_count":2,"detecti...'
+---

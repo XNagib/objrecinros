@@ -1,0 +1,74 @@
+[INFO] [1780983042.165493300] [room_tag_navigator]: Room tag navigator started: detections_topic=/sut_aruconet/detections, status_topic=/room_navigation/status, config_file=/workspaces/ObjRecInROS/install/room_navigation/share/room_navigation/config/rooms.json, target_tag_id=826, stable_frames=3, max_detection_age_sec=1.5, max_inter_detection_gap_sec=2.5, dry_run=False
+[WARN] [1780983042.166338082] [room_tag_navigator]: dry_run is false, but Navigation Gate 1 does not publish /cmd_vel. This node only publishes decision status.
+[INFO] [1780983042.646121348] [room_tag_navigator]: Room decision: state=searching, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983043.145631860] [room_tag_navigator]: Room decision: state=searching, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983043.645485299] [room_tag_navigator]: Room decision: state=searching, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983044.027485306] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983044.941560671] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983045.950769448] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983046.923464415] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983047.992786691] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983048.921506924] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983049.936537266] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983050.948217370] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983051.949845905] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983052.950017119] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983053.941055899] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983054.940490776] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983056.645928105] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983057.146000508] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983057.645987226] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983058.013627163] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983059.645942466] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983060.145961073] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983060.645929920] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983060.925674962] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983062.055078422] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983062.920172323] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983063.921797970] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983064.948506981] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983066.645949364] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983067.145989952] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983067.645963169] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983068.145969924] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983068.645971919] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983069.145956970] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983069.645535019] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983069.980898408] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983070.925006735] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983071.936587783] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983073.646016428] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983074.145943090] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983074.645993048] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983075.145959284] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983075.645948354] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983076.007148222] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983077.645980520] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983078.145962590] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983078.645960640] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983078.922185165] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983079.912821554] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983080.942510987] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983081.927870887] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983082.960645650] [room_tag_navigator]: Room decision: state=no_detection, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+[INFO] [1780983084.645900603] [room_tag_navigator]: Room decision: state=stale, action=stop, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=False
+Traceback (most recent call last):
+  File "/workspaces/ObjRecInROS/install/room_navigation/lib/room_navigation/room_tag_navigator", line 33, in <module>
+    sys.exit(load_entry_point('room-navigation', 'console_scripts', 'room_tag_navigator')())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspaces/ObjRecInROS/build/room_navigation/room_navigation/room_tag_navigator_node.py", line 418, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 923, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 904, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 874, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 782, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+[ros2run]: Process exited with failure 1

@@ -1,0 +1,3 @@
+host_date=2026-06-09T07:23:14,504100300+02:00
+vcgencmd=throttled=0x0
+temp=temp=58.2'C

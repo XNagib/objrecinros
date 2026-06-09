@@ -1,0 +1,30 @@
+PI_HOST_PREFLIGHT
+2026-06-09T06:54:54,725841526+02:00
+               Local time: Tue 2026-06-09 06:54:54 CEST
+           Universal time: Tue 2026-06-09 04:54:54 UTC
+                 RTC time: Tue 2026-06-09 04:54:54
+                Time zone: Europe/Warsaw (CEST, +0200)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+ 06:54:54 up 52 min,  2 users,  load average: 0.06, 0.01, 0.08
+throttled=0x0
+temp=58.7'C
+lo               UNKNOWN        127.0.0.1/8
+usb0             UP             192.168.186.3/24
+wlan0            UP             10.141.134.5/24 metric 600
+docker0          DOWN           172.17.0.1/16
+default via 10.141.134.23 dev wlan0 proto dhcp src 10.141.134.5 metric 600
+10.141.134.0/24 dev wlan0 proto kernel scope link src 10.141.134.5 metric 600
+10.141.134.23 dev wlan0 proto dhcp scope link src 10.141.134.5 metric 600
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown
+192.168.186.0/24 dev usb0 proto kernel scope link src 192.168.186.3
+PING 192.168.186.2 (192.168.186.2) 56(84) bytes of data.
+64 bytes from 192.168.186.2: icmp_seq=1 ttl=64 time=0.469 ms
+64 bytes from 192.168.186.2: icmp_seq=2 ttl=64 time=0.364 ms
+64 bytes from 192.168.186.2: icmp_seq=3 ttl=64 time=1.23 ms
+64 bytes from 192.168.186.2: icmp_seq=4 ttl=64 time=0.329 ms
+
+--- 192.168.186.2 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3058ms
+rtt min/avg/max/mdev = 0.329/0.598/1.233/0.369 ms

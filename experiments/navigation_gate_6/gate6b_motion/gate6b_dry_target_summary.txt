@@ -1,0 +1,33 @@
+
+Navigator log tail:
+[INFO] [1780982598.242473660] [room_tag_navigator]: Room tag navigator started: detections_topic=/sut_aruconet/detections, status_topic=/room_navigation/status, config_file=/workspaces/ObjRecInROS/install/room_navigation/share/room_navigation/config/rooms.json, target_tag_id=826, stable_frames=3, max_detection_age_sec=1.5, max_inter_detection_gap_sec=2.5, dry_run=True
+[INFO] [1780982598.723277344] [room_tag_navigator]: Room decision: state=searching, action=rotate_search, nearest=None/None, current=None/None, target=826/Room 826, stable=False, mode=None, metric=None, dry_run=True
+[INFO] [1780982598.942861537] [room_tag_navigator]: Room decision: state=tag_visible, action=continue_search, nearest=826/Room 826, current=None/None, target=826/Room 826, stable=False, mode=marker_area, metric=2632.812783, dry_run=True
+[INFO] [1780982599.928702275] [room_tag_navigator]: Room decision: state=tag_visible, action=continue_search, nearest=826/Room 826, current=None/None, target=826/Room 826, stable=False, mode=marker_area, metric=2636.773598, dry_run=True
+[INFO] [1780982601.037757437] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2646.727587, dry_run=True
+[INFO] [1780982601.926808887] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2633.295983, dry_run=True
+[INFO] [1780982602.973310583] [room_tag_navigator]: Room decision: state=target_found, action=stop, nearest=826/Room 826, current=826/Room 826, target=826/Room 826, stable=True, mode=marker_area, metric=2622.396254, dry_run=True
+
+/cmd_vel sample:
+
+/cmd_vel info:
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 0
+
+Subscription count: 1
+
+Node name: motion_control
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: SUBSCRIPTION
+GID: 01.10.29.9c.be.30.08.0a.30.d2.da.0d.00.00.9a.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (5)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

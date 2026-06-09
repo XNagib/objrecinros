@@ -1,0 +1,61 @@
+header:
+  stamp:
+    sec: 1780981059
+    nanosec: 682674715
+  frame_id: camera_color_optical_frame
+detections:
+- header:
+    stamp:
+      sec: 1780981059
+      nanosec: 682674715
+    frame_id: camera_color_optical_frame
+  id: 825
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9746818542480469
+  decoder_confidence: 1.0
+  detect_ms: 13.137616157531738
+  callback_ms: 13.932818412780762
+  end_to_end_ms: 283.29193115234375
+  center_x: 213.82284545898438
+  center_y: 148.0850067138672
+  corners:
+  - 244.77862548828125
+  - 126.22785186767578
+  - 240.45074462890625
+  - 179.54867553710938
+  - 182.1283416748047
+  - 171.46682739257812
+  - 187.93368530273438
+  - 115.09668731689453
+- header:
+    stamp:
+      sec: 1780981059
+      nanosec: 682674715
+    frame_id: camera_color_optical_frame
+  id: 826
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9741608500480652
+  decoder_confidence: 1.0
+  detect_ms: 13.137616157531738
+  callback_ms: 13.932818412780762
+  end_to_end_ms: 283.29193115234375
+  center_x: 207.7841033935547
+  center_y: 223.53282165527344
+  corners:
+  - 239.73291015625
+  - 199.66259765625
+  - 235.12728881835938
+  - 254.61666870117188
+  - 175.5850067138672
+  - 248.52691650390625
+  - 180.6912078857422
+  - 191.3251495361328
+image_width: 640
+image_height: 480
+---

@@ -67,12 +67,15 @@ Pi is the safety authority. When motion is later enabled, `room_motion_controlle
 ## Status
 
 ```text
-Partial pass / blocked on detector-to-Pi DDS discovery for laptop inference.
+Gate 5B passed over Wi-Fi for laptop-to-Pi detection transport.
 
 Gate 4 selected USB-C as the final onboard Create 3 control link.
 Gate 5 confirmed USB-C Create 3 control visibility, Pi camera stability, and laptop GPU SUT inference.
 Pi-side SUT inference was interrupted by a Pi reboot/red-light event during the dry-run stack test.
-Current recommendation is to keep SUT inference on the laptop GPU until Pi power/thermal margin is proven.
+Gate 5B confirmed that laptop GPU SUT detections can reach the Pi navigator over Wi-Fi.
+Current recommendation is to keep SUT inference on the laptop GPU and keep the Pi as the safety/control authority.
+Wi-Fi is acceptable for supervised dry-run and micro-run testing, but has a latency/jitter caveat.
+ROS multi-model benchmarking is deferred and is not required for navigation; SUT-ArUcoNet v1 remains the navigation detector.
 No autonomous motion was started.
 No nonzero /cmd_vel was intentionally published in this gate.
 ```

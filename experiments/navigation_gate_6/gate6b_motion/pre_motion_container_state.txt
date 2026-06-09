@@ -1,0 +1,163 @@
+container_date=2026-06-09T07:14:55,085900268+02:00
+ROS env:
+ROS_DOMAIN_ID=23
+CYCLONEDDS_URI=file:///tmp/cyclonedds_gate6_pi_usb_wifi.xml
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+Nodes:
+/_internal/composite_hazard
+/_internal/kinematics_engine
+/_internal/mobility
+/_internal/stasis
+/mobility_monitor
+/motion_control
+/rgb_camera_node
+/robot_state
+/room_motion_controller
+/room_tag_navigator
+/static_transform
+/sut_aruconet_detector_node
+/system_health
+/ui_mgr
+
+/cmd_vel info:
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 1
+
+Node name: room_motion_controller
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: PUBLISHER
+GID: 01.10.00.98.8d.e6.0d.29.54.4e.bd.2f.00.00.16.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: motion_control
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: SUBSCRIPTION
+GID: 01.10.29.9c.be.30.08.0a.30.d2.da.0d.00.00.9a.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (5)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+
+Latest room status:
+data: '{"area_px":2522.240828,"area_ratio":0.00821,"current_room_name":null,"current_tag_id":null,"decoded_count":2,"decoder_confidence...'
+---
+
+Latest cmd_vel:
+linear:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+---
+
+Latest SUT detection:
+header:
+  stamp:
+    sec: 1780982101
+    nanosec: 682704595
+  frame_id: camera_color_optical_frame
+detections:
+- header:
+    stamp:
+      sec: 1780982101
+      nanosec: 682704595
+    frame_id: camera_color_optical_frame
+  id: 825
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9763072729110718
+  decoder_confidence: 1.0
+  detect_ms: 13.645475387573242
+  callback_ms: 14.61185073852539
+  end_to_end_ms: 286.1632385253906
+  center_x: 396.4032897949219
+  center_y: 158.49224853515625
+  corners:
+  - 422.80352783203125
+  - 135.70361328125
+  - 421.2916564941406
+  - 185.46578979492188
+  - 369.8885803222656
+  - 181.26658630371094
+  - 371.62939453125
+  - 131.53305053710938
+- header:
+    stamp:
+      sec: 1780982101
+      nanosec: 682704595
+    frame_id: camera_color_optical_frame
+  id: 826
+  decoded: true
+  decode_status: decoded
+  candidate_id: -1
+  hamming_distance: 0
+  detection_confidence: 0.9653788208961487
+  decoder_confidence: 1.0
+  detect_ms: 13.645475387573242
+  callback_ms: 14.61185073852539
+  end_to_end_ms: 286.1632385253906
+  center_x: 393.8226013183594
+  center_y: 229.34841918945312
+  corners:
+  - 419.2452392578125
+  - 206.2645263671875
+  - 418.9510498046875
+  - 256.08978271484375
+  - 367.6648864746094
+  - 253.41653442382812
+  - 369.4292297363281
+  - 201.62277221679688
+- header:
+    stamp:
+      sec: 1780982101
+      nanosec: 682704595
+    frame_id: camera_color_optical_frame
+  id: -1
+  decoded: false
+  decode_status: decode_failed
+  candidate_id: 89
+  hamming_distance: 1
+  detection_confidence: 0.7415474057197571
+  decoder_confidence: 0.9375
+  detect_ms: 13.645475387573242
+  callback_ms: 14.61185073852539
+  end_to_end_ms: 286.1632385253906
+  center_x: 474.5854797363281
+  center_y: 169.41612243652344
+  corners:
+  - 468.8688049316406
+  - 160.8877716064453
+  - 484.38330078125
+  - 164.46597290039062
+  - 479.8896484375
+  - 177.86402893066406
+  - 465.2001953125
+  - 174.4467010498047
+image_width: 640
+image_height: 480
+---
