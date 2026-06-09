@@ -25,6 +25,7 @@ experiments/navigation_gate_1/
 experiments/navigation_gate_2/
 experiments/navigation_gate_2_5/
 experiments/navigation_gate_3/
+experiments/navigation_gate_4/
 experiments/rosbags/
 
 .DS_Store

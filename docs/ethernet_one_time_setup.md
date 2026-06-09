@@ -701,3 +701,68 @@ After setup, follow `docs/ethernet_live_run_commands.md`:
 5. WSL common ROS setup
 6. Run Mode A or Mode B
 ```
+
+## 11. Optional Create 3 USB-C Onboard Pi Setup
+
+Use this one-time setup only for the final onboard topology where the Create 3 powers and communicates with the Raspberry Pi over USB-C.
+
+If the Pi model or OS cannot expose USB gadget networking on the USB-C port, leave this topology blocked and continue using the previously validated Wi-Fi/Ethernet DDS setup until a supported onboard link is available.
+
+Create 3 references:
+
+```text
+Create 3 USB-C adapter board provides USB 2.0 host data and about 5.13 V at 3.0 A.
+Create 3 USB/BLE switch must be set to USB for USB data.
+Create 3 usb0 fixed IP is 192.168.186.2.
+The companion Pi USB-side IP should be 192.168.186.3.
+```
+
+Pi USB gadget setup:
+
+```bash
+sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.bak.$(date +%Y%m%d_%H%M%S)
+sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak.$(date +%Y%m%d_%H%M%S)
+
+grep -q '^dtoverlay=dwc2,dr_mode=peripheral' /boot/firmware/config.txt || \
+  echo 'dtoverlay=dwc2,dr_mode=peripheral' | sudo tee -a /boot/firmware/config.txt
+
+grep -q 'modules-load=dwc2,g_ether' /boot/firmware/cmdline.txt || \
+  sudo sed -i 's/rootwait/rootwait modules-load=dwc2,g_ether/' /boot/firmware/cmdline.txt
+```
+
+Assign the Pi USB-side address:
+
+```bash
+sudo tee /etc/netplan/70-create3-usb0.yaml >/dev/null <<'EOF'
+network:
+  version: 2
+  ethernets:
+    usb0:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - 192.168.186.3/24
+      optional: true
+EOF
+
+sudo netplan generate
+sudo netplan apply
+sudo reboot
+```
+
+After reboot, validate power before using the camera or motion:
+
+```bash
+vcgencmd get_throttled
+dmesg | grep -Ei 'under-voltage|undervoltage|voltage|throttled|usb0|dwc2|g_ether' | tail -n 100
+```
+
+Expected:
+
+```text
+throttled=0x0
+```
+
+If undervoltage appears, stop and document it. Do not continue navigation until power is stable.
+
+Full validation is in `docs/navigation_gate_4.md`.

@@ -1076,3 +1076,87 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
 ```
 
 Before floor driving, retest `room_motion_controller` physical wheel response and confirm stop behavior again.
+
+## 16. Navigation Gate 4 Create 3 USB-C Onboard Pi Topology
+
+Gate 4 validates the final onboard topology:
+
+```text
+Create 3 USB-C -> Raspberry Pi USB-C
+Create 3 powers the Pi and provides USB networking.
+Pi controls Create 3 through ROS 2 over the USB link.
+```
+
+Use the full command set in `docs/navigation_gate_4.md`.
+
+Critical stop condition:
+
+```text
+If the Pi or camera reports undervoltage, stop. Do not continue navigation until power is stable.
+```
+
+Pi host quick checks:
+
+```bash
+cat /proc/device-tree/model 2>/dev/null || true
+vcgencmd get_throttled
+ip -br -4 addr
+ping -c 4 192.168.186.2
+curl -fsS --max-time 5 http://192.168.186.2/about >/tmp/create3_about_usb.html
+```
+
+Pi container USB DDS setup:
+
+```bash
+# The Pi container must use host networking so Cyclone DDS can bind to usb0.
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+cat > /tmp/cyclonedds_create3_usb.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.186.3"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml
+
+ros2 daemon stop
+ros2 topic list --no-daemon | grep -Ei 'battery|cmd_vel|odom|tf|wheel|dock|hazard|diagnostic|state'
+ros2 topic info -v /cmd_vel
+ros2 topic echo --once /battery_state sensor_msgs/msg/BatteryState
+```
+
+Direct micro-motion, only with the robot physically blocked or in a wheels-safe state:
+
+```bash
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.04, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+
+ros2 topic pub --rate 10 --times 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.15}}"
+
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Record whether this USB-C topology replaces Wi-Fi/Ethernet DDS for final robot deployment:
+
+```text
+If USB power, camera stability, ROS discovery, and micro-motion all pass, use USB-C as the final onboard Create 3 <-> Pi robot-control link.
+Keep Wi-Fi/Ethernet for laptop development, visualization, and optional laptop inference.
+```
