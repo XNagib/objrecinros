@@ -11,7 +11,9 @@ Pi communicates with Create 3 ROS 2 over the USB link.
 Status:
 
 ```text
-Not run yet.
+Phase 1 power and communication validation passed on 2026-06-09.
+Direct /cmd_vel micro-motion was not run in Phase 1.
+room_motion_controller micro-motion was not run in Phase 1.
 No detector/model logic changes are required.
 Do not start floor driving in this gate.
 Stop immediately if Pi undervoltage, USB link instability, camera brownout, or Create 3 battery/power issues appear.
@@ -43,21 +45,70 @@ https://iroboteducation.github.io/create3_docs/setup/pi4humble/
 https://www.raspberrypi.com/news/usb-gadget-mode-in-raspberry-pi-os-ssh-over-usb/
 ```
 
-## Hardware Record
+## Phase 1 Observed Result
 
-Fill this in when the gate is run:
+Observed on 2026-06-09:
 
 ```text
-Pi model:
-Pi OS:
-Kernel:
-Cable type:
-Cable supports data: yes/no
-Pi powered only from Create 3 USB-C: yes/no
-Orbbec camera connected during power test: yes/no
+Pi model: Raspberry Pi 5 Model B Rev 1.0
+Pi OS: Ubuntu 24.04.4 LTS noble
+Kernel: Linux objrec-pi 6.8.0-1057-raspi #61-Ubuntu SMP PREEMPT_DYNAMIC Tue May 26 22:12:44 UTC 2026 aarch64
+Cable type: Samsung USB-C cable
+Cable supports data: yes
+Pi powered only from Create 3 USB-C: yes
+Orbbec camera connected during power test: yes
 Create 3 USB/BLE switch: USB
-Create 3 battery percentage:
+Create 3 battery percentage: about 0.75
+Pi also connected to laptop by Ethernet for SSH during validation: yes
+Pi Ethernet address during validation: 169.254.214.5/16
+Pi Wi-Fi address during validation: 10.141.134.5/24
+Pi USB gadget address during validation: 192.168.186.3/24
+Create 3 USB address: 192.168.186.2
+Power result: PASS, vcgencmd get_throttled reported throttled=0x0
+USB network result: PASS, usb0 appeared and g_ether was ready
+Ping Create 3 over USB: PASS
+Create 3 webserver over USB: PASS
+Pi container host-network usb0 visibility: PASS
+Create 3 ROS topic discovery over USB: PASS after restarting the ROS daemon and waiting for endpoint discovery
+/cmd_vel subscriber over USB: PASS, /motion_control subscribes to /cmd_vel
+/battery_state echo over USB: PASS
+/odom echo over USB: PASS
+Wheel topics over USB: PASS, /wheel_status, /wheel_ticks, and /wheel_vels were advertised
+/wheel_status echo: blocked by local irobot_create_msgs interface availability in the Pi container, not by DDS discovery
+Motion commands in Phase 1: not run
 ```
+
+Key observed `/cmd_vel` endpoint:
+
+```text
+Type: geometry_msgs/msg/Twist
+Publisher count: 0
+Subscription count: 1
+Node name: motion_control
+Topic type: geometry_msgs/msg/Twist
+Reliability: BEST_EFFORT
+History (Depth): KEEP_LAST (5)
+Durability: VOLATILE
+```
+
+Observed Create 3 topics included:
+
+```text
+/battery_state
+/cmd_vel
+/cmd_vel_stamped
+/dock_status
+/hazard_detection
+/imu
+/odom
+/tf
+/tf_static
+/wheel_status
+/wheel_ticks
+/wheel_vels
+```
+
+## Hardware Record Procedure
 
 Use:
 
@@ -256,6 +307,8 @@ Expected:
 
 Do not continue if `/cmd_vel` has no subscriber.
 
+Phase 1 stopped here on 2026-06-09. Do not proceed to direct `/cmd_vel` or controller motion until power, USB network, ROS discovery, and supervision are confirmed for the next motion phase.
+
 ## Direct /cmd_vel Micro-Motion
 
 Run only with the robot physically blocked or in a controlled wheels-safe state. Do not floor-drive.
@@ -376,14 +429,14 @@ No floor driving.
 Record the result:
 
 ```text
-USB-C onboard topology result: passed / failed / blocked
-Replaces Wi-Fi/Ethernet DDS setup for final robot deployment: yes / no / pending
-Reason:
-Power stability:
-ROS discovery stability:
-Camera stability:
-Motion micro-test:
-Remaining blockers:
+USB-C onboard topology result: Phase 1 power and communication passed; motion phase pending
+Replaces Wi-Fi/Ethernet DDS setup for final robot deployment: pending until USB motion phase and camera live test pass
+Reason: USB-C power, usb0 networking, Create 3 webserver, ROS topics, and /cmd_vel subscriber were validated over the USB link
+Power stability: PASS, throttled=0x0 with Pi powered by Create 3 USB-C and Orbbec connected
+ROS discovery stability: PASS for Create 3 public topics after ROS daemon restart and discovery wait
+Camera stability: power-side camera enumeration observed; live camera ROS test over final topology still pending
+Motion micro-test: not run in Phase 1
+Remaining blockers: run supervised USB direct /cmd_vel micro-motion, room_motion_controller micro-motion, and final camera+robot combined stability test
 ```
 
 Recommended interpretation:

@@ -1091,6 +1091,27 @@ Pi controls Create 3 through ROS 2 over the USB link.
 
 Use the full command set in `docs/navigation_gate_4.md`.
 
+Observed Phase 1 result on 2026-06-09:
+
+```text
+Pi model: Raspberry Pi 5 Model B Rev 1.0
+OS/kernel: Ubuntu 24.04.4 LTS, 6.8.0-1057-raspi
+Cable: Samsung USB-C, data-capable
+Pi powered only from Create 3 USB-C: yes
+Orbbec camera connected during power check: yes
+Create 3 USB/BLE switch: USB
+Power: PASS, vcgencmd get_throttled reported throttled=0x0
+USB gadget: PASS, usb0 appeared at 192.168.186.3/24
+Create 3 USB peer: PASS, 192.168.186.2 ping and webserver worked
+ROS over USB: PASS, /battery_state, /cmd_vel, /odom, /tf, wheel topics discovered
+/cmd_vel subscriber: PASS, /motion_control subscribes to /cmd_vel
+/battery_state echo: PASS, battery about 0.75
+/odom echo: PASS
+/wheel_status echo: interface unavailable in the Pi container, but topic/type advertisement was visible
+Motion over USB: not run yet
+Final topology decision: pending USB motion phase and final camera+robot stability test
+```
+
 Critical stop condition:
 
 ```text
