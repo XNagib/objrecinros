@@ -17,9 +17,17 @@ from std_msgs.msg import String
 from perception_msgs.msg import ArucoDetection, ArucoDetections
 
 
-VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search"}
+VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search", "center_unknown"}
 VALID_NON_TARGET_ACTIONS = {"stop", "continue_search"}
-VALID_STATES = {"searching", "tag_visible", "waypoint_visible", "target_found", "stale", "no_detection"}
+VALID_STATES = {
+    "searching",
+    "tag_visible",
+    "waypoint_visible",
+    "target_found",
+    "stale",
+    "no_detection",
+    "undecoded_marker_visible",
+}
 
 
 @dataclass(frozen=True)
@@ -144,8 +152,31 @@ class RoomTagNavigatorNode(Node):
         if not decoded_candidates:
             self.visible_history.clear()
             self.current_tag_id = None
+            undecoded = self._undecoded_candidates(msg)
+            if undecoded:
+                selected = self._select_nearest_candidate(undecoded)
+                status = self._base_status("undecoded_marker_visible", "center_unknown", msg)
+                status.update({
+                    "route_role": "undecoded_candidate",
+                    "selection_mode": selected.selection_mode,
+                    "selection_metric": _round_or_none(selected.selection_metric),
+                    "area_px": _round_or_none(selected.area_px),
+                    "area_ratio": _round_or_none(selected.area_ratio),
+                    "pose_distance_m": _round_or_none(selected.pose_distance_m),
+                    "center_x": _round_or_none(float(selected.detection.center_x)),
+                    "center_y": _round_or_none(float(selected.detection.center_y)),
+                    "image_center_x": _round_or_none(float(msg.image_width) * 0.5),
+                    "center_error_px": _round_or_none(float(selected.detection.center_x) - float(msg.image_width) * 0.5),
+                    "detection_confidence": _round_or_none(float(selected.detection.detection_confidence)),
+                    "decoder_confidence": _round_or_none(float(selected.detection.decoder_confidence)),
+                    "decode_status": str(selected.detection.decode_status),
+                    "candidate_id": int(selected.detection.candidate_id),
+                    "reason": "marker candidate detected but no decoded marker IDs are available",
+                })
+                return status
+
             status = self._base_status("no_detection", "rotate_search", msg)
-            status["reason"] = "no decoded detections in selected detector message"
+            status["reason"] = "no decoded detections or marker candidates in selected detector message"
             return status
 
         target_id, target_room_name = self._active_target()
@@ -205,6 +236,12 @@ class RoomTagNavigatorNode(Node):
             "pose_distance_m": _round_or_none(nearest.pose_distance_m),
             "detection_confidence": _round_or_none(float(nearest.detection.detection_confidence)),
             "decoder_confidence": _round_or_none(float(nearest.detection.decoder_confidence)),
+            "center_x": _round_or_none(float(nearest.detection.center_x)),
+            "center_y": _round_or_none(float(nearest.detection.center_y)),
+            "image_center_x": _round_or_none(float(msg.image_width) * 0.5),
+            "center_error_px": _round_or_none(float(nearest.detection.center_x) - float(msg.image_width) * 0.5),
+            "decode_status": str(nearest.detection.decode_status),
+            "candidate_id": int(nearest.detection.candidate_id),
             "notes": nearest_room.notes,
             "route_policy_enabled": self.route_policy_enabled,
             "route_role": route_role,
@@ -249,6 +286,14 @@ class RoomTagNavigatorNode(Node):
             "area_px": None,
             "area_ratio": None,
             "pose_distance_m": None,
+            "center_x": None,
+            "center_y": None,
+            "image_center_x": None,
+            "center_error_px": None,
+            "detection_confidence": None,
+            "decoder_confidence": None,
+            "decode_status": None,
+            "candidate_id": None,
             "message_age_ms": None,
             "decoded_count": 0,
             "detections_count": 0,
@@ -309,11 +354,33 @@ class RoomTagNavigatorNode(Node):
         return "fresh"
 
     def _decoded_candidates(self, msg: ArucoDetections) -> list[Candidate]:
+        return self._candidates_from_detections(
+            msg,
+            [
+                det
+                for det in msg.detections
+                if bool(det.decoded) and int(det.id) >= 0
+            ],
+        )
+
+    def _undecoded_candidates(self, msg: ArucoDetections) -> list[Candidate]:
+        return self._candidates_from_detections(
+            msg,
+            [
+                det
+                for det in msg.detections
+                if not bool(det.decoded) or int(det.id) < 0
+            ],
+        )
+
+    def _candidates_from_detections(
+        self,
+        msg: ArucoDetections,
+        detections: list[ArucoDetection],
+    ) -> list[Candidate]:
         image_area = float(max(1, int(msg.image_width) * int(msg.image_height)))
         candidates: list[Candidate] = []
-        for det in msg.detections:
-            if not bool(det.decoded) or int(det.id) < 0:
-                continue
+        for det in detections:
             area_px = _polygon_area(list(det.corners))
             pose_distance = _pose_distance_if_available(det)
             if pose_distance is not None:

@@ -43,7 +43,7 @@ The navigator now publishes these route fields in `/room_navigation/status`:
 
 ```text
 route_policy_enabled: bool
-route_role: none | target_candidate | non_target_candidate | non_target | waypoint | target
+route_role: none | target_candidate | non_target_candidate | undecoded_candidate | non_target | waypoint | target
 is_target: bool
 is_waypoint: bool
 waypoint_action: string or null
@@ -55,8 +55,14 @@ Decision rules:
 
 ```text
 No decoded detections:
-  state=no_detection
-  proposed_action=rotate_search
+  If there are no marker candidates:
+    state=no_detection
+    proposed_action=rotate_search
+
+  If there is at least one undecoded marker candidate:
+    state=undecoded_marker_visible
+    route_role=undecoded_candidate
+    proposed_action=center_unknown
 
 Visible target but not stable yet:
   state=tag_visible
@@ -89,6 +95,14 @@ Target and non-target visible together:
 ```
 
 Forward approach is therefore impossible for a non-target unless route policy is enabled and the route config explicitly sets that waypoint action to `approach`.
+
+Gate 10A adds one extra safety distinction:
+
+```text
+target_candidate means a decoded target tag is visible but not stable yet.
+undecoded_candidate means a marker candidate exists but decoding failed.
+undecoded_candidate is centered angular-only and is not approached by default.
+```
 
 ## Config Representation
 

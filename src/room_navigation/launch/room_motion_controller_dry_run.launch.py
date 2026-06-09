@@ -16,6 +16,8 @@ def generate_launch_description():
         DeclareLaunchArgument("status_timeout_sec", default_value="2.0"),
         DeclareLaunchArgument("publish_period_sec", default_value="0.2"),
         DeclareLaunchArgument("log_every_n_commands", default_value="5"),
+        DeclareLaunchArgument("center_unknown_gain", default_value="0.001"),
+        DeclareLaunchArgument("center_unknown_deadband_px", default_value="20.0"),
         Node(
             package="room_navigation",
             executable="room_motion_controller",
@@ -31,6 +33,8 @@ def generate_launch_description():
                 "status_timeout_sec": LaunchConfiguration("status_timeout_sec"),
                 "publish_period_sec": LaunchConfiguration("publish_period_sec"),
                 "log_every_n_commands": LaunchConfiguration("log_every_n_commands"),
+                "center_unknown_gain": LaunchConfiguration("center_unknown_gain"),
+                "center_unknown_deadband_px": LaunchConfiguration("center_unknown_deadband_px"),
             }],
         ),
     ])

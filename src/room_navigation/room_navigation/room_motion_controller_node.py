@@ -14,6 +14,7 @@ from std_msgs.msg import String
 
 ZERO_ACTIONS = {"stop"}
 ROTATE_ACTIONS = {"rotate_search", "continue_search"}
+CENTER_ACTIONS = {"center_unknown"}
 APPROACH_ACTIONS = {"approach"}
 STOP_STATES = {"stale", "target_found"}
 ROTATE_STATES = {"searching", "no_detection"}
@@ -32,6 +33,8 @@ class RoomMotionControllerNode(Node):
         self.declare_parameter("status_timeout_sec", 2.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("publish_period_sec", 0.2, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_commands", 5, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("center_unknown_gain", 0.001, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("center_unknown_deadband_px", 20.0, ParameterDescriptor(dynamic_typing=True))
 
         self.status_topic = str(self.get_parameter("status_topic").value)
         self.cmd_vel_topic = str(self.get_parameter("cmd_vel_topic").value)
@@ -42,6 +45,8 @@ class RoomMotionControllerNode(Node):
         self.status_timeout_sec = max(0.0, _param_float(self.get_parameter("status_timeout_sec").value))
         self.publish_period_sec = max(0.05, _param_float(self.get_parameter("publish_period_sec").value))
         self.log_every_n_commands = _param_int(self.get_parameter("log_every_n_commands").value)
+        self.center_unknown_gain = max(0.0, _param_float(self.get_parameter("center_unknown_gain").value))
+        self.center_unknown_deadband_px = max(0.0, _param_float(self.get_parameter("center_unknown_deadband_px").value))
 
         self.last_status: dict[str, Any] | None = None
         self.last_status_ros_ns: int | None = None
@@ -56,12 +61,19 @@ class RoomMotionControllerNode(Node):
             f"status_topic={self.status_topic}, cmd_vel_topic={self.cmd_vel_topic}, "
             f"motion_enabled={self.motion_enabled}, dry_run={self.dry_run}, "
             f"max_linear_speed={self.max_linear_speed}, max_angular_speed={self.max_angular_speed}, "
-            f"status_timeout_sec={self.status_timeout_sec}"
+            f"status_timeout_sec={self.status_timeout_sec}, "
+            f"center_unknown_gain={self.center_unknown_gain}, "
+            f"center_unknown_deadband_px={self.center_unknown_deadband_px}"
         )
         if self.motion_enabled and self.dry_run:
             self.get_logger().warning("motion_enabled=true but dry_run=true; actual /cmd_vel remains zero.")
         if self.motion_enabled and not self.dry_run:
-            self.get_logger().warning("REAL MOTION ENABLED. Verify the robot is safe before continuing.")
+            if self.cmd_vel_topic == "/cmd_vel":
+                self.get_logger().warning("REAL MOTION ENABLED. Verify the robot is safe before continuing.")
+            else:
+                self.get_logger().warning(
+                    f"Non-dry-run controller output is enabled on test/nonstandard topic {self.cmd_vel_topic}."
+                )
 
     def status_callback(self, msg: String) -> None:
         try:
@@ -114,6 +126,9 @@ class RoomMotionControllerNode(Node):
             return 0.0, 0.0, state, action, "stop_state_or_action"
         if state in ROTATE_STATES or action in ROTATE_ACTIONS:
             return 0.0, self.max_angular_speed, state, action, "search_rotate_proposal"
+        if action in CENTER_ACTIONS:
+            angular = self._center_unknown_angular_z()
+            return 0.0, angular, state, action, "center_unknown_angular_only_proposal"
         if action in APPROACH_ACTIONS:
             return self.max_linear_speed, 0.0, state, action, "approach_proposal"
 
@@ -160,6 +175,20 @@ class RoomMotionControllerNode(Node):
             return None
         now_ns = self.get_clock().now().nanoseconds
         return (now_ns - self.last_status_ros_ns) / 1_000_000_000.0
+
+    def _center_unknown_angular_z(self) -> float:
+        if not isinstance(self.last_status, dict):
+            return 0.0
+        try:
+            center_error_px = float(self.last_status.get("center_error_px"))
+        except (TypeError, ValueError):
+            return 0.0
+        if not math.isfinite(center_error_px) or abs(center_error_px) <= self.center_unknown_deadband_px:
+            return 0.0
+
+        # Image x increases to the right. Positive angular.z rotates left, so the sign is inverted.
+        angular_z = -self.center_unknown_gain * center_error_px
+        return _clamp(angular_z, -self.max_angular_speed, self.max_angular_speed)
 
 
 def _clamp(value: float, lower: float, upper: float) -> float:

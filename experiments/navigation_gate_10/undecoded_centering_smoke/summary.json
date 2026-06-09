@@ -1,0 +1,74 @@
+{
+  "cmd_vel_topic": "/gate10/cmd_vel_test",
+  "notes": "Synthetic dry-run/test-topic only. Undecoded detections are centered angular-only; no real /cmd_vel publisher and no forward motion toward unknown markers.",
+  "real_cmd_vel_used": false,
+  "results": [
+    {
+      "name": "decoded_target_candidate_then_target_found",
+      "reason": "decoded target was target_candidate before stability, then target_found",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_10/undecoded_centering_smoke/decoded_target_candidate_then_target_found_statuses.jsonl"
+    },
+    {
+      "name": "decoded_non_target_continue_search",
+      "reason": "decoded non-target remained non_target/continue_search",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_10/undecoded_centering_smoke/decoded_non_target_continue_search_statuses.jsonl"
+    },
+    {
+      "name": "undecoded_detection_center_unknown",
+      "reason": "undecoded marker candidate requested center_unknown with center/error/area/confidence",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_10/undecoded_centering_smoke/undecoded_detection_center_unknown_statuses.jsonl"
+    },
+    {
+      "name": "no_detection_rotate_search",
+      "reason": "no detections kept rotate_search",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_10/undecoded_centering_smoke/no_detection_rotate_search_statuses.jsonl"
+    },
+    {
+      "name": "stale_detection_stop",
+      "reason": "stale detection published stop",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_10/undecoded_centering_smoke/stale_detection_stop_statuses.jsonl"
+    },
+    {
+      "commands": "experiments/navigation_gate_10/undecoded_centering_smoke/controller_center_unknown_cmd_vel_test.jsonl",
+      "name": "controller_center_unknown_cmd_vel_test",
+      "reason": "center_unknown produced angular-only test-topic commands with correct direction; real /cmd_vel publisher count was zero",
+      "snapshots": {
+        "centered": {
+          "count": 4,
+          "max_abs_angular_z": 0.0,
+          "max_abs_linear_x": 0.0,
+          "max_angular_z": 0.0,
+          "min_angular_z": 0.0
+        },
+        "left": {
+          "count": 4,
+          "max_abs_angular_z": 0.1,
+          "max_abs_linear_x": 0.0,
+          "max_angular_z": 0.1,
+          "min_angular_z": 0.1
+        },
+        "right": {
+          "count": 4,
+          "max_abs_angular_z": 0.1,
+          "max_abs_linear_x": 0.0,
+          "max_angular_z": -0.1,
+          "min_angular_z": -0.1
+        },
+        "stop": {
+          "count": 4,
+          "max_abs_angular_z": 0.0,
+          "max_abs_linear_x": 0.0,
+          "max_angular_z": 0.0,
+          "min_angular_z": 0.0
+        }
+      },
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

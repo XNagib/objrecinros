@@ -2208,3 +2208,56 @@ cmd_vel_publishers: 0
 ```
 
 Do not run real feedback until `ros-jazzy-irobot-create-msgs` is installed in the active Pi container. Do not run `/dock` or `/undock` in Gate 9A.
+
+## 24. Navigation Gate 10A Undecoded Marker Centering Dry Run
+
+Gate 10A is synthetic dry-run/test-topic only. It does not run detector/model changes and does not publish real `/cmd_vel`.
+
+Policy added:
+
+```text
+decoded target visible -> existing target policy wins
+decoded non-target visible -> existing non-target policy wins
+no decoded IDs but marker candidate visible -> undecoded_marker_visible, route_role=undecoded_candidate, proposed_action=center_unknown
+no detections at all -> no_detection / rotate_search
+```
+
+Terms:
+
+```text
+target_candidate = decoded target tag visible but not stable yet
+undecoded_candidate = marker candidate detected but decoded=false or id<0
+```
+
+Run the smoke test in WSL:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select room_navigation
+source install/setup.bash
+
+python3 scripts/navigation_gate10a_undecoded_centering_smoke.py \
+  --output-dir experiments/navigation_gate_10/undecoded_centering_smoke
+```
+
+Expected:
+
+```text
+status: PASS
+real_cmd_vel_used: false
+cmd_vel_topic: /gate10/cmd_vel_test
+undecoded detections produce center_unknown
+center_unknown publishes angular-only commands on /gate10/cmd_vel_test
+real /cmd_vel publisher count remains zero
+```
+
+Controller centering sign:
+
+```text
+center_error_px < 0: candidate left of image center -> angular.z positive
+center_error_px > 0: candidate right of image center -> angular.z negative
+centered or within deadband -> angular.z zero
+```
+
+Do not enable physical centering motion until a live SUT dry-run confirms fresh, matching-frame undecoded candidate behavior.
