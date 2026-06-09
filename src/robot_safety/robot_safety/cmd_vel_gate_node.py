@@ -22,6 +22,7 @@ class CmdVelSafetyGateNode(Node):
         self.declare_parameter("safety_timeout_sec", 1.0)
         self.declare_parameter("allow_rotation_in_warning", True)
         self.declare_parameter("log_every_n_commands", 10)
+        self.declare_parameter("allow_real_cmd_vel_topic", False)
 
         self.safety_status_topic = str(self.get_parameter("safety_status_topic").value)
         self.proposed_cmd_vel_topic = str(self.get_parameter("proposed_cmd_vel_topic").value)
@@ -31,6 +32,13 @@ class CmdVelSafetyGateNode(Node):
         self.safety_timeout_sec = max(0.1, float(self.get_parameter("safety_timeout_sec").value))
         self.allow_rotation_in_warning = _param_bool(self.get_parameter("allow_rotation_in_warning").value)
         self.log_every_n_commands = int(self.get_parameter("log_every_n_commands").value)
+        self.allow_real_cmd_vel_topic = _param_bool(self.get_parameter("allow_real_cmd_vel_topic").value)
+
+        if self.safe_cmd_vel_topic == "/cmd_vel" and not self.allow_real_cmd_vel_topic:
+            raise RuntimeError(
+                "cmd_vel_safety_gate_node refuses to publish to /cmd_vel unless "
+                "allow_real_cmd_vel_topic:=true is explicitly set"
+            )
 
         self.latest_safety: dict[str, Any] | None = None
         self.latest_safety_received_ns: int | None = None
@@ -46,7 +54,8 @@ class CmdVelSafetyGateNode(Node):
         self.get_logger().info(
             "CmdVel safety gate started: "
             f"safety_status_topic={self.safety_status_topic}, proposed_cmd_vel_topic={self.proposed_cmd_vel_topic}, "
-            f"safe_cmd_vel_topic={self.safe_cmd_vel_topic}, allow_rotation_in_warning={self.allow_rotation_in_warning}"
+            f"safe_cmd_vel_topic={self.safe_cmd_vel_topic}, allow_rotation_in_warning={self.allow_rotation_in_warning}, "
+            f"allow_real_cmd_vel_topic={self.allow_real_cmd_vel_topic}"
         )
 
     def safety_callback(self, msg: String) -> None:

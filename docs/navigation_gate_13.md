@@ -288,3 +288,232 @@ max speeds remain low
 ```
 
 Undecoded marker physical approach must remain disabled. Undecoded center-only physical rotation should be tested separately before any forward motion toward unknown markers.
+
+# Navigation Gate 13B: Supervised Physical Tag Visual-Servo Micro-Approach
+
+Status: PREPARED, not yet physically executed in this commit.
+
+Gate 13B is the first physical tag visual-servo micro-approach. It is limited to one visible decoded target tag and remains supervised, time-boxed, and low speed.
+
+Gate 13B does not implement ordered-wall route movement. It does not use depth, does not change detector/model files, and does not run OpenCV, DeepTag, or DeepArUco++ for navigation.
+
+## Required Topology
+
+```text
+Pi RGB camera -> /camera/color/image_raw
+Laptop SUT-ArUcoNet v1 CUDA detector -> /sut_aruconet/detections
+Pi room_tag_navigator -> /room_navigation/status
+Pi tag_approach_controller -> /gate13b/cmd_vel_proposed
+Pi cmd_vel_safety_gate_node -> /cmd_vel
+Create 3 motion_control subscribes /cmd_vel
+```
+
+Only `cmd_vel_safety_gate_node` may publish real `/cmd_vel`.
+
+The `tag_approach_controller` must publish only to `/gate13b/cmd_vel_proposed`.
+
+`room_motion_controller` must not run.
+
+## Safety Interlocks
+
+Gate 13B adds two explicit real-motion interlocks:
+
+```text
+cmd_vel_safety_gate_node refuses /cmd_vel unless allow_real_cmd_vel_topic=true
+tag_approach_controller requires /room_navigation/status dry_run=false in the Gate 13B launch
+```
+
+The physical launch sets:
+
+```text
+room_tag_navigator dry_run=false
+tag_approach_controller require_status_dry_run_false=true
+tag_approach_controller allow_real_cmd_vel_topic=false
+cmd_vel_safety_gate_node safe_cmd_vel_topic=/cmd_vel
+cmd_vel_safety_gate_node allow_real_cmd_vel_topic=true
+```
+
+This means real `/cmd_vel` can only come from the safety gate, and only after the navigator has intentionally left dry-run mode.
+
+## Physical Parameters
+
+User-selected Gate 13B limits:
+
+```text
+max_linear_speed=0.05 m/s
+max_angular_speed=0.15 rad/s
+center_deadband_px=35
+stop_area_ratio=0.0065
+stop_distance_m=0.35
+status_timeout_sec=0.5
+allow_undecoded_approach=false
+```
+
+Undecoded candidates remain center-only and cannot cause forward motion.
+
+## Important Target-Candidate Mode
+
+For this micro-approach gate, the navigator is launched with:
+
+```text
+navigator_stable_frames=999
+```
+
+That keeps a visible target tag as `route_role=target_candidate` while the visual-servo controller performs centering/approach and stops using `stop_area_ratio` or `stop_distance_m`.
+
+This is intentional for Gate 13B. Full ordered-wall route movement and final target-arrival semantics are deferred.
+
+## Preflight
+
+Do not start Gate 13B motion until the operator confirms:
+
+```text
+Robot on floor
+Robot undocked
+Clear area
+Power cutoff immediately accessible
+One operator watching continuously
+Target tag visible
+```
+
+Pi host:
+
+```bash
+vcgencmd get_throttled
+vcgencmd measure_temp
+```
+
+Pi container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate13a_pi_usb_wifi.xml
+ros2 daemon stop
+
+ros2 node list --no-daemon | grep -E 'room_motion_controller|room_tag_navigator|tag_approach_controller|cmd_vel_safety_gate|opencv|deeptag|deeparuco' || true
+ros2 topic info -v /cmd_vel
+ros2 topic echo --once /robot_safety/status std_msgs/msg/String
+ros2 topic hz /camera/color/image_raw
+ros2 topic list --no-daemon | grep -E '/camera/(depth|ir)|points' || true
+```
+
+Expected before starting Gate 13B:
+
+```text
+/cmd_vel Publisher count: 0
+/cmd_vel Subscription count: 1 from /motion_control
+no room_motion_controller
+no OpenCV/DeepTag/DeepArUco++ detector nodes
+no depth/IR/pointcloud topics
+throttled=0x0
+/robot_safety/status safety_state=clear
+```
+
+Stop if `/robot_safety/status` is not clear, unless the blocked reason is fully understood and the gate is kept in observation-only mode.
+
+## Start Physical Gate
+
+Pi container:
+
+```bash
+ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
+  target_tag_id:=826 \
+  max_linear_speed:=0.05 \
+  max_angular_speed:=0.15 \
+  center_deadband_px:=35.0 \
+  stop_area_ratio:=0.0065 \
+  stop_distance_m:=0.35 \
+  status_timeout_sec:=0.5 \
+  safety_timeout_sec:=0.5 \
+  allow_undecoded_approach:=false \
+  allow_rotation_in_warning:=false \
+  log_every_n_commands:=1
+```
+
+Immediately verify:
+
+```bash
+ros2 topic info -v /cmd_vel
+ros2 node list --no-daemon
+```
+
+Expected during Gate 13B:
+
+```text
+/cmd_vel Publisher count: 1
+/cmd_vel publisher node: cmd_vel_safety_gate_node
+/cmd_vel subscriber node: motion_control
+room_motion_controller absent
+```
+
+## Evidence Recorder
+
+Run in WSL during each short scenario:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate13a_laptop_wifi.xml
+
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/navigation_gate13b_physical_recorder.py \
+  --duration-sec 8 \
+  --output-dir experiments/navigation_gate_13/physical_tag_approach_micro/<scenario_name>
+```
+
+Suggested scenario names:
+
+```text
+target_left
+target_right
+target_center_far
+target_center_near
+target_hidden_stale_stop
+safety_blocked_or_stale
+```
+
+## Stop Procedure
+
+After every scenario:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Then stop the Gate 13B launch if needed and confirm:
+
+```bash
+ros2 topic info -v /cmd_vel
+vcgencmd get_throttled
+```
+
+Expected after cleanup:
+
+```text
+/cmd_vel Publisher count: 0
+throttled=0x0
+```
+
+## Acceptance
+
+Gate 13B passes only if:
+
+```text
+exactly one real /cmd_vel publisher exists during the gate, cmd_vel_safety_gate_node
+off-center target produces physical rotation toward center
+centered far target produces slow forward motion
+centered near target stops
+hidden/stale detections stop
+safety blocked/stale produces zero real /cmd_vel
+Pi power remains throttled=0x0
+detector/model files are unchanged
+evidence is saved and committed
+```

@@ -3092,3 +3092,117 @@ current == target -> stop/success
 unknown tag -> do not count as route progress
 target not in list -> preflight failure
 ```
+
+## 20. Navigation Gate 13B Physical Tag Approach Micro-Test
+
+Gate 13B is supervised physical motion. Do not start until the operator confirms:
+
+```text
+Robot on floor
+Robot undocked
+Clear area
+Power cutoff immediately accessible
+Target tag visible
+Operator watching continuously
+```
+
+Gate 13B uses:
+
+```text
+max_linear_speed=0.05
+max_angular_speed=0.15
+stop_area_ratio=0.0065
+allow_undecoded_approach=false
+```
+
+Build after pulling:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+colcon build --symlink-install --packages-select robot_safety room_navigation
+source /workspaces/ObjRecInROS/install/setup.bash
+```
+
+Preflight in the Pi container:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate13a_pi_usb_wifi.xml
+ros2 daemon stop
+
+ros2 node list --no-daemon | grep -E 'room_motion_controller|room_tag_navigator|tag_approach_controller|cmd_vel_safety_gate|opencv|deeptag|deeparuco' || true
+ros2 topic info -v /cmd_vel
+ros2 topic echo --once /robot_safety/status std_msgs/msg/String
+ros2 topic hz /camera/color/image_raw
+ros2 topic list --no-daemon | grep -E '/camera/(depth|ir)|points' || true
+```
+
+Expected:
+
+```text
+/cmd_vel Publisher count: 0 before launch
+/cmd_vel Subscription count: 1 from /motion_control
+/robot_safety/status safety_state=clear
+no depth/IR/pointcloud topics
+```
+
+Start the physical gate:
+
+```bash
+ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
+  target_tag_id:=826 \
+  max_linear_speed:=0.05 \
+  max_angular_speed:=0.15 \
+  center_deadband_px:=35.0 \
+  stop_area_ratio:=0.0065 \
+  stop_distance_m:=0.35 \
+  status_timeout_sec:=0.5 \
+  safety_timeout_sec:=0.5 \
+  allow_undecoded_approach:=false \
+  allow_rotation_in_warning:=false \
+  log_every_n_commands:=1
+```
+
+During the gate:
+
+```bash
+ros2 topic info -v /cmd_vel
+```
+
+Expected:
+
+```text
+/cmd_vel Publisher count: 1
+publisher node: cmd_vel_safety_gate_node
+subscriber node: motion_control
+```
+
+Record each short scenario from WSL:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate13a_laptop_wifi.xml
+
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/navigation_gate13b_physical_recorder.py \
+  --duration-sec 8 \
+  --output-dir experiments/navigation_gate_13/physical_tag_approach_micro/target_center_far
+```
+
+Stop between scenarios:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Stop the gate immediately if the robot moves unexpectedly, detections go stale, Wi-Fi drops, safety becomes blocked/stale, or `/cmd_vel` has any publisher other than `cmd_vel_safety_gate_node`.

@@ -44,6 +44,7 @@ class TagApproachControllerNode(Node):
         self.declare_parameter("stop_area_ratio", 0.0065, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("stop_distance_m", 0.35, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("allow_undecoded_approach", False, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("require_status_dry_run_false", False, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("status_timeout_sec", 1.5, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("publish_period_sec", 0.1, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_commands", 10, ParameterDescriptor(dynamic_typing=True))
@@ -59,6 +60,7 @@ class TagApproachControllerNode(Node):
         self.stop_area_ratio = max(0.0, _param_float(self.get_parameter("stop_area_ratio").value))
         self.stop_distance_m = max(0.0, _param_float(self.get_parameter("stop_distance_m").value))
         self.allow_undecoded_approach = _param_bool(self.get_parameter("allow_undecoded_approach").value)
+        self.require_status_dry_run_false = _param_bool(self.get_parameter("require_status_dry_run_false").value)
         self.status_timeout_sec = max(0.0, _param_float(self.get_parameter("status_timeout_sec").value))
         self.publish_period_sec = max(0.05, _param_float(self.get_parameter("publish_period_sec").value))
         self.log_every_n_commands = _param_int(self.get_parameter("log_every_n_commands").value)
@@ -87,6 +89,7 @@ class TagApproachControllerNode(Node):
             f"max_linear_speed={self.max_linear_speed}, stop_area_ratio={self.stop_area_ratio}, "
             f"stop_distance_m={self.stop_distance_m}, "
             f"allow_undecoded_approach={self.allow_undecoded_approach}, "
+            f"require_status_dry_run_false={self.require_status_dry_run_false}, "
             f"status_timeout_sec={self.status_timeout_sec}"
         )
 
@@ -125,6 +128,8 @@ class TagApproachControllerNode(Node):
             return _decision(0.0, 0.0, "stop", "no_status", False, False, False, status_age_sec)
         if status_age_sec is None or status_age_sec > self.status_timeout_sec:
             return _decision(0.0, 0.0, "stop", "status_timeout", False, False, False, status_age_sec)
+        if self.require_status_dry_run_false and status.get("dry_run") is not False:
+            return _decision(0.0, 0.0, "stop", "status_dry_run_not_false", False, self._is_close(status), False, status_age_sec)
 
         state = str(status.get("state", "unknown"))
         route_role = str(status.get("route_role", "none"))
@@ -191,6 +196,8 @@ class TagApproachControllerNode(Node):
             "area_ratio": source_status.get("area_ratio"),
             "pose_distance_m": source_status.get("pose_distance_m"),
             "allow_undecoded_approach": self.allow_undecoded_approach,
+            "require_status_dry_run_false": self.require_status_dry_run_false,
+            "status_dry_run": source_status.get("dry_run"),
             "cmd_vel_topic": self.cmd_vel_topic,
             "linear_x": float(twist.linear.x),
             "angular_z": float(twist.angular.z),
