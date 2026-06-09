@@ -1,0 +1,2 @@
+{"accepted": true, "duration_sec": 5.575628843998857, "name": "undock", "phase": "undock", "result": {"is_docked": false}, "status": 4, "status_label": "STATUS_SUCCEEDED", "succeeded": true}
+{"accepted": true, "duration_sec": 21.19885310599966, "name": "dock", "phase": "final_dock", "result": {"is_docked": true}, "status": 4, "status_label": "STATUS_SUCCEEDED", "succeeded": true}

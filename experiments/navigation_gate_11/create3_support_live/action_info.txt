@@ -1,0 +1,28 @@
+Action interfaces observed during Gate 11A:
+
+/led_animation
+Action clients: 0
+Action servers: 1
+    /ui_mgr
+
+/undock
+Action clients: 0
+Action servers: 1
+    /motion_control
+
+/dock
+Action clients: 0
+Action servers: 1
+    /motion_control
+
+Standalone final action results:
+
+/undock
+accepted: true
+status: STATUS_SUCCEEDED
+result.is_docked: false
+
+/dock
+accepted: true
+status: STATUS_SUCCEEDED
+result.is_docked: true

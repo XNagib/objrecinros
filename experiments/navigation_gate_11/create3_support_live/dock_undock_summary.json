@@ -1,0 +1,121 @@
+{
+  "action_results": [
+    {
+      "accepted": true,
+      "duration_sec": 5.575628843998857,
+      "name": "undock",
+      "phase": "undock",
+      "result": {
+        "is_docked": false
+      },
+      "status": 4,
+      "status_label": "STATUS_SUCCEEDED",
+      "succeeded": true
+    },
+    {
+      "accepted": true,
+      "duration_sec": 21.19885310599966,
+      "name": "dock",
+      "phase": "final_dock",
+      "result": {
+        "is_docked": true
+      },
+      "status": 4,
+      "status_label": "STATUS_SUCCEEDED",
+      "succeeded": true
+    }
+  ],
+  "actions_ready": true,
+  "cmd_vel_publishers_before": 0,
+  "dock_status_after_dock": {
+    "message": {
+      "dock_visible": false,
+      "header": {
+        "frame_id": "",
+        "stamp": {
+          "nanosec": 683425030,
+          "sec": 1781006839
+        }
+      },
+      "is_docked": true
+    },
+    "received_monotonic": 9327.041517842
+  },
+  "dock_status_after_initial_dock": null,
+  "dock_status_after_undock": {
+    "message": {
+      "dock_visible": false,
+      "header": {
+        "frame_id": "",
+        "stamp": {
+          "nanosec": 683514938,
+          "sec": 1781006818
+        }
+      },
+      "is_docked": false
+    },
+    "received_monotonic": 9306.041266125
+  },
+  "dock_status_before": {
+    "message": {
+      "dock_visible": false,
+      "header": {
+        "frame_id": "",
+        "stamp": {
+          "nanosec": 683417685,
+          "sec": 1781006800
+        }
+      },
+      "is_docked": true
+    },
+    "received_monotonic": 9288.041030303
+  },
+  "sequence": [
+    "undock",
+    "final_dock"
+  ],
+  "start_is_docked": true,
+  "status": "PASS",
+  "status_checks": [
+    {
+      "dock_status": {
+        "message": {
+          "dock_visible": false,
+          "header": {
+            "frame_id": "",
+            "stamp": {
+              "nanosec": 683514938,
+              "sec": 1781006818
+            }
+          },
+          "is_docked": false
+        },
+        "received_monotonic": 9306.041266125
+      },
+      "expected_is_docked": false,
+      "observed_is_docked": false,
+      "passed": true,
+      "phase": "after_undock"
+    },
+    {
+      "dock_status": {
+        "message": {
+          "dock_visible": false,
+          "header": {
+            "frame_id": "",
+            "stamp": {
+              "nanosec": 683425030,
+              "sec": 1781006839
+            }
+          },
+          "is_docked": true
+        },
+        "received_monotonic": 9327.041517842
+      },
+      "expected_is_docked": true,
+      "observed_is_docked": true,
+      "passed": true,
+      "phase": "after_dock"
+    }
+  ]
+}

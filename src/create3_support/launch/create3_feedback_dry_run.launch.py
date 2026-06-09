@@ -14,6 +14,8 @@ def generate_launch_description():
         DeclareLaunchArgument("event_cooldown_sec", default_value="2.0"),
         DeclareLaunchArgument("dry_run", default_value="true"),
         DeclareLaunchArgument("log_every_n_events", default_value="1"),
+        DeclareLaunchArgument("release_lightring_on_shutdown", default_value="true"),
+        DeclareLaunchArgument("auto_release_lightring_sec", default_value="1.0"),
         Node(
             package="create3_support",
             executable="create3_feedback_node",
@@ -28,6 +30,8 @@ def generate_launch_description():
                 "event_cooldown_sec": LaunchConfiguration("event_cooldown_sec"),
                 "dry_run": LaunchConfiguration("dry_run"),
                 "log_every_n_events": LaunchConfiguration("log_every_n_events"),
+                "release_lightring_on_shutdown": LaunchConfiguration("release_lightring_on_shutdown"),
+                "auto_release_lightring_sec": LaunchConfiguration("auto_release_lightring_sec"),
             }],
         ),
     ])

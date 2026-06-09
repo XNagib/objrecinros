@@ -33,6 +33,7 @@ class FeedbackCue:
 CUES: dict[str, FeedbackCue] = {
     "searching": FeedbackCue("searching", "neutral search light", (24, 32, 64), (), 0),
     "non_target": FeedbackCue("non_target", "amber non-target cue", (255, 128, 0), (440,), 120),
+    "target_candidate": FeedbackCue("target_candidate", "cyan target candidate cue", (0, 255, 255), (659,), 100),
     "target_found": FeedbackCue("target_found", "green success cue", (0, 255, 0), (784, 1047), 120),
     "stale_or_stop": FeedbackCue("stale_or_stop", "red/neutral warning cue", (96, 0, 0), (220,), 160),
     "waypoint": FeedbackCue("waypoint", "blue waypoint cue", (0, 96, 255), (523,), 120),
@@ -51,6 +52,8 @@ class Create3FeedbackNode(Node):
         self.declare_parameter("event_cooldown_sec", 2.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("dry_run", True, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_events", 1, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("release_lightring_on_shutdown", True, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("auto_release_lightring_sec", 1.0, ParameterDescriptor(dynamic_typing=True))
 
         self.status_topic = str(self.get_parameter("status_topic").value)
         self.cmd_audio_topic = str(self.get_parameter("cmd_audio_topic").value)
@@ -60,13 +63,17 @@ class Create3FeedbackNode(Node):
         self.event_cooldown_sec = max(0.0, _param_float(self.get_parameter("event_cooldown_sec").value))
         self.dry_run = _param_bool(self.get_parameter("dry_run").value)
         self.log_every_n_events = _param_int(self.get_parameter("log_every_n_events").value)
+        self.release_lightring_on_shutdown = _param_bool(self.get_parameter("release_lightring_on_shutdown").value)
+        self.auto_release_lightring_sec = max(0.0, _param_float(self.get_parameter("auto_release_lightring_sec").value))
 
         self.last_event: str | None = None
         self.last_event_ns: int | None = None
+        self.last_lightring_override_ns: int | None = None
         self.event_count = 0
         self.dry_run_event_count = 0
         self.audio_publish_count = 0
         self.lightring_publish_count = 0
+        self.lightring_release_count = 0
         self.event_history: list[dict[str, Any]] = []
 
         self.audio_pub = None
@@ -77,13 +84,16 @@ class Create3FeedbackNode(Node):
             self._create_optional_publishers()
 
         self.status_sub = self.create_subscription(String, self.status_topic, self.status_callback, 10)
+        self.release_timer = self.create_timer(0.25, self._release_timer_callback)
 
         self.get_logger().info(
             "Create 3 feedback node started: "
             f"status_topic={self.status_topic}, cmd_audio_topic={self.cmd_audio_topic}, "
             f"cmd_lightring_topic={self.cmd_lightring_topic}, enable_audio={self.enable_audio}, "
             f"enable_lightring={self.enable_lightring}, event_cooldown_sec={self.event_cooldown_sec}, "
-            f"dry_run={self.dry_run}, irobot_create_msgs_available={_create_msgs_available()}"
+            f"dry_run={self.dry_run}, release_lightring_on_shutdown={self.release_lightring_on_shutdown}, "
+            f"auto_release_lightring_sec={self.auto_release_lightring_sec}, "
+            f"irobot_create_msgs_available={_create_msgs_available()}"
         )
 
     def status_callback(self, msg: String) -> None:
@@ -118,6 +128,7 @@ class Create3FeedbackNode(Node):
         if self.enable_lightring and self.lightring_pub is not None and cue.color_rgb is not None:
             self.lightring_pub.publish(_lightring_msg(cue.color_rgb))
             self.lightring_publish_count += 1
+            self.last_lightring_override_ns = now_ns
             published.append("lightring")
         if self.enable_audio and self.audio_pub is not None and cue.notes_hz:
             self.audio_pub.publish(_audio_msg(cue.notes_hz, cue.note_duration_ms))
@@ -158,6 +169,8 @@ class Create3FeedbackNode(Node):
 
         if state == "target_found" or route_role == "target":
             return "target_found"
+        if route_role == "target_candidate" or state == "target_candidate":
+            return "target_candidate"
         if route_role == "waypoint":
             return "waypoint"
         if route_role == "non_target" or (state == "tag_visible" and status.get("is_target") is False):
@@ -185,6 +198,22 @@ class Create3FeedbackNode(Node):
             f"enable_audio={self.enable_audio}, enable_lightring={self.enable_lightring}"
         )
 
+    def _release_timer_callback(self) -> None:
+        if self.last_lightring_override_ns is None or self.auto_release_lightring_sec <= 0.0:
+            return
+        elapsed_sec = (self.get_clock().now().nanoseconds - self.last_lightring_override_ns) / 1_000_000_000.0
+        if elapsed_sec >= self.auto_release_lightring_sec:
+            self.release_lightring("auto_release")
+
+    def release_lightring(self, reason: str = "manual") -> bool:
+        if self.dry_run or not self.enable_lightring or self.lightring_pub is None:
+            return False
+        self.lightring_pub.publish(_lightring_release_msg())
+        self.lightring_release_count += 1
+        self.last_lightring_override_ns = None
+        self.get_logger().info(f"Create 3 feedback: lightring released, reason={reason}")
+        return True
+
 
 def _create_msgs_available() -> bool:
     return AudioNote is not None and AudioNoteVector is not None and LedColor is not None and LightringLeds is not None
@@ -195,6 +224,13 @@ def _lightring_msg(color_rgb: tuple[int, int, int]):
     msg = LightringLeds()
     msg.override_system = True
     msg.leds = [LedColor(red=red, green=green, blue=blue) for _ in range(6)]
+    return msg
+
+
+def _lightring_release_msg():
+    msg = LightringLeds()
+    msg.override_system = False
+    msg.leds = [LedColor(red=0, green=0, blue=0) for _ in range(6)]
     return msg
 
 
@@ -228,6 +264,10 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        if node.release_lightring_on_shutdown:
+            with suppress(KeyboardInterrupt, Exception):
+                node.release_lightring("shutdown")
+                rclpy.spin_once(node, timeout_sec=0.1)
         with suppress(KeyboardInterrupt, Exception):
             node.destroy_node()
         with suppress(KeyboardInterrupt, Exception):

@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "gate": "Navigation Gate 11A",
+  "date": "2026-06-09",
+  "scope": "Create 3 support validation only: feedback plus standalone dock/undock",
+  "safety": {
+    "room_navigation_motion_run": false,
+    "detector_model_files_changed": false,
+    "cmd_vel_publishers_before_feedback": 0,
+    "cmd_vel_publishers_before_dock_undock": 0,
+    "cmd_vel_publishers_after_dock_undock": 0
+  },
+  "runtime": {
+    "pi_runtime_rebuilt": true,
+    "reason": "active Pi container initially lacked irobot_create_msgs",
+    "irobot_create_msgs_available": true
+  },
+  "feedback": {
+    "status": "PASS",
+    "audio_publish_count": 4,
+    "lightring_publish_count": 5,
+    "lightring_release_count": 6,
+    "target_candidate_distinct_from_non_target": true
+  },
+  "dock_undock": {
+    "status": "PASS",
+    "start_is_docked": true,
+    "undock_action_status": "STATUS_SUCCEEDED",
+    "dock_action_status": "STATUS_SUCCEEDED",
+    "dock_status_before_is_docked": true,
+    "dock_status_after_undock_is_docked": false,
+    "dock_status_after_dock_is_docked": true
+  },
+  "battery": {
+    "before_dock_undock_percentage": 0.73,
+    "before_dock_undock_voltage": 15.728,
+    "after_dock_undock_percentage": 0.73,
+    "after_dock_undock_voltage": 15.66
+  },
+  "pi_power": {
+    "before_feedback_throttled": "throttled=0x0",
+    "after_feedback_throttled": "throttled=0x0",
+    "before_dock_undock_throttled": "throttled=0x0",
+    "after_dock_undock_throttled": "throttled=0x0",
+    "before_dock_undock_temp_c": 62.6,
+    "after_dock_undock_temp_c": 62.6
+  },
+  "notes": [
+    "The first dock/undock attempt docked successfully but rejected undock; the runner was tightened to use BEST_EFFORT dock_status QoS and a post-dock settle delay.",
+    "The final run started docked, undocked successfully, verified is_docked=false, then docked successfully and verified is_docked=true.",
+    "No room-navigation controller was run in this gate."
+  ]
+}

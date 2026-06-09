@@ -38,6 +38,17 @@ SCENARIOS = [
         "expected_event": "non_target",
     },
     {
+        "name": "target_candidate",
+        "status": {
+            "state": "tag_visible",
+            "proposed_action": "stop",
+            "route_role": "target_candidate",
+            "is_target": True,
+            "dry_run": True,
+        },
+        "expected_event": "target_candidate",
+    },
+    {
         "name": "target_found",
         "status": {"state": "target_found", "proposed_action": "stop", "route_role": "target", "dry_run": True},
         "expected_event": "target_found",

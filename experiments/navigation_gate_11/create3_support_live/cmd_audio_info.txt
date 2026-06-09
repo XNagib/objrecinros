@@ -1,0 +1,20 @@
+Type: irobot_create_msgs/msg/AudioNoteVector
+
+Publisher count: 0
+
+Subscription count: 1
+
+Node name: ui_mgr
+Node namespace: /
+Topic type: irobot_create_msgs/msg/AudioNoteVector
+Topic type hash: RIHS01_f681987214d5674313be647647b5aff264c0474fde60121baedcb1253a3f9e04
+Endpoint type: SUBSCRIPTION
+GID: 01.10.8b.ce.9d.48.df.55.08.c3.73.b9.00.00.be.04
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

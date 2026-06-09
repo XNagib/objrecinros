@@ -954,3 +954,58 @@ detector tensor SHA256:
 corner_refiner.pt SHA256:
   8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933
 ```
+
+## 15. Navigation Gate 11A Create 3 Support Setup
+
+Gate 11A real feedback requires `irobot_create_msgs` inside the active Pi runtime container. If Python import fails in the container:
+
+```bash
+python3 - <<'PY'
+from irobot_create_msgs.msg import AudioNoteVector, LightringLeds, DockStatus
+from irobot_create_msgs.action import Dock, Undock
+print("irobot_create_msgs OK")
+PY
+```
+
+rebuild the Pi runtime image:
+
+```bash
+cd ~/objrecinros
+docker compose --profile pi build pi-runtime
+docker compose --profile pi up -d pi-runtime
+```
+
+Then rebuild the support package in the new container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select create3_support
+source install/setup.bash
+ros2 pkg executables create3_support
+```
+
+Expected executable:
+
+```text
+create3_support create3_feedback_node
+```
+
+Gate 11A adds these reusable support scripts:
+
+```text
+scripts/navigation_gate11_feedback_live.py
+scripts/navigation_gate11_dock_undock.py
+```
+
+The feedback node supports these safety parameters:
+
+```text
+dry_run:=true by default
+enable_audio:=false by default
+enable_lightring:=false by default
+release_lightring_on_shutdown:=true
+auto_release_lightring_sec:=1.0
+```
+
+The `target_candidate` cue is distinct from `non_target`. The lightring release/reset publishes `override_system=False` after a real feedback cue so the Create 3 system can resume normal lightring control.

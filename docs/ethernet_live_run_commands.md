@@ -2489,3 +2489,138 @@ Publisher count: 0
 Subscription count: 1
 Node name: motion_control
 ```
+
+## 16. Navigation Gate 11A Create 3 Support Validation
+
+Gate 11A validates Create 3 support features only:
+
+```text
+real audio/light feedback
+standalone dock/undock near the base
+no detector/model changes
+no room-navigation /cmd_vel motion
+```
+
+Pi/Create 3 USB-C DDS setup inside the Pi container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+cat > /tmp/cyclonedds_create3_usb.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.186.3"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml
+ros2 daemon stop
+sleep 5
+```
+
+Preflight:
+
+```bash
+mkdir -p experiments/navigation_gate_11/create3_support_live
+
+python3 - <<'PY' | tee experiments/navigation_gate_11/create3_support_live/irobot_create_msgs_import.txt
+from irobot_create_msgs.msg import AudioNoteVector, LightringLeds, DockStatus
+from irobot_create_msgs.action import Dock, Undock
+print("irobot_create_msgs OK")
+PY
+
+ros2 topic list -t | tee experiments/navigation_gate_11/create3_support_live/topic_list.txt
+ros2 action list -t | tee experiments/navigation_gate_11/create3_support_live/action_list.txt
+ros2 topic info -v /cmd_audio | tee experiments/navigation_gate_11/create3_support_live/cmd_audio_info.txt
+ros2 topic info -v /cmd_lightring | tee experiments/navigation_gate_11/create3_support_live/cmd_lightring_info.txt
+ros2 action info /led_animation | tee experiments/navigation_gate_11/create3_support_live/led_animation_info.txt
+ros2 action info /undock | tee experiments/navigation_gate_11/create3_support_live/undock_info.txt
+ros2 action info /dock | tee experiments/navigation_gate_11/create3_support_live/dock_info.txt
+ros2 topic info -v /cmd_vel | tee experiments/navigation_gate_11/create3_support_live/cmd_vel_info_before.txt
+ros2 topic echo --once /dock_status | tee experiments/navigation_gate_11/create3_support_live/dock_status_before.txt
+ros2 topic echo --once /battery_state | tee experiments/navigation_gate_11/create3_support_live/battery_state_before.txt
+```
+
+Expected `/cmd_vel` preflight:
+
+```text
+Publisher count: 0
+Subscription count: 1
+Node name: motion_control
+```
+
+Stationary real feedback test:
+
+```bash
+python3 scripts/navigation_gate11_feedback_live.py \
+  --output-dir experiments/navigation_gate_11/create3_support_live \
+  --enable-audio \
+  --enable-lightring \
+  --event-cooldown-sec 0.0 \
+  --auto-release-lightring-sec 0.8
+```
+
+Expected feedback summary:
+
+```text
+status: PASS
+cmd_vel_publishers: 0
+create_msgs_available: true
+target_candidate observed as target_candidate, not non_target
+lightring_release_count > 0
+```
+
+Standalone dock/undock test near the base:
+
+```bash
+python3 scripts/navigation_gate11_dock_undock.py \
+  --output-dir experiments/navigation_gate_11/create3_support_live \
+  --execute \
+  --action-timeout-sec 180 \
+  --status-timeout-sec 30 \
+  --post-dock-settle-sec 10 \
+  --post-undock-settle-sec 3
+```
+
+Run dock/undock only when:
+
+```text
+robot is on the floor near the dock
+dock area is clear
+power cutoff is immediately accessible
+operator is continuously supervising
+no room navigation controller is publishing /cmd_vel
+```
+
+Gate 11A observed final result:
+
+```text
+Pi runtime was rebuilt because the active container lacked irobot_create_msgs.
+irobot_create_msgs import: PASS after rebuild.
+Create 3 support topics/actions: visible.
+/cmd_vel publisher count before support tests: 0.
+Stationary feedback script: PASS.
+Lightring release/reset messages: published.
+Dock/undock: PASS near the base.
+Start dock status: is_docked=true.
+/undock: STATUS_SUCCEEDED, after undock is_docked=false.
+/dock: STATUS_SUCCEEDED, after dock is_docked=true.
+/cmd_vel publisher count after dock/undock: 0.
+Pi throttling before/after dock/undock: throttled=0x0.
+```
