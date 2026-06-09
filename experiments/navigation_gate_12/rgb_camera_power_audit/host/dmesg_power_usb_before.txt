@@ -1,0 +1,35 @@
+[    2.649741] mmc0: cannot verify signal voltage switch
+[    2.761509] mmc1: cannot verify signal voltage switch
+[    3.830955] usb 3-1.1: Product: ORBBEC Depth Sensor
+[    3.830958] usb 3-1.1: Manufacturer: Orbbec(R)
+[    4.103519] usb 3-1.2: Product: Astra Pro HD Camera
+[    4.108414] usb 3-1.2: Manufacturer: Astra Pro HD Camera
+[    6.756187] usb 3-1.1: USB disconnect, device number 3
+[    6.757025] usb 3-1.2: USB disconnect, device number 4
+[    6.773168] videodev: Linux video capture interface: v2.00
+[    6.912728] usbcore: registered new interface driver uvcvideo
+[    6.920111] pispbe 1000880000.pisp_be: input device node registered as /dev/video20
+[    6.920167] pispbe 1000880000.pisp_be: tdn_input device node registered as /dev/video21
+[    6.920206] pispbe 1000880000.pisp_be: stitch_input device node registered as /dev/video22
+[    6.923493] pispbe 1000880000.pisp_be: hog_output device node registered as /dev/video23
+[    6.924373] pispbe 1000880000.pisp_be: output0 device node registered as /dev/video24
+[    6.927592] pispbe 1000880000.pisp_be: output1 device node registered as /dev/video25
+[    6.927689] pispbe 1000880000.pisp_be: tdn_output device node registered as /dev/video26
+[    6.927760] pispbe 1000880000.pisp_be: stitch_output device node registered as /dev/video27
+[    6.927817] pispbe 1000880000.pisp_be: config device node registered as /dev/video28
+[    6.928200] pispbe 1000880000.pisp_be: input device node registered as /dev/video29
+[    6.928252] pispbe 1000880000.pisp_be: tdn_input device node registered as /dev/video30
+[    6.928330] pispbe 1000880000.pisp_be: stitch_input device node registered as /dev/video31
+[    6.931890] pispbe 1000880000.pisp_be: hog_output device node registered as /dev/video32
+[    6.935412] pispbe 1000880000.pisp_be: output0 device node registered as /dev/video33
+[    6.935530] pispbe 1000880000.pisp_be: output1 device node registered as /dev/video34
+[    6.937230] pispbe 1000880000.pisp_be: tdn_output device node registered as /dev/video35
+[    6.937344] rpivid 1000800000.codec: Device registered as /dev/video19
+[    6.937431] pispbe 1000880000.pisp_be: stitch_output device node registered as /dev/video36
+[    6.937485] pispbe 1000880000.pisp_be: config device node registered as /dev/video37
+[    7.076837] onboard-usb-hub 3-1: reset high-speed USB device number 2 using xhci-hcd
+[    7.714306] usb 3-1.1: Product: ORBBEC Depth Sensor
+[    7.714309] usb 3-1.1: Manufacturer: Orbbec(R)
+[    8.655892] usb 3-1.2: Product: Astra Pro HD Camera
+[    8.655895] usb 3-1.2: Manufacturer: Astra Pro HD Camera
+[    8.698672] usb 3-1.2: Found UVC 1.00 device Astra Pro HD Camera (2bc5:0501)

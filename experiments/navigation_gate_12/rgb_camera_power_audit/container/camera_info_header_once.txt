@@ -1,0 +1,5 @@
+stamp:
+  sec: 1781011815
+  nanosec: 245505300
+frame_id: camera_color_optical_frame
+---

@@ -1,0 +1,91 @@
+{
+  "gate": "Navigation Gate 12B",
+  "title": "RGB-only camera power/load audit",
+  "status": "PASS_WITH_MINOR_FPS_CAVEAT",
+  "date_local": "2026-06-09",
+  "real_cmd_vel_used": false,
+  "physical_navigation_used": false,
+  "depth_processing_used": false,
+  "openni_used": false,
+  "camera_launch": {
+    "command": "ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0",
+    "node_list_during_camera": [
+      "/rgb_camera_node"
+    ],
+    "expected_rgb_topics_present": true,
+    "rgb_topics": [
+      "/camera/color/image_raw",
+      "/camera/color/camera_info"
+    ],
+    "depth_ir_pointcloud_topics_absent": true,
+    "absent_topics_checked": [
+      "/camera/depth/image_raw",
+      "/camera/depth/camera_info",
+      "/camera/depth/points",
+      "/camera/ir/image_raw",
+      "/camera/depth_registered/points"
+    ]
+  },
+  "camera_rate": {
+    "ros2_topic_hz_final_average_hz": 0.977,
+    "ros2_topic_hz_min_interval_sec": 0.874,
+    "ros2_topic_hz_max_interval_sec": 3.0,
+    "ros2_topic_hz_window": 90,
+    "interpretation": "RGB stream recovered and held near 1 Hz. One 3 s interval appeared early in the hz window; laptop detector logs still show 30-frame increments every about 30 s under load."
+  },
+  "laptop_sut_detector_load": {
+    "enabled": true,
+    "duration_sec": 180,
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "frames_logged": 150,
+    "frame_log_interval": 30,
+    "settings": {
+      "imgsz": 416,
+      "conf": 0.25,
+      "iou": 0.5,
+      "max_hamming": 0,
+      "dictionary": "4x4_1000",
+      "image_reliability": "reliable",
+      "image_queue_depth": 3
+    },
+    "note": "Detector was stopped by timeout after the load window; the resulting ExternalShutdownException is expected from the timeout stop."
+  },
+  "power": {
+    "vcgencmd_before": "throttled=0x0",
+    "vcgencmd_during": "throttled=0x0",
+    "vcgencmd_after": "throttled=0x0",
+    "pi_temp_before": "temp=64.2'C",
+    "pi_temp_during": "temp=66.4'C",
+    "pi_temp_after": "temp=63.1'C"
+  },
+  "usb": {
+    "orbbec_devices_visible": true,
+    "lsusb_summary": [
+      "2bc5:0403 Orbbec Astra Pro",
+      "2bc5:0501 Orbbec Astra Pro HD Camera"
+    ],
+    "rgb_uvc_driver": "uvcvideo",
+    "depth_device_driver": "none",
+    "new_usb_reset_or_disconnect_during_audit": false,
+    "dmesg_before_after_diff_empty": true
+  },
+  "process_audit": {
+    "host_openni_or_depth_processes": false,
+    "container_openni_or_depth_processes": false
+  },
+  "cmd_vel": {
+    "publisher_count": 0,
+    "subscription_count": 1,
+    "subscriber_node": "motion_control"
+  },
+  "acceptance": {
+    "rgb_stream_runs": true,
+    "no_depth_ir_pointcloud_topics": true,
+    "throttling_stayed_zero": true,
+    "no_new_usb_reset_or_camera_disconnect": true,
+    "no_real_cmd_vel": true,
+    "evidence_saved": true
+  },
+  "gate_13_recommendation": "Proceed to Gate 13 only with the same RGB-only launch, a fresh preflight confirming throttled=0x0, no real /cmd_vel publisher except the intended gated controller, and acceptance of the minor observed one-off FPS jitter."
+}

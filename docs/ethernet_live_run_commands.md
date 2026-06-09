@@ -2725,3 +2725,205 @@ stop_required: false
 /cmd_vel has only the intended publisher
 throttled=0x0
 ```
+
+## 18. Navigation Gate 12B RGB-Only Camera Power/Load Audit
+
+Gate 12B verifies RGB-only camera load before tag approach. It does not run depth processing, OpenNI, autonomous navigation, or real `/cmd_vel`.
+
+Before starting, stop stale safety/navigation nodes in the Pi container:
+
+```bash
+pkill -f robot_safety_monitor_node || true
+pkill -f cmd_vel_safety_gate_node || true
+pkill -f room_motion_controller || true
+pkill -f room_tag_navigator || true
+```
+
+On the Pi host, record power and USB state:
+
+```bash
+mkdir -p ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host
+vcgencmd get_throttled | tee ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host/vcgencmd_before.txt
+vcgencmd measure_temp | tee ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host/pi_temp_before.txt
+lsusb | tee ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host/lsusb_before.txt
+lsusb -t | tee ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host/lsusb_tree_before.txt
+ps -eo pid=,comm=,args= | awk 'tolower($2) !~ /awk|bash|grep|pgrep/ && tolower($0) ~ /niviewer|simpleread|openni|test_astra_depth|orbbec_openni/ {print}' \
+  | tee ~/objrecinros/experiments/navigation_gate_12/rgb_camera_power_audit/host/depth_processes_before.txt
+```
+
+Inside the Pi container, use the laptop-Pi Wi-Fi DDS config and start only the RGB camera:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+
+cat > /tmp/cyclonedds_gate12b_pi_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.1.103"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.1.103"/>
+        <Peer Address="192.168.1.196"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate12b_pi_wifi.xml
+ros2 daemon stop
+sleep 5
+
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0
+```
+
+In another Pi container terminal, verify RGB-only graph:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate12b_pi_wifi.xml
+ros2 daemon stop
+sleep 5
+
+ros2 node list --no-daemon
+ros2 topic list -t --no-daemon
+ros2 topic hz /camera/color/image_raw
+```
+
+Expected camera graph:
+
+```text
+/rgb_camera_node
+/camera/color/image_raw
+/camera/color/camera_info
+```
+
+Absent topics:
+
+```text
+/camera/depth/image_raw
+/camera/depth/camera_info
+/camera/depth/points
+/camera/ir/image_raw
+/camera/depth_registered/points
+```
+
+Check Create 3 `/cmd_vel` on the USB-C DDS graph:
+
+```bash
+cat > /tmp/cyclonedds_create3_usb.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.186.3"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.186.2"/>
+        <Peer Address="192.168.186.3"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_usb.xml ros2 topic info -v /cmd_vel
+```
+
+Expected:
+
+```text
+Publisher count: 0
+Subscription count: 1
+Node name: motion_control
+```
+
+Optional laptop detector load for 3 minutes:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source install/setup.bash
+
+cat > ~/cyclonedds_gate12b_laptop_wifi.xml <<'EOF'
+<CycloneDDS>
+  <Domain>
+    <General>
+      <Interfaces>
+        <NetworkInterface address="192.168.1.196"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <Peers>
+        <Peer Address="192.168.1.103"/>
+        <Peer Address="192.168.1.196"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate12b_laptop_wifi.xml
+ros2 daemon stop
+sleep 5
+
+timeout 180s ros2 run --prefix /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/python \
+  sut_aruconet_detector sut_detector_node --ros-args \
+  -p image_topic:=/camera/color/image_raw \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p debug_topic:=/sut_aruconet/debug_image \
+  -p dictionary:=4x4_1000 \
+  -p device:=0 \
+  -p imgsz:=416 \
+  -p conf:=0.25 \
+  -p iou:=0.5 \
+  -p max_hamming:=0 \
+  -p publish_decode_failures:=true \
+  -p image_reliability:=reliable \
+  -p image_queue_depth:=3 \
+  -p log_every_n_frames:=30
+```
+
+After the load window, record final Pi health:
+
+```bash
+vcgencmd get_throttled
+vcgencmd measure_temp
+lsusb
+lsusb -t
+```
+
+Gate 12B observed result:
+
+```text
+Only /rgb_camera_node was active in the camera graph.
+Only /camera/color/image_raw and /camera/color/camera_info were published by the camera graph.
+No /camera/depth/*, /camera/ir/*, or pointcloud topics were present.
+No OpenNI/NiViewer/depth process was present.
+Camera hz ended at about 0.977 Hz with one early 3.0 s interval.
+Laptop SUT detector processed frames under load and logged frame 150.
+Pi throttling before/during/after: throttled=0x0.
+Pi temp before/during/after: 64.2 C / 66.4 C / 63.1 C.
+No new filtered dmesg USB reset/disconnect lines appeared during the audit.
+/cmd_vel Publisher count: 0.
+```

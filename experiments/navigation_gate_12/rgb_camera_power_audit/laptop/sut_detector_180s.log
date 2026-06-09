@@ -1,0 +1,25 @@
+[INFO] [1781011852.420924585] [sut_aruconet_detector_node]: SUT-ArUcoNet detector started: image_topic=/camera/color/image_raw, detections_topic=/sut_aruconet/detections, debug_topic=/sut_aruconet/debug_image, model_dir=/mnt/d/ObjRecinROS/objrecinros_robot/install/sut_aruconet_detector/share/sut_aruconet_detector/models/SUT-ArUcoNet-v1, device=0, actual_torch_device=cuda:0, actual_yolo_device=0, torch.cuda.is_available()=True, gpu=NVIDIA GeForce RTX 5060 Laptop GPU, dictionary=4x4_1000, conf=0.25, iou=0.5, imgsz=416, max_hamming=0, image_reliability=reliable, image_queue_depth=3
+[INFO] [1781011882.546337131] [sut_aruconet_detector_node]: SUT frame 30: raw_boxes=0, published=0, decoded=0, decode_failed=0, avg_det_conf=0.00, avg_dec_conf=0.00, total_ms=10.0, callback_ms=10.2, end_to_end_ms=291.2
+[INFO] [1781011912.559619042] [sut_aruconet_detector_node]: SUT frame 60: raw_boxes=0, published=0, decoded=0, decode_failed=0, avg_det_conf=0.00, avg_dec_conf=0.00, total_ms=18.9, callback_ms=19.2, end_to_end_ms=304.3
+[INFO] [1781011942.506584819] [sut_aruconet_detector_node]: SUT frame 90: raw_boxes=0, published=0, decoded=0, decode_failed=0, avg_det_conf=0.00, avg_dec_conf=0.00, total_ms=11.9, callback_ms=12.2, end_to_end_ms=251.8
+[INFO] [1781011972.616272686] [sut_aruconet_detector_node]: SUT frame 120: raw_boxes=0, published=0, decoded=0, decode_failed=0, avg_det_conf=0.00, avg_dec_conf=0.00, total_ms=19.4, callback_ms=19.7, end_to_end_ms=361.2
+[INFO] [1781012002.559175492] [sut_aruconet_detector_node]: SUT frame 150: raw_boxes=0, published=0, decoded=0, decode_failed=0, avg_det_conf=0.00, avg_dec_conf=0.00, total_ms=10.4, callback_ms=10.7, end_to_end_ms=303.8
+Traceback (most recent call last):
+  File "/mnt/d/ObjRecinROS/objrecinros_robot/install/sut_aruconet_detector/lib/sut_aruconet_detector/sut_detector_node", line 33, in <module>
+    sys.exit(load_entry_point('sut-aruconet-detector', 'console_scripts', 'sut_detector_node')())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/ObjRecinROS/objrecinros_robot/build/sut_aruconet_detector/sut_aruconet_detector/detector_node.py", line 306, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 785, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
