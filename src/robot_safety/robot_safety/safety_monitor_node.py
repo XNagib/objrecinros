@@ -84,9 +84,18 @@ class RobotSafetyMonitorNode(Node):
         self.declare_parameter("status_topic", "/robot_safety/status")
         self.declare_parameter("publish_period_sec", 0.2)
         self.declare_parameter("stale_timeout_sec", 5.0)
+        self.declare_parameter("safety_profile", "standard")
         self.declare_parameter(
             "required_topics",
             "stop_status,kidnap_status,slip_status,wheel_status,battery_state,odom",
+        )
+        self.declare_parameter(
+            "optional_warning_topics",
+            "dock_status,ir_intensity,ir_opcode,cliff_intensity,hazard_detection",
+        )
+        self.declare_parameter(
+            "demo_warning_stale_topics",
+            "battery_state,dock_status,ir_intensity,ir_opcode,cliff_intensity,hazard_detection,odom",
         )
         self.declare_parameter("battery_warning_percentage", 0.20)
         self.declare_parameter("battery_block_percentage", 0.10)
@@ -98,8 +107,15 @@ class RobotSafetyMonitorNode(Node):
         self.status_topic = str(self.get_parameter("status_topic").value)
         self.publish_period_sec = max(0.05, float(self.get_parameter("publish_period_sec").value))
         self.stale_timeout_sec = max(0.1, float(self.get_parameter("stale_timeout_sec").value))
+        self.safety_profile = str(self.get_parameter("safety_profile").value)
         self.required_topics = {
             item.strip() for item in str(self.get_parameter("required_topics").value).split(",") if item.strip()
+        }
+        self.optional_warning_topics = {
+            item.strip() for item in str(self.get_parameter("optional_warning_topics").value).split(",") if item.strip()
+        }
+        self.demo_warning_stale_topics = {
+            item.strip() for item in str(self.get_parameter("demo_warning_stale_topics").value).split(",") if item.strip()
         }
         self.battery_warning_percentage = float(self.get_parameter("battery_warning_percentage").value)
         self.battery_block_percentage = float(self.get_parameter("battery_block_percentage").value)
@@ -118,7 +134,9 @@ class RobotSafetyMonitorNode(Node):
         self.get_logger().info(
             "Robot safety monitor started: "
             f"status_topic={self.status_topic}, stale_timeout_sec={self.stale_timeout_sec}, "
-            f"required_topics={sorted(self.required_topics)}, block_on_stop_status={self.block_on_stop_status}"
+            f"safety_profile={self.safety_profile}, required_topics={sorted(self.required_topics)}, "
+            f"optional_warning_topics={sorted(self.optional_warning_topics)}, "
+            f"block_on_stop_status={self.block_on_stop_status}"
         )
 
     def _create_subscriptions(self) -> None:
@@ -225,7 +243,8 @@ class RobotSafetyMonitorNode(Node):
         if self.log_every_n_status > 0 and self.publish_count % self.log_every_n_status == 0:
             self.get_logger().info(
                 "Safety status: "
-                f"state={status['safety_state']}, stop_required={status['stop_required']}, reasons={status['reasons']}"
+                f"state={status['safety_state']}, stop_required={status['stop_required']}, "
+                f"block_reasons={status['block_reasons']}, warn_reasons={status['warn_reasons']}"
             )
 
     def compute_status(self) -> dict[str, Any]:
@@ -233,20 +252,40 @@ class RobotSafetyMonitorNode(Node):
         reasons: list[str] = []
         warnings: list[str] = []
         stale_topics: list[str] = []
+        stale_warning_topics: list[str] = []
         ages: dict[str, float] = {}
 
         for topic in sorted(self.required_topics):
             state = self.states.get(topic)
             if state is None:
-                stale_topics.append(topic)
+                if self._stale_topic_is_warning(topic):
+                    stale_warning_topics.append(topic)
+                else:
+                    stale_topics.append(topic)
                 continue
             age_sec = (now_ns - state.received_ns) / 1_000_000_000.0
             ages[topic] = round(age_sec, 3)
             if age_sec > self.stale_timeout_sec:
-                stale_topics.append(topic)
+                if self._stale_topic_is_warning(topic):
+                    stale_warning_topics.append(topic)
+                else:
+                    stale_topics.append(topic)
+
+        if self.safety_profile == "demo_supervised":
+            for topic in sorted(self.optional_warning_topics - self.required_topics):
+                state = self.states.get(topic)
+                if state is None:
+                    stale_warning_topics.append(topic)
+                    continue
+                age_sec = (now_ns - state.received_ns) / 1_000_000_000.0
+                ages[topic] = round(age_sec, 3)
+                if age_sec > self.stale_timeout_sec:
+                    stale_warning_topics.append(topic)
 
         if stale_topics:
             reasons.extend(f"stale:{topic}" for topic in stale_topics)
+        if stale_warning_topics:
+            warnings.extend(f"stale:{topic}" for topic in stale_warning_topics)
 
         hazard_summary = self._summary("hazard_detection", {"count": 0, "detections": []})
         for detection in hazard_summary.get("detections", []):
@@ -306,8 +345,12 @@ class RobotSafetyMonitorNode(Node):
             "stop_required": safety_state in {"blocked", "stale"},
             "reasons": reasons,
             "warnings": warnings,
+            "block_reasons": reasons,
+            "warn_reasons": warnings,
             "message_ages_sec": ages,
             "stale_topics": stale_topics,
+            "stale_warning_topics": stale_warning_topics,
+            "safety_profile": self.safety_profile,
             "summaries": {
                 "hazard_detection": hazard_summary,
                 "stop_status": stop,
@@ -326,6 +369,9 @@ class RobotSafetyMonitorNode(Node):
     def _summary(self, topic_key: str, default: dict[str, Any]) -> dict[str, Any]:
         state = self.states.get(topic_key)
         return state.summary if state is not None else default
+
+    def _stale_topic_is_warning(self, topic: str) -> bool:
+        return self.safety_profile == "demo_supervised" and topic in self.demo_warning_stale_topics
 
 
 def _create_msgs_available() -> bool:

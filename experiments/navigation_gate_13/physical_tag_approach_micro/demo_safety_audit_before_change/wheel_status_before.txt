@@ -1,0 +1,11 @@
+header:
+  stamp:
+    sec: 1781024126
+    nanosec: 431008777
+  frame_id: base_link
+current_ma_left: 0
+current_ma_right: 0
+pwm_left: 0
+pwm_right: 0
+wheels_enabled: true
+---

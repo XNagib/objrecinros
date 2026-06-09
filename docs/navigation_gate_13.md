@@ -338,6 +338,26 @@ hidden/stale target stop during active run
 induced safety blocked/stale zero command
 ```
 
+## Demo Safety Profile Adjustment
+
+A pre-change audit was collected before deploying the supervised demo profile:
+
+```text
+evidence: experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit_before_change
+robot_safety_monitor_node: not running
+cmd_vel_safety_gate_node: not running
+/cmd_vel Publisher count: 0
+/cmd_vel subscriber: /motion_control
+stop_status.is_stopped: true
+dock_status.is_docked: false
+wheel_status.wheels_enabled: true
+kidnap_status.is_kidnapped: false
+battery_state sample: timed out during 5 second audit
+hazard_detection sample: timed out during 5 second audit
+```
+
+Interpretation: there was no active safety-gate block in the idle graph. The prior blocking behavior was associated with the Gate 13B launch-time safety configuration, especially stale auxiliary topic handling.
+
 ## Required Topology
 
 ```text
@@ -363,6 +383,9 @@ Gate 13B adds two explicit real-motion interlocks:
 cmd_vel_safety_gate_node refuses /cmd_vel unless allow_real_cmd_vel_topic=true
 tag_approach_controller requires /room_navigation/status dry_run=false in the Gate 13B launch
 robot_safety_monitor keeps block_on_stop_status=false for Gate 13B
+robot_safety_monitor uses safety_profile=demo_supervised for supervised physical demos
+cmd_vel_safety_gate_node enforces final speed limits before real /cmd_vel
+cmd_vel_safety_gate_node blocks stale proposed commands and explicit aborts
 ```
 
 The physical launch sets:
@@ -373,11 +396,45 @@ tag_approach_controller require_status_dry_run_false=true
 tag_approach_controller allow_real_cmd_vel_topic=false
 cmd_vel_safety_gate_node safe_cmd_vel_topic=/cmd_vel
 cmd_vel_safety_gate_node allow_real_cmd_vel_topic=true
+cmd_vel_safety_gate_node warning_policy=pass
+cmd_vel_safety_gate_node max_linear_speed=0.05
+cmd_vel_safety_gate_node max_angular_speed=0.15
 ```
 
 This means real `/cmd_vel` can only come from the safety gate, and only after the navigator has intentionally left dry-run mode.
 
-Create 3 `/stop_status` reports whether the robot is currently stopped. A stationary robot normally reports `is_stopped=true`, so Gate 13B does not treat that field as a safety block. The safety monitor still blocks hazards, stale required safety topics, kidnap/slip, disabled wheels, and critical battery.
+Create 3 `/stop_status` reports whether the robot is currently stopped. A stationary robot normally reports `is_stopped=true`, so Gate 13B does not treat that field as a safety block unless `block_on_stop_status=true` is explicitly set for diagnostics.
+
+The `demo_supervised` safety profile is intended only for supervised, open-space, low-speed physical demos. It keeps real danger states as hard blocks and moves auxiliary stale data into warnings:
+
+```text
+hard blocks:
+  bumper/hazard hit from /hazard_detection
+  cliff or wheel-drop hazard from /hazard_detection
+  kidnap/lifted robot
+  slipping
+  wheels disabled
+  critical battery if a fresh battery sample is available
+  stale required core safety topics: stop_status, kidnap_status, slip_status, wheel_status
+  stale proposed command at cmd_vel_safety_gate_node
+  explicit /robot_safety/abort=true
+
+warnings, not motion blockers in demo_supervised:
+  stale /battery_state
+  stale /dock_status
+  stale /odom
+  stale or missing IR intensity/opcode topics
+  stale or missing optional obstacle topics
+```
+
+The safety monitor publishes both compatibility fields and explicit reason fields:
+
+```text
+reasons / block_reasons
+warnings / warn_reasons
+stale_topics
+stale_warning_topics
+```
 
 ## Physical Parameters
 
@@ -391,6 +448,9 @@ stop_area_ratio=0.0065
 stop_distance_m=0.35
 status_timeout_sec=1.5
 safety_stale_timeout_sec=12.0
+proposed_cmd_timeout_sec=0.5
+safety_profile=demo_supervised
+warning_policy=pass
 allow_undecoded_approach=false
 ```
 
@@ -446,6 +506,39 @@ ros2 topic hz /camera/color/image_raw
 ros2 topic list --no-daemon | grep -E '/camera/(depth|ir)|points' || true
 ```
 
+Before changing safety behavior or starting motion, record the exact current blocker state:
+
+```bash
+mkdir -p experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit
+
+ros2 topic echo --once /robot_safety/status std_msgs/msg/String --field data \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/robot_safety_status_before.txt
+
+timeout 3s ros2 topic echo --once /gate13b/cmd_gate_status std_msgs/msg/String --field data \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/cmd_gate_status_before.txt || true
+
+ros2 topic echo --once /stop_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/stop_status_before.txt
+
+ros2 topic echo --once /battery_state \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/battery_state_before.txt
+
+ros2 topic echo --once /dock_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/dock_status_before.txt
+
+timeout 3s ros2 topic echo --once /hazard_detection \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/hazard_detection_before.txt || true
+
+ros2 topic echo --once /wheel_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/wheel_status_before.txt
+
+ros2 topic echo --once /kidnap_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/kidnap_status_before.txt
+
+ros2 topic info -v /cmd_vel \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/cmd_vel_info_before.txt
+```
+
 Expected before starting Gate 13B:
 
 ```text
@@ -481,9 +574,11 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
   safety_stale_timeout_sec:=12.0 \
+  proposed_cmd_timeout_sec:=0.5 \
+  safety_profile:=demo_supervised \
   block_on_stop_status:=false \
   allow_undecoded_approach:=false \
-  allow_rotation_in_warning:=false \
+  warning_policy:=pass \
   log_every_n_commands:=1
 ```
 

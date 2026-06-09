@@ -157,6 +157,30 @@ def main() -> int:
             "observed_gate_status": observed_gate,
         })
 
+        gate.warning_policy = "pass"
+        safe_outputs.clear()
+        gate_statuses.clear()
+        safety_pub.publish(String(data=json.dumps({"safety_state": "warning", "stop_required": False, "warn_reasons": ["stale:battery_state"]})))
+        proposed_pub.publish(_twist(0.04, 0.0))
+        _spin_for(executor, 0.35)
+        observed_twist = safe_outputs[-1] if safe_outputs else {}
+        all_safe_outputs.extend({"scenario": "demo_warning_passes_limited_forward", **item} for item in safe_outputs)
+        observed_gate = gate_statuses[-1] if gate_statuses else {}
+        demo_warning_passed = (
+            abs(float(observed_twist.get("linear_x", 999)) - 0.04) < 1e-6
+            and abs(float(observed_twist.get("angular_z", 999))) < 1e-6
+            and observed_gate.get("decision") == "warning_pass"
+            and observed_gate.get("warn_reasons") == ["stale:battery_state"]
+        )
+        results.append({
+            "name": "demo_warning_passes_limited_forward",
+            "passed": demo_warning_passed,
+            "expected": {"linear_x": 0.04, "angular_z": 0.0, "decision": "warning_pass"},
+            "observed_twist": observed_twist,
+            "observed_gate_status": observed_gate,
+        })
+        gate.warning_policy = "rotation_only"
+
         monitor_results = _run_monitor_smoke()
         summary = {
             "status": "PASS" if all(item["passed"] for item in results) else "FAIL",
@@ -261,6 +285,40 @@ def _run_monitor_smoke() -> list[dict[str, Any]]:
             "passed": status["safety_state"] == "stale" and status["stop_required"] is True,
             "observed": status,
         })
+
+        demo_monitor = RobotSafetyMonitorNode(
+            parameter_overrides=[
+                Parameter("status_topic", Parameter.Type.STRING, "/gate12a/demo_monitor_status_test"),
+                Parameter("safety_profile", Parameter.Type.STRING, "demo_supervised"),
+                Parameter("required_topics", Parameter.Type.STRING, "stop_status,kidnap_status,slip_status,wheel_status,battery_state,dock_status,odom"),
+                Parameter("stale_timeout_sec", Parameter.Type.DOUBLE, 0.4),
+                Parameter("log_every_n_status", Parameter.Type.INTEGER, 0),
+            ]
+        )
+        try:
+            demo_states = dict(clear_states)
+            demo_states["dock_status"] = {"is_docked": False, "dock_visible": False}
+            demo_monitor.states = {
+                topic: TopicState(
+                    received_ns=now_ns - 1_000_000_000 if topic in {"battery_state", "dock_status", "odom"} else now_ns,
+                    summary=summary,
+                )
+                for topic, summary in demo_states.items()
+            }
+            status = demo_monitor.compute_status()
+            results.append({
+                "name": "demo_supervised_aux_stale_warning",
+                "passed": (
+                    status["safety_state"] == "warning"
+                    and status["stop_required"] is False
+                    and "stale:battery_state" in status["warn_reasons"]
+                    and "stale:dock_status" in status["warn_reasons"]
+                    and "stale:odom" in status["warn_reasons"]
+                ),
+                "observed": status,
+            })
+        finally:
+            demo_monitor.destroy_node()
         return results
     finally:
         monitor.destroy_node()

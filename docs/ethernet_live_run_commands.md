@@ -3116,6 +3116,9 @@ max_linear_speed=0.05
 max_angular_speed=0.15
 status_timeout_sec=1.5
 safety_stale_timeout_sec=12.0
+proposed_cmd_timeout_sec=0.5
+safety_profile=demo_supervised
+warning_policy=pass
 stop_area_ratio=0.0065
 allow_undecoded_approach=false
 ```
@@ -3169,6 +3172,39 @@ Expected:
 no depth/IR/pointcloud topics
 ```
 
+Record the exact current blocking reason before changing safety behavior or starting motion:
+
+```bash
+mkdir -p experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit
+
+ros2 topic echo --once /robot_safety/status std_msgs/msg/String --field data \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/robot_safety_status_before.txt
+
+timeout 3s ros2 topic echo --once /gate13b/cmd_gate_status std_msgs/msg/String --field data \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/cmd_gate_status_before.txt || true
+
+ros2 topic echo --once /stop_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/stop_status_before.txt
+
+ros2 topic echo --once /battery_state \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/battery_state_before.txt
+
+ros2 topic echo --once /dock_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/dock_status_before.txt
+
+timeout 3s ros2 topic echo --once /hazard_detection \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/hazard_detection_before.txt || true
+
+ros2 topic echo --once /wheel_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/wheel_status_before.txt
+
+ros2 topic echo --once /kidnap_status \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/kidnap_status_before.txt
+
+ros2 topic info -v /cmd_vel \
+  | tee experiments/navigation_gate_13/physical_tag_approach_micro/demo_safety_audit/cmd_vel_info_before.txt
+```
+
 Start the physical gate:
 
 ```bash
@@ -3182,9 +3218,11 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
   safety_stale_timeout_sec:=12.0 \
+  proposed_cmd_timeout_sec:=0.5 \
+  safety_profile:=demo_supervised \
   block_on_stop_status:=false \
   allow_undecoded_approach:=false \
-  allow_rotation_in_warning:=false \
+  warning_policy:=pass \
   log_every_n_commands:=1
 ```
 

@@ -1088,3 +1088,39 @@ Gate 12A command-gate tests use only:
 ```
 
 Do not wire the Gate 12A safe command output to real `/cmd_vel`. Real `/cmd_vel` gating belongs to the next supervised physical gate.
+
+## 17. Navigation Gate 13B Demo Safety Profile Setup
+
+Gate 13B adds no detector/model dependencies. Rebuild these packages after pulling the demo safety profile changes:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+colcon build --symlink-install --packages-select robot_safety room_navigation
+source install/setup.bash
+```
+
+The `demo_supervised` safety profile is runtime configuration for supervised, low-speed, open-space physical tests only. It keeps the safety gate as the only real `/cmd_vel` publisher and enforces:
+
+```text
+max_linear_speed=0.05
+max_angular_speed=0.15
+proposed_cmd_timeout_sec=0.5
+```
+
+Hard blocks remain active for bumper/hazard, cliff/wheel drop, kidnap/lifted robot, slipping, disabled wheels, stale core safety topics, stale proposed command, critical battery when a fresh sample exists, and explicit `/robot_safety/abort=true`.
+
+Stale auxiliary topics are logged as warnings instead of motion blockers:
+
+```text
+battery_state
+dock_status
+odom
+ir_intensity
+ir_opcode
+cliff_intensity
+hazard_detection when missing/stale
+```
+
+The live run commands document contains the exact pre-change audit and Gate 13B launch commands.
