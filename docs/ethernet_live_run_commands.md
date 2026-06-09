@@ -3128,6 +3128,19 @@ colcon build --symlink-install --packages-select robot_safety room_navigation
 source /workspaces/ObjRecInROS/install/setup.bash
 ```
 
+If this run uses laptop GPU inference over Wi-Fi, also build the camera bridge QoS update:
+
+```bash
+colcon build --symlink-install --packages-select camera_bridge robot_safety room_navigation
+source /workspaces/ObjRecInROS/install/setup.bash
+```
+
+Start or restart the Pi RGB camera with the tested Wi-Fi transport settings. `640x480` over Wi-Fi/WSL was observed to drop/stall raw image delivery; Gate 13B uses `320x240` at `1.0 FPS`.
+
+```bash
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=320 height:=240 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
+```
+
 Preflight in the Pi container:
 
 ```bash

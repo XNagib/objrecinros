@@ -30,6 +30,7 @@ experiments/rosbags/
 
 # Local operator scratch files and temporary helper scripts
 .codex_*.sh
+.codex_*.py
 Run commands.txt
 *.pid
 

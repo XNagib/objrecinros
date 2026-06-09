@@ -416,10 +416,10 @@ throttled=0x0
 /robot_safety/status safety_state=clear
 ```
 
-For laptop GPU inference over Wi-Fi, the Pi RGB camera must publish raw images with sensor-style QoS:
+For laptop GPU inference over Wi-Fi, the Pi RGB camera must publish raw images with sensor-style QoS. The tested Gate 13B transport setting is `320x240` at `1.0 FPS`; `640x480` over Wi-Fi/WSL produced intermittent delivery and is not used for the physical micro-approach.
 
 ```bash
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=640 height:=480 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=320 height:=240 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 Stop if `/robot_safety/status` is not clear, unless the blocked reason is fully understood and the gate is kept in observation-only mode.
