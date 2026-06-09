@@ -11,12 +11,14 @@ No real `/cmd_vel` publisher should be started.
 ## Status
 
 ```text
-Status: ready for live scenario capture.
-Pass/fail: pending live observations.
+Status: passed on 2026-06-09.
+Pass/fail: PASS.
 Topology: Gate 5B Wi-Fi laptop detector transport plus Pi USB-C Create 3 control.
 Controller output: /gate8b/cmd_vel_test only.
-Real /cmd_vel: expected Publisher count 0 during the gate.
+Real /cmd_vel: Publisher count stayed 0 during the gate.
 ```
+
+Gate 8B initially exposed a mixed-marker policy gap: if tag 825 stayed visible while tag 826 appeared, the old navigator selected the nearest/largest marker first and only then checked whether it was the target. The navigator policy was corrected to select a visible requested target tag before falling back to nearest/largest non-target selection. No detector/model code was changed.
 
 ## Required Policy
 
@@ -239,7 +241,7 @@ Scenario 4, 825 visible first, then 826 visible:
 ```bash
 python3 scripts/navigation_gate8b_live_monitor.py \
   --scenario sequence_825_then_826 \
-  --duration-sec 40 \
+  --duration-sec 120 \
   --output-dir experiments/navigation_gate_8/live_sut_dry_run
 ```
 
@@ -264,8 +266,67 @@ PASS: /gate8b/cmd_vel_test remains zero.
 PASS: real /cmd_vel has no nonzero messages and Publisher count remains 0.
 ```
 
+## Live Results
+
+Evidence directory:
+
+```text
+experiments/navigation_gate_8/live_sut_dry_run/
+```
+
+Scenario summaries:
+
+```text
+no_marker: PASS
+  observation: no visible marker produced rotate_search
+  nonzero_test_cmd_vel_count=0
+  nonzero_real_cmd_vel_count=0
+
+non_target_825: PASS
+  observation: stable 825 stayed non-target with continue_search
+  nonzero_test_cmd_vel_count=0
+  nonzero_real_cmd_vel_count=0
+
+target_826: PASS
+  observation: target 826 reached target_found/stop
+  nonzero_test_cmd_vel_count=0
+  nonzero_real_cmd_vel_count=0
+
+sequence_825_then_826: PASS
+  duration_sec=120.0
+  observation: 825 stayed non-target before 826 reached target_found
+  status_count=175
+  test_cmd_vel_count=1201
+  real_cmd_vel_count=0
+  nonzero_test_cmd_vel_count=0
+  nonzero_real_cmd_vel_count=0
+```
+
+Representative live navigator sequence:
+
+```text
+825 only:
+  state=tag_visible
+  route_role=non_target
+  proposed_action=continue_search
+
+826 visible:
+  state=target_found
+  route_role=target
+  proposed_action=stop
+```
+
+Safety notes:
+
+```text
+No real /cmd_vel publisher was started by the Gate 8B controller.
+The dry-run controller published only zero Twist messages on /gate8b/cmd_vel_test.
+The laptop detector stream over Wi-Fi remained low-rate/intermittent; stale detections produced stop states, not motion.
+Extra image viewers/rqt image subscriptions should stay closed during these low-rate live gates because they can increase load and make the Wi-Fi image/detection stream less reliable.
+```
+
 ## Decision
 
-Pending live scenario capture.
+Gate 8B passes as live target-aware route-policy validation with the real SUT-ArUcoNet v1 detector stream.
 
 After Gate 8B passes, the next physical gate should be rotate-only again: live multi-marker rotate search with `max_linear_speed:=0.0`.

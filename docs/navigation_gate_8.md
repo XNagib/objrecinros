@@ -15,6 +15,7 @@ Gate 8A passed on 2026-06-09.
 
 Policy change:
   target marker visible and stable -> target_found, action stop
+  target marker visible among non-target markers -> select target before nearest/largest fallback
   non-target marker visible and no route policy -> tag_visible, action continue_search
   non-target marker visible and explicitly configured route waypoint -> waypoint_visible, configured waypoint action
 
@@ -81,6 +82,10 @@ Stable non-target with route_policy_enabled=true and explicit route waypoint:
   state=waypoint_visible
   route_role=waypoint
   proposed_action=the waypoint action from config
+
+Target and non-target visible together:
+  select the requested target tag first
+  use nearest/largest only as a fallback when the target is not visible
 ```
 
 Forward approach is therefore impossible for a non-target unless route policy is enabled and the route config explicitly sets that waypoint action to `approach`.
@@ -140,6 +145,7 @@ Result:
 PASS: no_detection -> 826 -> target_found
 PASS: no_detection -> 825 only while target=826 did not target_found and did not approach
 PASS: no_detection -> 825 -> 826 with route policy disabled did not approach 825 and reached target_found on 826
+PASS: no_detection -> 825 -> 825+826 with route policy disabled selected 826 as target_found
 PASS: no_detection -> 825 -> 826 with route policy enabled marked 825 as waypoint and still reached target_found on 826
 PASS: room_motion_controller dry-run published only zero Twist on /gate8/cmd_vel_test
 ```
@@ -151,6 +157,7 @@ experiments/navigation_gate_8/policy_smoke/summary.json
 experiments/navigation_gate_8/policy_smoke/no_detection_then_826_target_found_statuses.jsonl
 experiments/navigation_gate_8/policy_smoke/no_detection_then_825_only_route_disabled_statuses.jsonl
 experiments/navigation_gate_8/policy_smoke/no_detection_825_then_826_route_disabled_statuses.jsonl
+experiments/navigation_gate_8/policy_smoke/no_detection_825_then_825_and_826_route_disabled_statuses.jsonl
 experiments/navigation_gate_8/policy_smoke/no_detection_825_then_826_route_enabled_statuses.jsonl
 experiments/navigation_gate_8/policy_smoke/controller_dry_run_cmd_vel_test.jsonl
 ```

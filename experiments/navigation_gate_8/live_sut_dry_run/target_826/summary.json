@@ -1,0 +1,25 @@
+{
+  "duration_sec": 15.0,
+  "failures": [],
+  "invalid_status_count": 0,
+  "max_abs_real_angular_z": 0.0,
+  "max_abs_real_linear_x": 0.0,
+  "max_abs_test_angular_z": 0.0,
+  "max_abs_test_linear_x": 0.0,
+  "nonzero_real_cmd_vel_count": 0,
+  "nonzero_test_cmd_vel_count": 0,
+  "observations": [
+    "target 826 reached target_found/stop"
+  ],
+  "real_cmd_vel_count": 0,
+  "real_cmd_vel_log": "experiments/navigation_gate_8/live_sut_dry_run/target_826/real_cmd_vel_monitor.jsonl",
+  "real_cmd_vel_topic": "/cmd_vel",
+  "scenario": "target_826",
+  "status": "PASS",
+  "status_count": 22,
+  "status_log": "experiments/navigation_gate_8/live_sut_dry_run/target_826/status_monitor.jsonl",
+  "status_topic": "/room_navigation/status",
+  "test_cmd_vel_count": 151,
+  "test_cmd_vel_log": "experiments/navigation_gate_8/live_sut_dry_run/target_826/cmd_vel_test_monitor.jsonl",
+  "test_cmd_vel_topic": "/gate8b/cmd_vel_test"
+}

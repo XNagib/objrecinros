@@ -148,7 +148,8 @@ class RoomTagNavigatorNode(Node):
             status["reason"] = "no decoded detections in selected detector message"
             return status
 
-        nearest = self._select_nearest_candidate(decoded_candidates)
+        target_id, target_room_name = self._active_target()
+        nearest = self._select_target_or_nearest_candidate(decoded_candidates, target_id)
         nearest_id = int(nearest.detection.id)
         self._reset_stability_if_gap_exceeded()
         self.visible_history.append(nearest_id)
@@ -160,7 +161,8 @@ class RoomTagNavigatorNode(Node):
             self.current_tag_id = None
 
         nearest_room = self._room_for_tag(nearest_id)
-        target_id, target_room_name = self._target_for_room(nearest_room)
+        if target_id is None:
+            target_id, target_room_name = self._target_for_room(nearest_room)
         target_found = stable and target_id is not None and nearest_id == target_id
         waypoint = self._route_waypoint(nearest_id, target_id)
 
@@ -338,6 +340,17 @@ class RoomTagNavigatorNode(Node):
             return min(with_pose, key=lambda candidate: float(candidate.pose_distance_m))
         return max(candidates, key=lambda candidate: candidate.area_px)
 
+    def _select_target_or_nearest_candidate(
+        self,
+        candidates: list[Candidate],
+        target_id: int | None,
+    ) -> Candidate:
+        if target_id is not None:
+            target_candidates = [candidate for candidate in candidates if int(candidate.detection.id) == target_id]
+            if target_candidates:
+                return self._select_nearest_candidate(target_candidates)
+        return self._select_nearest_candidate(candidates)
+
     def _is_stable(self, tag_id: int) -> bool:
         if len(self.visible_history) < self.stable_frames:
             return False
@@ -367,6 +380,13 @@ class RoomTagNavigatorNode(Node):
         if target_id is None:
             target_id = self.default_target_tag_id
         return target_id, self._room_name_or_none(target_id) if target_id is not None else room.target_room_name
+
+    def _active_target(self) -> tuple[int | None, str | None]:
+        if self.explicit_target_tag_id is not None:
+            return self.explicit_target_tag_id, self._room_name_or_none(self.explicit_target_tag_id)
+        if self.default_target_tag_id is not None:
+            return self.default_target_tag_id, self._room_name_or_none(self.default_target_tag_id)
+        return None, None
 
     def _route_waypoint(self, tag_id: int, target_id: int | None) -> RouteWaypoint | None:
         if not self.route_policy_enabled or target_id is None or tag_id == target_id:

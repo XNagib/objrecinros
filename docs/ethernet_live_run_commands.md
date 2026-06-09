@@ -1887,6 +1887,11 @@ no_detection -> 825 -> 826, route disabled:
   825 does not approach
   826 reaches target_found and stop
 
+no_detection -> 825 -> 825+826, route disabled:
+  target tag 826 is selected before nearest/largest non-target fallback
+  825 does not approach
+  826 reaches target_found and stop
+
 no_detection -> 825 -> 826, route enabled with explicit waypoint config:
   825 becomes route_role=waypoint
   proposed_action=approach only because the test config explicitly allows it
@@ -1949,6 +1954,8 @@ The untracked `Run commands.txt` file was reviewed during Gate 8A. It contains o
 ## 22. Navigation Gate 8B Live SUT Route Policy Dry Run
 
 Gate 8B uses the real laptop SUT-ArUcoNet v1 detector stream and real camera/tag observations, but still forbids physical motion.
+
+Final Gate 8B note: the navigator now prioritizes a visible requested target tag before falling back to nearest/largest non-target marker selection. This prevents a visible non-target marker from masking target 826 when both are in the frame.
 
 Use only:
 
@@ -2060,7 +2067,7 @@ python3 scripts/navigation_gate8b_live_monitor.py \
 
 python3 scripts/navigation_gate8b_live_monitor.py \
   --scenario sequence_825_then_826 \
-  --duration-sec 40 \
+  --duration-sec 120 \
   --output-dir experiments/navigation_gate_8/live_sut_dry_run
 ```
 
@@ -2071,6 +2078,7 @@ no_marker: PASS with no_detection/searching and rotate_search
 non_target_825: PASS with route_role=non_target and proposed_action=continue_search
 target_826: PASS with route_role=target, state=target_found, proposed_action=stop
 sequence_825_then_826: PASS with 825 non_target first, then 826 target_found
+sequence_825_then_826 duration_sec=120.0, status_count=175, test_cmd_vel_count=1201, real_cmd_vel_count=0
 nonzero_test_cmd_vel_count=0
 nonzero_real_cmd_vel_count=0
 ```

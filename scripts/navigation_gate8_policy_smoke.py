@@ -62,6 +62,14 @@ def main() -> int:
                 expected=expect_825_non_target_then_826_target,
             ),
             run_navigation_scenario(
+                name="no_detection_825_then_825_and_826_route_disabled",
+                output_dir=output_dir,
+                config_file=default_config,
+                route_policy_enabled=False,
+                sequence=[[], [825], [826, 825]],
+                expected=expect_825_non_target_then_826_target,
+            ),
+            run_navigation_scenario(
                 name="no_detection_825_then_826_route_enabled",
                 output_dir=output_dir,
                 config_file=waypoint_config,
