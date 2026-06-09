@@ -1,0 +1,39 @@
+{
+  "cmd_vel_topic": "/gate8/cmd_vel_test",
+  "notes": "Synthetic dry-run only; no physical motion and no real /cmd_vel publisher.",
+  "real_cmd_vel_used": false,
+  "results": [
+    {
+      "name": "no_detection_then_826_target_found",
+      "reason": "826 reached target_found and stop",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_8/policy_smoke/no_detection_then_826_target_found_statuses.jsonl"
+    },
+    {
+      "name": "no_detection_then_825_only_route_disabled",
+      "reason": "825 stayed non-target and did not approach",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_8/policy_smoke/no_detection_then_825_only_route_disabled_statuses.jsonl"
+    },
+    {
+      "name": "no_detection_825_then_826_route_disabled",
+      "reason": "825 did not approach; 826 reached target_found",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_8/policy_smoke/no_detection_825_then_826_route_disabled_statuses.jsonl"
+    },
+    {
+      "name": "no_detection_825_then_826_route_enabled",
+      "reason": "825 became explicit waypoint only; 826 reached target_found",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_8/policy_smoke/no_detection_825_then_826_route_enabled_statuses.jsonl"
+    },
+    {
+      "cmd_vel_topic": "/gate8/cmd_vel_test",
+      "name": "controller_dry_run_cmd_vel_test",
+      "reason": "dry-run controller published only zero Twist",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_8/policy_smoke/controller_dry_run_cmd_vel_test.jsonl"
+    }
+  ],
+  "status": "PASS"
+}

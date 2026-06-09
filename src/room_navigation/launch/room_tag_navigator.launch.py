@@ -23,6 +23,8 @@ def generate_launch_description():
         DeclareLaunchArgument("publish_period_sec", default_value="1.0"),
         DeclareLaunchArgument("dry_run", default_value="true"),
         DeclareLaunchArgument("log_every_n_status", default_value="1"),
+        DeclareLaunchArgument("route_policy_enabled", default_value="false"),
+        DeclareLaunchArgument("non_target_action", default_value="continue_search"),
         Node(
             package="room_navigation",
             executable="room_tag_navigator",
@@ -39,6 +41,8 @@ def generate_launch_description():
                 "publish_period_sec": LaunchConfiguration("publish_period_sec"),
                 "dry_run": LaunchConfiguration("dry_run"),
                 "log_every_n_status": LaunchConfiguration("log_every_n_status"),
+                "route_policy_enabled": LaunchConfiguration("route_policy_enabled"),
+                "non_target_action": LaunchConfiguration("non_target_action"),
             }],
         ),
     ])

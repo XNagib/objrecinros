@@ -35,6 +35,8 @@ def generate_launch_description():
         DeclareLaunchArgument("log_every_n_frames", default_value="1"),
         DeclareLaunchArgument("log_every_n_status", default_value="1"),
         DeclareLaunchArgument("log_every_n_commands", default_value="5"),
+        DeclareLaunchArgument("route_policy_enabled", default_value="false"),
+        DeclareLaunchArgument("non_target_action", default_value="continue_search"),
         Node(
             package="sut_aruconet_detector",
             executable="sut_detector_node",
@@ -70,6 +72,8 @@ def generate_launch_description():
                 "max_inter_detection_gap_sec": LaunchConfiguration("max_inter_detection_gap_sec"),
                 "dry_run": LaunchConfiguration("navigator_dry_run"),
                 "log_every_n_status": LaunchConfiguration("log_every_n_status"),
+                "route_policy_enabled": LaunchConfiguration("route_policy_enabled"),
+                "non_target_action": LaunchConfiguration("non_target_action"),
             }],
         ),
         Node(

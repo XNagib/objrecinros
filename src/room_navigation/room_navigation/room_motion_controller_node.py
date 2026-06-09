@@ -20,8 +20,8 @@ ROTATE_STATES = {"searching", "no_detection"}
 
 
 class RoomMotionControllerNode(Node):
-    def __init__(self) -> None:
-        super().__init__("room_motion_controller")
+    def __init__(self, parameter_overrides=None) -> None:
+        super().__init__("room_motion_controller", parameter_overrides=parameter_overrides)
 
         self.declare_parameter("status_topic", "/room_navigation/status")
         self.declare_parameter("cmd_vel_topic", "/cmd_vel")

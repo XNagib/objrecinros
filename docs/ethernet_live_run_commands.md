@@ -1836,3 +1836,112 @@ Pi power: throttled=0x0 before and after.
 
 Limitation: Gate 7 passes for a single-target 826-only scene. Motion was pulsed because stale/timeout safety stops occurred between low-rate Wi-Fi detections. Multi-marker/non-target route behavior still needs an explicit target/route policy before autonomous multi-room navigation.
 ```
+
+## 21. Navigation Gate 8A Target-Aware Route Policy Dry Run
+
+Gate 8A is dry-run only. Do not start physical motion.
+
+Purpose:
+
+```text
+Prove that a stable non-target marker does not cause target_found or approach unless route policy explicitly allows it.
+```
+
+After pulling the Gate 8A commit, rebuild `room_navigation`:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select room_navigation
+source install/setup.bash
+```
+
+Run the synthetic dry-run policy smoke test:
+
+```bash
+python3 scripts/navigation_gate8_policy_smoke.py \
+  --output-dir experiments/navigation_gate_8/policy_smoke
+```
+
+Expected summary:
+
+```text
+status: PASS
+real_cmd_vel_used: false
+cmd_vel_topic: /gate8/cmd_vel_test
+```
+
+Expected scenario results:
+
+```text
+no_detection -> 826:
+  826 reaches target_found and proposed_action=stop
+
+no_detection -> 825 only, target=826, route disabled:
+  825 remains route_role=non_target
+  proposed_action=continue_search
+  no target_found
+  no approach
+
+no_detection -> 825 -> 826, route disabled:
+  825 does not approach
+  826 reaches target_found and stop
+
+no_detection -> 825 -> 826, route enabled with explicit waypoint config:
+  825 becomes route_role=waypoint
+  proposed_action=approach only because the test config explicitly allows it
+  825 is not target_found
+  826 reaches target_found and stop
+
+controller dry-run:
+  /gate8/cmd_vel_test contains only zero Twist
+```
+
+Route policy launch parameters:
+
+```bash
+ros2 launch room_navigation room_tag_navigator.launch.py \
+  detections_topic:=/sut_aruconet/detections \
+  status_topic:=/room_navigation/status \
+  target_tag_id:=826 \
+  dry_run:=true \
+  route_policy_enabled:=false \
+  non_target_action:=continue_search
+```
+
+Route-enabled dry-run example:
+
+```bash
+ros2 launch room_navigation room_tag_navigator.launch.py \
+  detections_topic:=/sut_aruconet/detections \
+  status_topic:=/room_navigation/status \
+  target_tag_id:=826 \
+  dry_run:=true \
+  route_policy_enabled:=true \
+  config_file:=/mnt/d/ObjRecinROS/objrecinros_robot/src/room_navigation/config/rooms_gate8_waypoint_approach.json \
+  non_target_action:=continue_search
+```
+
+Status fields to inspect:
+
+```text
+route_policy_enabled
+route_role
+is_target
+is_waypoint
+waypoint_action
+reason
+```
+
+Gate 8A decision:
+
+```text
+PASS. Non-target tags cannot cause accidental target arrival.
+PASS. Non-target tags cannot cause forward approach unless explicitly allowed by route policy.
+PASS. Target tag 826 still produces target_found and stop.
+PASS. No physical motion was used.
+
+Next physical gate should be rotate-only again. Do not start waypoint approach yet.
+```
+
+The untracked `Run commands.txt` file was reviewed during Gate 8A. It contains older run commands already superseded by this document and the gate docs. It is deliberately left untracked and unchanged.

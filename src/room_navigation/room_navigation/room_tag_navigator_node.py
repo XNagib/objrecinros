@@ -18,7 +18,8 @@ from perception_msgs.msg import ArucoDetection, ArucoDetections
 
 
 VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search"}
-VALID_STATES = {"searching", "tag_visible", "target_found", "stale", "no_detection"}
+VALID_NON_TARGET_ACTIONS = {"stop", "continue_search"}
+VALID_STATES = {"searching", "tag_visible", "waypoint_visible", "target_found", "stale", "no_detection"}
 
 
 @dataclass(frozen=True)
@@ -40,9 +41,16 @@ class Candidate:
     selection_mode: str
 
 
+@dataclass(frozen=True)
+class RouteWaypoint:
+    tag_id: int
+    action: str = "continue_search"
+    notes: str = ""
+
+
 class RoomTagNavigatorNode(Node):
-    def __init__(self) -> None:
-        super().__init__("room_tag_navigator")
+    def __init__(self, parameter_overrides=None) -> None:
+        super().__init__("room_tag_navigator", parameter_overrides=parameter_overrides)
 
         self.declare_parameter("detections_topic", "/sut_aruconet/detections")
         self.declare_parameter("status_topic", "/room_navigation/status")
@@ -54,10 +62,13 @@ class RoomTagNavigatorNode(Node):
         self.declare_parameter("publish_period_sec", 1.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("dry_run", True, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("log_every_n_status", 1, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("route_policy_enabled", False, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("non_target_action", "continue_search")
 
         self.detections_topic = str(self.get_parameter("detections_topic").value)
         self.status_topic = str(self.get_parameter("status_topic").value)
         self.target_tag_id_param = _param_int(self.get_parameter("target_tag_id").value)
+        self.explicit_target_tag_id = self.target_tag_id_param if self.target_tag_id_param >= 0 else None
         self.stable_frames = max(1, _param_int(self.get_parameter("stable_frames").value))
         self.max_detection_age_sec = max(0.0, _param_float(self.get_parameter("max_detection_age_sec").value))
         self.max_inter_detection_gap_sec = max(
@@ -67,11 +78,17 @@ class RoomTagNavigatorNode(Node):
         self.publish_period_sec = max(0.1, _param_float(self.get_parameter("publish_period_sec").value))
         self.dry_run = _param_bool(self.get_parameter("dry_run").value)
         self.log_every_n_status = _param_int(self.get_parameter("log_every_n_status").value)
+        self.route_policy_enabled = _param_bool(self.get_parameter("route_policy_enabled").value)
+        self.non_target_action = _param_action(
+            self.get_parameter("non_target_action").value,
+            VALID_NON_TARGET_ACTIONS,
+            "continue_search",
+        )
 
         self.config_file = self._resolve_config_file()
-        self.rooms, self.default_target_tag_id = self._load_rooms(self.config_file)
-        if self.target_tag_id_param >= 0:
-            self.default_target_tag_id = self.target_tag_id_param
+        self.rooms, self.default_target_tag_id, self.routes = self._load_config(self.config_file)
+        if self.explicit_target_tag_id is not None:
+            self.default_target_tag_id = self.explicit_target_tag_id
 
         self.visible_history: deque[int] = deque(maxlen=self.stable_frames)
         self.current_tag_id: int | None = None
@@ -91,6 +108,7 @@ class RoomTagNavigatorNode(Node):
             f"config_file={self.config_file}, target_tag_id={self.default_target_tag_id}, "
             f"stable_frames={self.stable_frames}, max_detection_age_sec={self.max_detection_age_sec}, "
             f"max_inter_detection_gap_sec={self.max_inter_detection_gap_sec}, "
+            f"route_policy_enabled={self.route_policy_enabled}, non_target_action={self.non_target_action}, "
             f"dry_run={self.dry_run}"
         )
         if not self.dry_run:
@@ -144,16 +162,28 @@ class RoomTagNavigatorNode(Node):
         nearest_room = self._room_for_tag(nearest_id)
         target_id, target_room_name = self._target_for_room(nearest_room)
         target_found = stable and target_id is not None and nearest_id == target_id
+        waypoint = self._route_waypoint(nearest_id, target_id)
 
         if target_found:
             state = "target_found"
             action = "stop"
+            route_role = "target"
+            reason = "stable target tag matches requested target"
+        elif stable and waypoint is not None:
+            state = "waypoint_visible"
+            action = waypoint.action
+            route_role = "waypoint"
+            reason = "stable non-target tag is an explicit route waypoint"
         elif stable:
             state = "tag_visible"
-            action = "approach"
+            action = self.non_target_action
+            route_role = "non_target"
+            reason = "stable non-target tag is not an explicit route waypoint"
         else:
             state = "tag_visible"
             action = "continue_search"
+            route_role = "target_candidate" if target_id is not None and nearest_id == target_id else "non_target_candidate"
+            reason = "visible tag is not stable yet"
 
         status = self._base_status(state, action, msg)
         status.update({
@@ -174,6 +204,13 @@ class RoomTagNavigatorNode(Node):
             "detection_confidence": _round_or_none(float(nearest.detection.detection_confidence)),
             "decoder_confidence": _round_or_none(float(nearest.detection.decoder_confidence)),
             "notes": nearest_room.notes,
+            "route_policy_enabled": self.route_policy_enabled,
+            "route_role": route_role,
+            "is_target": route_role == "target",
+            "is_waypoint": route_role == "waypoint",
+            "waypoint_action": waypoint.action if waypoint is not None else None,
+            "waypoint_notes": waypoint.notes if waypoint is not None else "",
+            "reason": reason,
         })
         return status
 
@@ -219,6 +256,12 @@ class RoomTagNavigatorNode(Node):
             "header_stamp_nanosec": None,
             "frame_id": "",
             "node_time_ns": now_ns,
+            "route_policy_enabled": self.route_policy_enabled,
+            "route_role": "none",
+            "is_target": False,
+            "is_waypoint": False,
+            "waypoint_action": None,
+            "waypoint_notes": "",
         }
         if msg is not None:
             stamp_ns = _stamp_ns(msg.header.stamp)
@@ -248,6 +291,7 @@ class RoomTagNavigatorNode(Node):
                 f"nearest={status.get('nearest_tag_id')}/{status.get('nearest_room_name')}, "
                 f"current={status.get('current_tag_id')}/{status.get('current_room_name')}, "
                 f"target={status.get('target_tag_id')}/{status.get('target_room_name')}, "
+                f"route_role={status.get('route_role')}, "
                 f"stable={status.get('stable')}, mode={status.get('selection_mode')}, "
                 f"metric={status.get('selection_metric')}, dry_run={self.dry_run}"
             )
@@ -317,10 +361,17 @@ class RoomTagNavigatorNode(Node):
         return count
 
     def _target_for_room(self, room: RoomTag) -> tuple[int | None, str | None]:
+        if self.explicit_target_tag_id is not None:
+            return self.explicit_target_tag_id, self._room_name_or_none(self.explicit_target_tag_id)
         target_id = room.target_tag_id
         if target_id is None:
             target_id = self.default_target_tag_id
         return target_id, self._room_name_or_none(target_id) if target_id is not None else room.target_room_name
+
+    def _route_waypoint(self, tag_id: int, target_id: int | None) -> RouteWaypoint | None:
+        if not self.route_policy_enabled or target_id is None or tag_id == target_id:
+            return None
+        return self.routes.get(target_id, {}).get(tag_id)
 
     def _room_for_tag(self, tag_id: int) -> RoomTag:
         room = self.rooms.get(tag_id)
@@ -339,10 +390,10 @@ class RoomTagNavigatorNode(Node):
             return Path(value).expanduser()
         return Path(get_package_share_directory("room_navigation")) / "config" / "rooms.json"
 
-    def _load_rooms(self, path: Path) -> tuple[dict[int, RoomTag], int | None]:
+    def _load_config(self, path: Path) -> tuple[dict[int, RoomTag], int | None, dict[int, dict[int, RouteWaypoint]]]:
         if not path.exists():
             self.get_logger().warning(f"room config file does not exist: {path}; using empty room map")
-            return {}, None
+            return {}, None, {}
         with path.open("r", encoding="utf-8") as handle:
             data = json.load(handle)
         default_target = data.get("default_target_tag_id")
@@ -357,7 +408,26 @@ class RoomTagNavigatorNode(Node):
                 target_room_name=item.get("target_room_name", item.get("next_room_name")),
                 notes=str(item.get("notes", "")),
             )
-        return rooms, int(default_target) if default_target is not None else None
+        routes: dict[int, dict[int, RouteWaypoint]] = {}
+        for route in data.get("routes", []):
+            target_tag_id = int(route["target_tag_id"])
+            waypoints: dict[int, RouteWaypoint] = {}
+            for item in route.get("waypoints", []):
+                waypoint_id = int(item["id"])
+                action = _param_action(item.get("action", "continue_search"), VALID_ACTIONS, "continue_search")
+                if action == "stop":
+                    self.get_logger().warning(
+                        f"route waypoint {waypoint_id} for target {target_tag_id} uses action=stop; "
+                        "using continue_search instead"
+                    )
+                    action = "continue_search"
+                waypoints[waypoint_id] = RouteWaypoint(
+                    tag_id=waypoint_id,
+                    action=action,
+                    notes=str(item.get("notes", "")),
+                )
+            routes[target_tag_id] = waypoints
+        return rooms, int(default_target) if default_target is not None else None, routes
 
 
 def _polygon_area(corners: list[float]) -> float:
@@ -409,6 +479,13 @@ def _param_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.lower() in {"1", "true", "yes", "on"}
     return bool(value)
+
+
+def _param_action(value: Any, valid_actions: set[str], default: str) -> str:
+    action = str(value).strip()
+    if action in valid_actions:
+        return action
+    return default
 
 
 def main(args=None) -> None:

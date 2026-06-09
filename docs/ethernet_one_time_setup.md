@@ -790,3 +790,35 @@ throttled=0x0
 If undervoltage appears, stop and document it. Do not continue navigation until power is stable.
 
 Full validation is in `docs/navigation_gate_4.md`.
+
+## 12. Navigation Gate 8A Route Policy Setup
+
+Gate 8A adds target-aware navigation policy files and a dry-run smoke script. It does not add detector dependencies, model assets, or system packages.
+
+After pulling the Gate 8A commit on any machine that runs `room_navigation`, rebuild that package:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select room_navigation
+source install/setup.bash
+```
+
+For WSL/laptop testing:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install --packages-select room_navigation
+source install/setup.bash
+python3 scripts/navigation_gate8_policy_smoke.py --output-dir experiments/navigation_gate_8/policy_smoke
+```
+
+Installed route-policy configs:
+
+```text
+src/room_navigation/config/rooms.json
+src/room_navigation/config/rooms_gate8_waypoint_approach.json
+```
+
+Default behavior is safe: `route_policy_enabled:=false` and non-target tags use `non_target_action:=continue_search`, so a visible non-target marker cannot produce a forward approach command.

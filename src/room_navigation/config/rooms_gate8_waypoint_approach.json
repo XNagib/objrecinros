@@ -1,0 +1,34 @@
+{
+  "description": "Gate 8A dry-run test config. It explicitly allows tag 825 as an intermediate waypoint toward target 826.",
+  "default_target_tag_id": 826,
+  "tags": [
+    {
+      "id": 825,
+      "room_name": "Room 825",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Gate 8A waypoint test marker."
+    },
+    {
+      "id": 826,
+      "room_name": "Room 826",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Gate 8A target marker."
+    }
+  ],
+  "routes": [
+    {
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Dry-run only. Forward waypoint approach still requires the motion controller to be explicitly enabled in a later physical gate.",
+      "waypoints": [
+        {
+          "id": 825,
+          "action": "approach",
+          "notes": "Explicitly allowed waypoint action used only for Gate 8A policy validation."
+        }
+      ]
+    }
+  ]
+}

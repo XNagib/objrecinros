@@ -16,5 +16,19 @@
       "target_room_name": "Room 826",
       "notes": "Observed during live detector gate; example target tag for dry-run validation."
     }
+  ],
+  "routes": [
+    {
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Optional route metadata. Disabled unless route_policy_enabled=true.",
+      "waypoints": [
+        {
+          "id": 825,
+          "action": "continue_search",
+          "notes": "Intermediate marker example; default action does not allow forward approach."
+        }
+      ]
+    }
   ]
 }
