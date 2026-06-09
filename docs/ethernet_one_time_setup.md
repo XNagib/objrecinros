@@ -822,3 +822,5 @@ src/room_navigation/config/rooms_gate8_waypoint_approach.json
 ```
 
 Default behavior is safe: `route_policy_enabled:=false` and non-target tags use `non_target_action:=continue_search`, so a visible non-target marker cannot produce a forward approach command.
+
+Gate 8B adds `scripts/navigation_gate8b_live_monitor.py` for live status/cmd_vel logging. It uses existing ROS 2 Python dependencies and does not require additional package installation.

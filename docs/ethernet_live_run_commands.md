@@ -1945,3 +1945,134 @@ Next physical gate should be rotate-only again. Do not start waypoint approach y
 ```
 
 The untracked `Run commands.txt` file was reviewed during Gate 8A. It contains older run commands already superseded by this document and the gate docs. It is deliberately left untracked and unchanged.
+
+## 22. Navigation Gate 8B Live SUT Route Policy Dry Run
+
+Gate 8B uses the real laptop SUT-ArUcoNet v1 detector stream and real camera/tag observations, but still forbids physical motion.
+
+Use only:
+
+```text
+detections_topic=/sut_aruconet/detections
+target_tag_id=826
+route_policy_enabled=false
+non_target_action=continue_search
+controller cmd_vel_topic=/gate8b/cmd_vel_test
+real /cmd_vel Publisher count must stay 0
+```
+
+Use the Gate 5B Wi-Fi DDS topology. Check current IP addresses first and update both XML files if they changed:
+
+```bash
+# WSL
+hostname -I
+ip route get 10.141.134.5
+
+# Pi host
+ip -br -4 addr
+ping -c 4 192.168.186.2
+vcgencmd get_throttled
+vcgencmd measure_temp
+```
+
+Preflight inside the Pi container:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
+ros2 daemon stop
+
+mkdir -p experiments/navigation_gate_8/live_sut_dry_run/preflight
+
+ros2 node list --no-daemon \
+  | tee experiments/navigation_gate_8/live_sut_dry_run/preflight/node_list_before.txt
+
+ros2 topic info -v /room_navigation/status \
+  | tee experiments/navigation_gate_8/live_sut_dry_run/preflight/status_info_before.txt || true
+
+ros2 topic info -v /cmd_vel \
+  | tee experiments/navigation_gate_8/live_sut_dry_run/preflight/cmd_vel_info_before.txt
+```
+
+Expected:
+
+```text
+/room_navigation/status Publisher count: 0 before navigator starts
+/cmd_vel Publisher count: 0
+/cmd_vel Subscription count: 1 from /motion_control
+```
+
+Start or verify the Pi camera and laptop SUT detector using the Gate 5B commands above, then start the Pi navigator:
+
+```bash
+ros2 launch room_navigation room_tag_navigator.launch.py \
+  detections_topic:=/sut_aruconet/detections \
+  status_topic:=/room_navigation/status \
+  target_tag_id:=826 \
+  dry_run:=true \
+  route_policy_enabled:=false \
+  non_target_action:=continue_search \
+  stable_frames:=2 \
+  max_detection_age_sec:=2.0 \
+  max_inter_detection_gap_sec:=2.5 \
+  publish_period_sec:=0.5 \
+  log_every_n_status:=1 \
+  2>&1 | tee experiments/navigation_gate_8/live_sut_dry_run/room_tag_navigator.log
+```
+
+Start the controller on the test topic only:
+
+```bash
+ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
+  status_topic:=/room_navigation/status \
+  cmd_vel_topic:=/gate8b/cmd_vel_test \
+  motion_enabled:=true \
+  controller_dry_run:=true \
+  max_linear_speed:=0.0 \
+  max_angular_speed:=0.08 \
+  status_timeout_sec:=1.0 \
+  publish_period_sec:=0.1 \
+  log_every_n_commands:=1 \
+  2>&1 | tee experiments/navigation_gate_8/live_sut_dry_run/room_motion_controller_dry_run.log
+```
+
+Run one live monitor command per camera/tag scenario:
+
+```bash
+python3 scripts/navigation_gate8b_live_monitor.py \
+  --scenario no_marker \
+  --duration-sec 20 \
+  --output-dir experiments/navigation_gate_8/live_sut_dry_run
+
+python3 scripts/navigation_gate8b_live_monitor.py \
+  --scenario non_target_825 \
+  --duration-sec 25 \
+  --output-dir experiments/navigation_gate_8/live_sut_dry_run
+
+python3 scripts/navigation_gate8b_live_monitor.py \
+  --scenario target_826 \
+  --duration-sec 25 \
+  --output-dir experiments/navigation_gate_8/live_sut_dry_run
+
+python3 scripts/navigation_gate8b_live_monitor.py \
+  --scenario sequence_825_then_826 \
+  --duration-sec 40 \
+  --output-dir experiments/navigation_gate_8/live_sut_dry_run
+```
+
+Expected summaries:
+
+```text
+no_marker: PASS with no_detection/searching and rotate_search
+non_target_825: PASS with route_role=non_target and proposed_action=continue_search
+target_826: PASS with route_role=target, state=target_found, proposed_action=stop
+sequence_825_then_826: PASS with 825 non_target first, then 826 target_found
+nonzero_test_cmd_vel_count=0
+nonzero_real_cmd_vel_count=0
+```
+
+After Gate 8B passes, the next physical gate should be rotate-only again with `max_linear_speed:=0.0`.

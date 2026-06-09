@@ -174,3 +174,5 @@ PASS: No physical motion was used in Gate 8A.
 Gate 8A passes as navigation-policy validation suitable for thesis citation.
 
 The next physical gate should be rotate-only again, not waypoint approach. Reason: Gate 7 still showed pulsed motion due to low-rate Wi-Fi detection/stale safety stops. Before testing waypoint behavior or forward motion, improve the live detection transport/rate or explicitly accept the pulsed stop-start behavior in a supervised short test.
+
+Gate 8B extends this policy validation to the real laptop SUT detection stream and real camera/tag observations while still forbidding physical motion. See `docs/navigation_gate_8B.md`.
