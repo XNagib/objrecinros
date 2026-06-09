@@ -1041,7 +1041,7 @@ target_found: zero
 timeout: zero
 ```
 
-Part B real `/cmd_vel` is wheels-lifted or physically blocked only. Do not run it on the floor.
+Part B real `/cmd_vel` starts wheels-lifted or physically blocked. If that state prevents visible wheel motion, repeat only as a supervised floor micro-motion check at very low speed with power cutoff immediately accessible. This is not autonomous navigation.
 
 Observed Gate 3 Part B status on 2026-06-09:
 
@@ -1049,10 +1049,12 @@ Observed Gate 3 Part B status on 2026-06-09:
 Create 3 topics became discoverable from the Pi container with ROS_DOMAIN_ID=23 and Cyclone DDS.
 /battery_state was visible; battery percentage was about 0.91.
 /cmd_vel had the Create 3 motion_control subscriber.
+The robot did not visibly move during the lifted/blocked attempt.
+Supervised floor micro-motion was then performed at very low speed.
 Direct /cmd_vel forward command linear.x=0.04 worked at slow safe speed.
 Direct /cmd_vel rotate command angular.z=0.15 worked at slow safe speed.
 The room_motion_controller published expected /cmd_vel values, but physical wheel response during that controller attempt was inconclusive.
-Floor driving was not started.
+Autonomous navigation was not started.
 ```
 
 Direct base check from the Pi container:
@@ -1075,7 +1077,7 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
   "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
 ```
 
-Before floor driving, retest `room_motion_controller` physical wheel response and confirm stop behavior again.
+Before autonomous navigation, retest `room_motion_controller` physical wheel response and confirm stop behavior again.
 
 ## 16. Navigation Gate 4 Create 3 USB-C Onboard Pi Topology
 

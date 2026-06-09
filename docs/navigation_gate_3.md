@@ -6,14 +6,15 @@ Status:
 
 ```text
 Gate 3 Part A isolated /cmd_vel_test validation passed.
-Gate 3 Part B direct Create 3 /cmd_vel base check passed at slow speed.
+Gate 3 Part B lifted/blocked test did not produce visible wheel motion.
+Gate 3 Part B supervised floor micro-motion direct Create 3 /cmd_vel base check passed at slow speed.
 Gate 3 Part B controller-generated /cmd_vel was logged but physical wheel response was inconclusive.
-Floor driving is not started.
+Autonomous navigation and unsupervised floor driving are not started.
 ```
 
 ## Safety Rule
 
-Do not run this gate on the floor.
+Do not run this gate on the floor except for an explicitly supervised micro-motion check at very low speed with power cutoff immediately accessible.
 
 Part A uses:
 
@@ -25,7 +26,7 @@ CYCLONEDDS_URI unset
 
 That keeps the test off the live robot graph and prevents publishing to real `/cmd_vel`.
 
-Part B uses real `/cmd_vel` only after the robot is lifted or physically blocked.
+Part B first uses real `/cmd_vel` with the robot lifted or physically blocked. If the robot does not move while lifted but the base accepts direct commands, a supervised floor micro-motion check may be used only at very low speed and only for 1-second manual validation. This is not autonomous navigation.
 
 ## Common WSL Setup
 
@@ -179,9 +180,10 @@ This part is intentionally not automated. Run it only after Part A passes and th
 Physical preconditions:
 
 ```text
-Robot wheels lifted or robot physically blocked.
+Robot wheels lifted or robot physically blocked for the first attempt.
+For supervised floor micro-motion only: clear floor area, power cutoff accessible, operator watching the robot continuously.
 Clear access to power cut-off.
-No floor driving.
+No autonomous navigation or unsupervised floor driving.
 Only one motion controller is running.
 Only one robot base driver is subscribed to /cmd_vel.
 ```
@@ -213,7 +215,7 @@ Exactly the intended robot base driver subscribes to /cmd_vel.
 No old motion controller from another terminal is still running.
 ```
 
-Start the controller on real `/cmd_vel` only after the robot is lifted or blocked:
+Start the controller on real `/cmd_vel` only after the robot is lifted, blocked, or explicitly prepared for supervised low-speed floor micro-motion:
 
 ```bash
 ros2 launch room_navigation room_motion_controller_dry_run.launch.py \
@@ -298,7 +300,7 @@ Then stop the controller with `Ctrl+C`.
 
 If the motion-controller path is unclear, first verify that the Create 3 base itself accepts slow `/cmd_vel`.
 
-Run only while the robot is lifted or physically blocked:
+Run first while the robot is lifted or physically blocked. If the lifted/blocked state prevents visible wheel motion, repeat only as a supervised floor micro-motion check at the same low speed:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -324,9 +326,11 @@ Observed on 2026-06-09:
 Create 3 topics were discoverable from the Pi container.
 /battery_state percentage was about 0.91.
 /cmd_vel had the Create 3 motion_control subscriber.
+The robot did not visibly move during the lifted/blocked attempt.
+A supervised floor micro-motion check was then performed at very low speed.
 Direct forward command linear.x=0.04 worked at slow safe speed.
 Direct rotate command angular.z=0.15 worked at slow safe speed.
-Floor driving was not started.
+Autonomous navigation was not started.
 ```
 
 ## Part B Controller Attempt Result
@@ -338,8 +342,8 @@ The Pi initially did not have room_navigation installed; git pull and colcon bui
 The controller then published linear.x=0.04 and angular.z=0.0 on real /cmd_vel.
 The controller then published zero after target_found/stop and watchdog timeout.
 The user did not observe wheel rotation during the controller attempt.
-Direct /cmd_vel commands worked afterwards, so base actuation and DDS were valid.
-Controller physical actuation remains inconclusive and should be retested before floor driving.
+Direct /cmd_vel commands worked afterwards during supervised floor micro-motion, so base actuation and DDS were valid.
+Controller physical actuation remains inconclusive and should be retested before autonomous navigation.
 ```
 
 Saved Pi logs:
@@ -362,17 +366,18 @@ Part A /cmd_vel_test approach publishes linear.x=0.04 and angular.z=0.0.
 Part A /cmd_vel_test rotate_search publishes linear.x=0.0 and angular.z=0.15.
 Part A target_found publishes zero.
 Part A timeout publishes zero.
-Part B wheels-lifted real /cmd_vel confirms actual wheel direction and stop behavior.
+Part B lifted/blocked or supervised floor micro-motion real /cmd_vel confirms actual direction and stop behavior.
 Direct Create 3 /cmd_vel forward and rotate commands work at slow speed.
 Controller-generated /cmd_vel physical wheel response is confirmed, or explicitly marked inconclusive.
-Floor driving is not started.
+Autonomous navigation and unsupervised floor driving are not started.
 ```
 
 Current status:
 
 ```text
 Part A: passed.
-Part B direct Create 3 /cmd_vel base check: passed.
-Part B controller physical response: inconclusive; retest before floor driving.
-Floor driving: not started.
+Part B lifted/blocked direct Create 3 /cmd_vel base check: no visible wheel motion.
+Part B supervised floor micro-motion direct Create 3 /cmd_vel base check: passed.
+Part B controller physical response: inconclusive; retest before autonomous navigation.
+Autonomous navigation: not started.
 ```
