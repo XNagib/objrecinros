@@ -321,6 +321,7 @@ Gate 13B adds two explicit real-motion interlocks:
 ```text
 cmd_vel_safety_gate_node refuses /cmd_vel unless allow_real_cmd_vel_topic=true
 tag_approach_controller requires /room_navigation/status dry_run=false in the Gate 13B launch
+robot_safety_monitor keeps block_on_stop_status=false for Gate 13B
 ```
 
 The physical launch sets:
@@ -334,6 +335,8 @@ cmd_vel_safety_gate_node allow_real_cmd_vel_topic=true
 ```
 
 This means real `/cmd_vel` can only come from the safety gate, and only after the navigator has intentionally left dry-run mode.
+
+Create 3 `/stop_status` reports whether the robot is currently stopped. A stationary robot normally reports `is_stopped=true`, so Gate 13B does not treat that field as a safety block. The safety monitor still blocks hazards, stale required safety topics, kidnap/slip, disabled wheels, and critical battery.
 
 ## Physical Parameters
 
@@ -429,6 +432,7 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   stop_distance_m:=0.35 \
   status_timeout_sec:=0.5 \
   safety_timeout_sec:=0.5 \
+  block_on_stop_status:=false \
   allow_undecoded_approach:=false \
   allow_rotation_in_warning:=false \
   log_every_n_commands:=1

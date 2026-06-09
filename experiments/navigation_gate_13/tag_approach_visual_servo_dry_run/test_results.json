@@ -25,7 +25,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.199416,
+        "status_age_sec": 0.216285,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -63,7 +63,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.178506,
+        "status_age_sec": 0.187234,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -101,7 +101,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.199265,
+        "status_age_sec": 0.216542,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -139,7 +139,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.178407,
+        "status_age_sec": 0.187387,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -177,7 +177,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.199442,
+        "status_age_sec": 0.216639,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -215,7 +215,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.17852,
+        "status_age_sec": 0.187344,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -253,7 +253,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.199249,
+        "status_age_sec": 0.216318,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -291,7 +291,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.178491,
+        "status_age_sec": 0.187225,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -329,7 +329,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "stale",
-        "status_age_sec": 0.19955,
+        "status_age_sec": 0.216357,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -367,7 +367,7 @@
         "require_status_dry_run_false": false,
         "route_role": "none",
         "state": "no_detection",
-        "status_age_sec": 0.178398,
+        "status_age_sec": 0.187363,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -405,7 +405,7 @@
         "require_status_dry_run_false": false,
         "route_role": "non_target",
         "state": "tag_visible",
-        "status_age_sec": 0.199355,
+        "status_age_sec": 0.216634,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -443,7 +443,7 @@
         "require_status_dry_run_false": false,
         "route_role": "undecoded_candidate",
         "state": "undecoded_marker_visible",
-        "status_age_sec": 0.178166,
+        "status_age_sec": 0.187286,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -481,7 +481,7 @@
         "require_status_dry_run_false": false,
         "route_role": "undecoded_candidate",
         "state": "undecoded_marker_visible",
-        "status_age_sec": 0.199439,
+        "status_age_sec": 0.216361,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -519,7 +519,7 @@
         "require_status_dry_run_false": false,
         "route_role": "target_candidate",
         "state": "tag_visible",
-        "status_age_sec": 0.599483,
+        "status_age_sec": 0.63739,
         "status_dry_run": true,
         "target_tag_id": 826
       },
@@ -721,7 +721,7 @@
           "linear_y": 0.0,
           "linear_z": 0.0
         },
-        "reason": "safety_status_timeout:0.699s",
+        "reason": "safety_status_timeout:0.661s",
         "safety_state": "stale",
         "stop_required": true
       },

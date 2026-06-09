@@ -117,13 +117,15 @@ Blocking conditions:
 
 ```text
 hazard BACKUP_LIMIT/BUMP/CLIFF/STALL/WHEEL_DROP
-stop_status.is_stopped
+stop_status.is_stopped only when block_on_stop_status=true
 kidnap_status.is_kidnapped
 slip_status.is_slipping
 wheel_status.wheels_enabled == false
 critical battery
 required topic stale/missing
 ```
+
+`/stop_status` on Create 3 reports whether the robot is currently stopped. A stationary robot normally reports `is_stopped=true`, so this is not a hard safety block by default. Use `block_on_stop_status=true` only for diagnostic stop-state tests, not for Gate 13 tag-approach motion.
 
 Warning conditions:
 
@@ -273,7 +275,7 @@ safety_state=blocked
 reason=stop_status:is_stopped
 ```
 
-This was expected for the docked/stationary robot. Gate 13 must verify undocked `safety_state=clear` before allowing approach motion.
+This was the Gate 12 diagnostic observation with stop-status blocking enabled/treated as blocking. The Gate 13 approach launch keeps `block_on_stop_status=false`, because a stopped stationary robot must still be allowed to receive a supervised first motion command after all real safety blockers are clear.
 
 Command gate smoke:
 

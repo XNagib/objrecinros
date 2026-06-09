@@ -29,6 +29,7 @@ def generate_launch_description():
         DeclareLaunchArgument("safety_timeout_sec", default_value="0.5"),
         DeclareLaunchArgument("safety_stale_timeout_sec", default_value="5.0"),
         DeclareLaunchArgument("required_topics", default_value="stop_status,kidnap_status,slip_status,wheel_status,battery_state,odom"),
+        DeclareLaunchArgument("block_on_stop_status", default_value="false"),
         DeclareLaunchArgument("allow_rotation_in_warning", default_value="false"),
         DeclareLaunchArgument("log_every_n_commands", default_value="1"),
         Node(
@@ -59,6 +60,7 @@ def generate_launch_description():
                 "status_topic": LaunchConfiguration("safety_status_topic"),
                 "stale_timeout_sec": LaunchConfiguration("safety_stale_timeout_sec"),
                 "required_topics": LaunchConfiguration("required_topics"),
+                "block_on_stop_status": LaunchConfiguration("block_on_stop_status"),
                 "log_every_n_status": LaunchConfiguration("log_every_n_commands"),
             }],
         ),

@@ -92,6 +92,7 @@ class RobotSafetyMonitorNode(Node):
         self.declare_parameter("battery_block_percentage", 0.10)
         self.declare_parameter("ir_intensity_warning_threshold", -1)
         self.declare_parameter("cliff_intensity_warning_threshold", -1)
+        self.declare_parameter("block_on_stop_status", False)
         self.declare_parameter("log_every_n_status", 10)
 
         self.status_topic = str(self.get_parameter("status_topic").value)
@@ -104,6 +105,7 @@ class RobotSafetyMonitorNode(Node):
         self.battery_block_percentage = float(self.get_parameter("battery_block_percentage").value)
         self.ir_intensity_warning_threshold = int(self.get_parameter("ir_intensity_warning_threshold").value)
         self.cliff_intensity_warning_threshold = int(self.get_parameter("cliff_intensity_warning_threshold").value)
+        self.block_on_stop_status = _param_bool(self.get_parameter("block_on_stop_status").value)
         self.log_every_n_status = int(self.get_parameter("log_every_n_status").value)
 
         self.states: dict[str, TopicState] = {}
@@ -116,7 +118,7 @@ class RobotSafetyMonitorNode(Node):
         self.get_logger().info(
             "Robot safety monitor started: "
             f"status_topic={self.status_topic}, stale_timeout_sec={self.stale_timeout_sec}, "
-            f"required_topics={sorted(self.required_topics)}"
+            f"required_topics={sorted(self.required_topics)}, block_on_stop_status={self.block_on_stop_status}"
         )
 
     def _create_subscriptions(self) -> None:
@@ -255,7 +257,7 @@ class RobotSafetyMonitorNode(Node):
                 warnings.append(f"hazard:{hazard_type}")
 
         stop = self._summary("stop_status", {})
-        if stop.get("is_stopped"):
+        if self.block_on_stop_status and stop.get("is_stopped"):
             reasons.append("stop_status:is_stopped")
 
         kidnap = self._summary("kidnap_status", {})
@@ -362,6 +364,12 @@ def _max_value(summary: dict[str, Any]) -> int:
 
 def _finite_float(value: float) -> float | None:
     return float(value) if math.isfinite(float(value)) else None
+
+
+def _param_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes", "on"}
+    return bool(value)
 
 
 def main(args=None) -> None:

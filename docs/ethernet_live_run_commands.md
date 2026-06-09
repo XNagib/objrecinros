@@ -2660,6 +2660,7 @@ ros2 run robot_safety robot_safety_monitor_node --ros-args \
   -p status_topic:=/robot_safety/status \
   -p stale_timeout_sec:=5.0 \
   -p required_topics:=stop_status,kidnap_status,slip_status,wheel_status,battery_state,odom \
+  -p block_on_stop_status:=false \
   -p log_every_n_status:=2
 ```
 
@@ -2708,6 +2709,8 @@ Gate 12A observed live state while docked:
 reason=stop_status:is_stopped
 /cmd_vel Publisher count: 0
 ```
+
+That was a diagnostic interpretation from Gate 12A. For Gate 13 approach motion, keep `block_on_stop_status=false`; Create 3 `/stop_status.is_stopped=true` is normal when the robot is stationary and should not block the first supervised command by itself.
 
 Before Gate 13 tag-approach motion, undock or place the robot in the intended test state and confirm:
 
@@ -3163,6 +3166,7 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   stop_distance_m:=0.35 \
   status_timeout_sec:=0.5 \
   safety_timeout_sec:=0.5 \
+  block_on_stop_status:=false \
   allow_undecoded_approach:=false \
   allow_rotation_in_warning:=false \
   log_every_n_commands:=1
