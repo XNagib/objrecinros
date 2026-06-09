@@ -2927,3 +2927,168 @@ Pi temp before/during/after: 64.2 C / 66.4 C / 63.1 C.
 No new filtered dmesg USB reset/disconnect lines appeared during the audit.
 /cmd_vel Publisher count: 0.
 ```
+
+## 19. Navigation Gate 13A Tag Approach Visual-Servo Dry Run
+
+Gate 13A validates tag centering and approach command proposals on test topics only.
+
+Do not publish real `/cmd_vel` in this gate.
+
+Topology:
+
+```text
+Create 3 <-> Pi over USB-C for base state
+Pi RGB camera -> /camera/color/image_raw
+Laptop SUT-ArUcoNet v1 CUDA detector -> /sut_aruconet/detections
+Pi room_tag_navigator -> /room_navigation/status
+Pi tag_approach_controller -> /gate13a/cmd_vel_proposed_test
+Pi cmd_vel_safety_gate_node -> /gate13a/cmd_vel_safe_test
+```
+
+Use SUT-ArUcoNet v1 thesis settings:
+
+```text
+dictionary=4x4_1000
+imgsz=416
+conf=0.25
+iou=0.5
+max_hamming=0
+```
+
+Build after pulling changes:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+colcon build --symlink-install --packages-select robot_safety room_navigation
+source /workspaces/ObjRecInROS/install/setup.bash
+```
+
+Start Gate 13A controller stack on the Pi container:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate13a_pi_usb_wifi.xml
+ros2 daemon stop
+
+ros2 launch room_navigation gate13a_tag_approach_dry_run.launch.py \
+  max_linear_speed:=0.05 \
+  max_angular_speed:=0.15 \
+  center_deadband_px:=35.0 \
+  stop_area_ratio:=0.0065 \
+  stop_distance_m:=0.35 \
+  allow_undecoded_approach:=false \
+  log_every_n_commands:=1
+```
+
+The launch publishes only to:
+
+```text
+/gate13a/cmd_vel_proposed_test
+/gate13a/cmd_vel_safe_test
+/gate13a/tag_approach_status
+/gate13a/cmd_gate_status
+```
+
+It must not publish real `/cmd_vel`.
+
+Check real `/cmd_vel` before and during the gate:
+
+```bash
+ros2 topic info -v /cmd_vel
+ros2 topic echo --once /gate13a/tag_approach_status std_msgs/msg/String
+ros2 topic echo --once /gate13a/cmd_vel_proposed_test geometry_msgs/msg/Twist
+ros2 topic echo --once /gate13a/cmd_vel_safe_test geometry_msgs/msg/Twist
+```
+
+Expected visual-servo behavior:
+
+```text
+target left:
+  center_error_px < 0
+  angular.z > 0
+  linear.x = 0
+
+target right:
+  center_error_px > 0
+  angular.z < 0
+  linear.x = 0
+
+target centered and far:
+  abs(center_error_px) <= 35
+  area_ratio < 0.0065
+  linear.x <= 0.05
+  angular.z = 0
+
+target centered and near:
+  area_ratio >= 0.0065
+  linear.x = 0
+  angular.z = 0
+
+undecoded candidate:
+  center-only by default
+  no forward motion unless allow_undecoded_approach is explicitly enabled in a later gate
+```
+
+Run synthetic validation in WSL:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/navigation_gate13a_visual_servo_smoke.py \
+  --output-dir experiments/navigation_gate_13/tag_approach_visual_servo_dry_run
+
+source install/setup.bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/navigation_gate13a_ordered_wall_route_smoke.py \
+  --output-dir experiments/navigation_gate_13/tag_approach_visual_servo_dry_run
+```
+
+Live evidence recorder:
+
+```bash
+cd /mnt/d/ObjRecinROS/objrecinros_robot
+source /opt/ros/jazzy/setup.bash
+source /mnt/d/ObjRecinROS/aruco_detection/.venv-ros-live/bin/activate
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///home/nagib/cyclonedds_gate13a_laptop_wifi.xml
+
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/navigation_gate13a_live_recorder.py \
+  --duration-sec 20 \
+  --output-dir experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/live_826_center_far_candidate
+```
+
+Gate 13A observed result:
+
+```text
+PASS
+No real /cmd_vel messages were recorded.
+stop_area_ratio was calibrated to 0.0065 from live far/near tag area ratios.
+max_linear_speed=0.05
+max_angular_speed=0.15
+Undecoded marker approach remains disabled.
+```
+
+Ordered wall route policy supports arbitrary lists of length >= 4:
+
+```json
+{
+  "ordered_wall_tags": [823, 824, 825, 826, 827],
+  "target_tag_id": 826
+}
+```
+
+Rules:
+
+```text
+current index < target index -> move_right
+current index > target index -> move_left
+current == target -> stop/success
+unknown tag -> do not count as route progress
+target not in list -> preflight failure
+```

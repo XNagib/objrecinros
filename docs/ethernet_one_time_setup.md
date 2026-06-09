@@ -89,6 +89,29 @@ wlan0 address -> Pi Wi-Fi IP
 
 If Wi-Fi DHCP changes the `10.141.134.*` addresses, update the Wi-Fi XML snippets, firewall rules, and chrony Wi-Fi source.
 
+## Gate 13A Setup Note
+
+Navigation Gate 13A adds ROS Python integration nodes and scripts inside the existing robot workspace only. It does not add new system packages or detector/model dependencies.
+
+After pulling Gate 13A changes on WSL or the Pi container, rebuild:
+
+```bash
+cd /workspaces/ObjRecInROS
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+colcon build --symlink-install --packages-select robot_safety room_navigation
+source /workspaces/ObjRecInROS/install/setup.bash
+```
+
+The Gate 13A controller must remain on test topics until a later physical motion gate intentionally remaps it:
+
+```text
+/gate13a/cmd_vel_proposed_test
+/gate13a/cmd_vel_safe_test
+```
+
+Do not remap Gate 13A output to real `/cmd_vel` during setup.
+
 ## 1. Windows One-Time Network And Firewall Setup
 
 Run PowerShell as Administrator.

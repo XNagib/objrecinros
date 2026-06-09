@@ -1,0 +1,31 @@
+{
+  "ordered_wall_tags": [
+    823,
+    824,
+    825,
+    826
+  ],
+  "tags": [
+    {
+      "id": 823,
+      "room_name": "tag_823"
+    },
+    {
+      "id": 824,
+      "room_name": "tag_824"
+    },
+    {
+      "id": 825,
+      "room_name": "tag_825"
+    },
+    {
+      "id": 826,
+      "room_name": "tag_826"
+    },
+    {
+      "id": 999,
+      "room_name": "tag_999"
+    }
+  ],
+  "target_tag_id": 999
+}

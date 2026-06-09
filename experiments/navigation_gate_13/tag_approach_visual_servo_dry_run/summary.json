@@ -1,0 +1,104 @@
+{
+  "gate": "Navigation Gate 13A",
+  "title": "Tag approach visual-servo dry-run",
+  "status": "PASS",
+  "date": "2026-06-09",
+  "scope": {
+    "detector_model_code_changed": false,
+    "real_cmd_vel_used": false,
+    "depth_ir_pointcloud_used": false,
+    "physical_robot_motion": false,
+    "rgb_only_camera": true,
+    "safety_gate_output_topic": "/gate13a/cmd_vel_safe_test",
+    "proposed_cmd_topic": "/gate13a/cmd_vel_proposed_test"
+  },
+  "controller_parameters": {
+    "center_deadband_px": 35.0,
+    "angular_gain": 0.001,
+    "max_linear_speed_mps": 0.05,
+    "max_angular_speed_radps": 0.15,
+    "stop_area_ratio": 0.0065,
+    "stop_distance_m": 0.35,
+    "allow_undecoded_approach": false,
+    "status_timeout_sec": 0.4
+  },
+  "steering_sign_convention": {
+    "center_error_px": "center_x - image_center_x",
+    "negative_error": "tag is left of image center and produces positive angular.z",
+    "positive_error": "tag is right of image center and produces negative angular.z"
+  },
+  "synthetic_tests": {
+    "visual_servo_and_safety_gate": "PASS",
+    "ordered_wall_route_policy": "PASS",
+    "test_results": "test_results.json",
+    "ordered_wall_results": "ordered_wall_route_test_results.json"
+  },
+  "live_tests": {
+    "no_marker": {
+      "path": "live",
+      "status": "PASS",
+      "expected": "no_detection/stale and zero proposed command",
+      "real_cmd_vel_messages": 0
+    },
+    "target_left": {
+      "path": "live_826_left_candidate",
+      "status": "PASS",
+      "center_error_px_range": [-183.841949, -183.69696],
+      "proposed_linear_x_max": 0.0,
+      "proposed_angular_z_range": [0.0, 0.15],
+      "real_cmd_vel_messages": 0
+    },
+    "target_right": {
+      "path": "live_826_right_candidate",
+      "status": "PASS",
+      "center_error_px_range": [194.679077, 194.818359],
+      "proposed_linear_x_max": 0.0,
+      "proposed_angular_z_range": [-0.15, 0.0],
+      "real_cmd_vel_messages": 0
+    },
+    "target_center_far": {
+      "path": "live_826_center_far_candidate",
+      "status": "PASS",
+      "area_ratio_range": [0.001715, 0.001752],
+      "center_error_px_range": [18.156219, 18.25592],
+      "proposed_linear_x_max": 0.05,
+      "proposed_angular_z_range": [0.0, 0.0],
+      "real_cmd_vel_messages": 0
+    },
+    "target_center_near": {
+      "path": "live_826_center_near_calibrated",
+      "status": "PASS",
+      "area_ratio_range": [0.007752, 0.007814],
+      "center_error_px_range": [-8.238342, -8.143341],
+      "proposed_linear_x_max": 0.0,
+      "proposed_angular_z_range": [0.0, 0.0],
+      "real_cmd_vel_messages": 0
+    }
+  },
+  "live_calibration": {
+    "old_stop_area_ratio": 0.18,
+    "observed_far_area_ratio": [0.001715, 0.001752],
+    "observed_near_area_ratio": [0.007752, 0.007814],
+    "selected_stop_area_ratio": 0.0065,
+    "reason": "Stop threshold is between observed far and near live SUT tag areas."
+  },
+  "undecoded_candidate_behavior": {
+    "synthetic_undecoded_centering": "PASS",
+    "live_pure_undecoded_only_case_observed": false,
+    "live_note": "Some live messages included decoded target plus undecoded candidates; decoded target policy won as intended.",
+    "default_forward_approach_to_undecoded": false
+  },
+  "pi_health": {
+    "throttled_after": "throttled=0x0",
+    "temperature_after": "temp=66.4'C",
+    "source_files": [
+      "pi_remote_snapshot/host/vcgencmd_after_gate13a.txt",
+      "pi_remote_snapshot/host/pi_temp_after_gate13a.txt"
+    ]
+  },
+  "build_and_tests": {
+    "colcon_build": "PASS: room_navigation robot_safety",
+    "visual_servo_smoke": "PASS",
+    "ordered_wall_route_smoke": "PASS"
+  }
+}

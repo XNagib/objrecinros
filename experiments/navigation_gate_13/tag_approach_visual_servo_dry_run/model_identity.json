@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "checked_at": "2026-06-09",
+  "robot_model_directory": "D:/ObjRecinROS/objrecinros_robot/src/sut_aruconet_detector/models/SUT-ArUcoNet-v1",
+  "canonical_release_model_directory": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1",
+  "identity": {
+    "detector_project_commit": "1730fd31",
+    "public_release_commit": "fb547c5",
+    "detector_tensor_sha256": "72516d9e108fb1b773174b5db5e27ba0323492294f7bc23912831e4d224f850f",
+    "equivalent_research_detector_file_sha256": "6b0a65546f5d761a46679379f11ed19c34d1895bdd530bc7646df6f5bb7f95df",
+    "max_tensor_difference": 0.0
+  },
+  "robot_files": [
+    {
+      "path": "src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/detector.pt",
+      "size_bytes": 5388541,
+      "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f",
+      "matches_release": true
+    },
+    {
+      "path": "src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/corner_refiner.pt",
+      "size_bytes": 946109,
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933",
+      "matches_release": true
+    },
+    {
+      "path": "src/sut_aruconet_detector/models/SUT-ArUcoNet-v1/model_manifest.json",
+      "size_bytes": 2248,
+      "sha256": "e5f444d6617298b8c09dd2f91b0c9d3dbf6b1786f7510699438fc91ac85cefe5",
+      "matches_release": true
+    }
+  ],
+  "release_files": [
+    {
+      "path": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1/detector.pt",
+      "size_bytes": 5388541,
+      "sha256": "4ca8eaf57fbc20410548083fd49c8755d9a9327f722e52da4a755253e99c5f6f"
+    },
+    {
+      "path": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1/corner_refiner.pt",
+      "size_bytes": 946109,
+      "sha256": "8bd4eadc73b9264832709294370ae18f176818d0cc55d9d620af868645234933"
+    },
+    {
+      "path": "D:/ObjRecinROS/public_release/SUT-ArUcoNet/models/SUT-ArUcoNet-v1/model_manifest.json",
+      "size_bytes": 2248,
+      "sha256": "e5f444d6617298b8c09dd2f91b0c9d3dbf6b1786f7510699438fc91ac85cefe5"
+    }
+  ],
+  "runtime_settings": {
+    "dictionary": "4x4_1000",
+    "imgsz": 416,
+    "conf": 0.25,
+    "iou": 0.5,
+    "max_hamming": 0,
+    "device": "CUDA laptop GPU"
+  }
+}

@@ -1,0 +1,715 @@
+{
+  "allow_undecoded_approach": false,
+  "command_results": [
+    {
+      "expected": {
+        "angular_z": 0.1,
+        "decision": "center",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_left_rotate_left",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.1,
+        "area_ratio": 0.0017,
+        "center_error_px": -100.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "center",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "off_center_angular_only",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.178513,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.1,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": -0.1,
+        "decision": "center",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_right_rotate_right",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": -0.1,
+        "area_ratio": 0.0017,
+        "center_error_px": 100.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "center",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "off_center_angular_only",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.199275,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": -0.1,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "approach",
+        "linear_x": 0.05
+      },
+      "name": "decoded_target_centered_far_forward",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": true,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "approach",
+        "eligible": true,
+        "linear_x": 0.05,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "centered_far_slow_forward",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.178473,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.05,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_centered_close_area_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.22,
+        "center_error_px": 0.0,
+        "centered": true,
+        "close_enough": true,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "close_enough",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.199438,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_centered_live_calibrated_area_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.008,
+        "center_error_px": 0.0,
+        "centered": true,
+        "close_enough": true,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "close_enough",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.178492,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_centered_close_pose_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": true,
+        "close_enough": true,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": 0.3,
+        "reason": "close_enough",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.199125,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": -0.08,
+        "decision": "center",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_off_center_far_no_forward",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": -0.08,
+        "area_ratio": 0.0017,
+        "center_error_px": 80.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "center",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "off_center_angular_only",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.178872,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": -0.08,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.15,
+        "decision": "center",
+        "linear_x": 0.0
+      },
+      "name": "decoded_target_large_error_clamped",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.15,
+        "area_ratio": 0.0017,
+        "center_error_px": -300.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "center",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "off_center_angular_only",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.199603,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.15,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "stale_status_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": false,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "stop_state:stale",
+        "route_role": "target_candidate",
+        "state": "stale",
+        "status_age_sec": 0.178339,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "no_detection_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": null,
+        "center_error_px": null,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": false,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "stop_state:no_detection",
+        "route_role": "none",
+        "state": "no_detection",
+        "status_age_sec": 0.199283,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "stop",
+        "linear_x": 0.0
+      },
+      "name": "decoded_non_target_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": false,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "not_approach_role:non_target",
+        "route_role": "non_target",
+        "state": "tag_visible",
+        "status_age_sec": 0.178444,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.06,
+        "decision": "center",
+        "linear_x": 0.0
+      },
+      "name": "undecoded_left_center_only",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.06,
+        "area_ratio": 0.0017,
+        "center_error_px": -60.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "center",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "off_center_angular_only",
+        "route_role": "undecoded_candidate",
+        "state": "undecoded_marker_visible",
+        "status_age_sec": 0.199503,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.06,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "centered_hold",
+        "linear_x": 0.0
+      },
+      "name": "undecoded_centered_hold_default",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": true,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "centered_hold",
+        "eligible": true,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "undecoded_approach_disabled",
+        "route_role": "undecoded_candidate",
+        "state": "undecoded_marker_visible",
+        "status_age_sec": 0.178547,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "reason": "status_timeout"
+      },
+      "name": "status_timeout_stop",
+      "observed_status": {
+        "allow_undecoded_approach": false,
+        "angular_z": 0.0,
+        "area_ratio": 0.0017,
+        "center_error_px": 0.0,
+        "centered": false,
+        "close_enough": false,
+        "cmd_vel_topic": "/gate13a/cmd_vel_proposed_test",
+        "decision": "stop",
+        "eligible": false,
+        "linear_x": 0.0,
+        "nearest_tag_id": 826,
+        "pose_distance_m": null,
+        "reason": "status_timeout",
+        "route_role": "target_candidate",
+        "state": "tag_visible",
+        "status_age_sec": 0.610433,
+        "target_tag_id": 826
+      },
+      "observed_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    }
+  ],
+  "max_angular_speed": 0.15,
+  "max_linear_speed": 0.05,
+  "proposed_topic": "/gate13a/cmd_vel_proposed_test",
+  "real_cmd_vel_used": false,
+  "safe_topic": "/gate13a/cmd_vel_safe_test",
+  "safety_results": [
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "pass",
+        "linear_x": 0.05
+      },
+      "name": "clear_forward_pass",
+      "observed_gate_status": {
+        "decision": "pass",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.05,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.05,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "clear",
+        "safety_state": "clear",
+        "stop_required": false
+      },
+      "observed_safe_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.05,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "zero",
+        "linear_x": 0.0
+      },
+      "name": "blocked_forward_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.05,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "hazard:BUMP",
+        "safety_state": "blocked",
+        "stop_required": true
+      },
+      "observed_safe_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "decision": "zero",
+        "linear_x": 0.0
+      },
+      "name": "stale_safety_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.05,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "stale:hazard_detection",
+        "safety_state": "stale",
+        "stop_required": true
+      },
+      "observed_safe_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.06,
+        "decision": "warning_rotation_only",
+        "linear_x": 0.0
+      },
+      "name": "warning_rotation_only",
+      "observed_gate_status": {
+        "decision": "warning_rotation_only",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.06,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.06,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "warning_allows_rotation_only",
+        "safety_state": "warning",
+        "stop_required": false
+      },
+      "observed_safe_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.06,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    },
+    {
+      "expected": {
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "safety_state": "stale"
+      },
+      "name": "safety_timeout_zero",
+      "observed_gate_status": {
+        "decision": "zero",
+        "output": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "proposed": {
+          "angular_x": 0.0,
+          "angular_y": 0.0,
+          "angular_z": 0.0,
+          "linear_x": 0.0,
+          "linear_y": 0.0,
+          "linear_z": 0.0
+        },
+        "reason": "safety_status_timeout:0.667s",
+        "safety_state": "stale",
+        "stop_required": true
+      },
+      "observed_safe_twist": {
+        "angular_x": 0.0,
+        "angular_y": 0.0,
+        "angular_z": 0.0,
+        "linear_x": 0.0,
+        "linear_y": 0.0,
+        "linear_z": 0.0
+      },
+      "passed": true
+    }
+  ],
+  "status": "PASS",
+  "steering_sign_convention": "center_error_px = center_x - image_center_x; negative means tag left and produces positive angular.z",
+  "stop_area_ratio": 0.0065,
+  "stop_distance_m": 0.35
+}

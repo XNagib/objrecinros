@@ -1,0 +1,9 @@
+header:
+  stamp:
+    sec: 1781013900
+    nanosec: 345440333
+  frame_id: camera_color_optical_frame
+detections: []
+image_width: 640
+image_height: 480
+---

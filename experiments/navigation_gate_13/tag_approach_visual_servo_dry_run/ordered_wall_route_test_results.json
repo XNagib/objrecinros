@@ -1,0 +1,43 @@
+{
+  "ordered_wall_tags_rule": "length >= 4; current index < target index -> move_right; current index > target index -> move_left; target index equal -> stop; unknown tag ignored",
+  "real_cmd_vel_used": false,
+  "results": [
+    {
+      "name": "ordered_wall_start_before_target_move_right",
+      "reason": "current index before target index produced move_right",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_start_before_target_move_right_statuses.jsonl"
+    },
+    {
+      "name": "ordered_wall_start_after_target_move_left",
+      "reason": "current index after target index produced move_left",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_start_after_target_move_left_statuses.jsonl"
+    },
+    {
+      "name": "ordered_wall_start_at_target_stop",
+      "reason": "current index equal target index produced stop/success",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_start_at_target_stop_statuses.jsonl"
+    },
+    {
+      "name": "ordered_wall_unknown_tag_ignored",
+      "reason": "unknown tag did not count as route progress",
+      "status": "PASS",
+      "statuses": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_unknown_tag_ignored_statuses.jsonl"
+    },
+    {
+      "config": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_target_not_in_list_preflight_failure.json",
+      "name": "ordered_wall_target_not_in_list_preflight_failure",
+      "reason": "ordered_wall_tags route preflight failed: active target_tag_id must be present in ordered_wall_tags",
+      "status": "PASS"
+    },
+    {
+      "config": "experiments/navigation_gate_13/tag_approach_visual_servo_dry_run/ordered_wall_too_short_preflight_failure.json",
+      "name": "ordered_wall_too_short_preflight_failure",
+      "reason": "ordered_wall_tags route preflight failed: list length must be >= 4",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

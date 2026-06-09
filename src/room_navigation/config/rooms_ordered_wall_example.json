@@ -1,0 +1,42 @@
+{
+  "description": "Ordered wall route example. The ordered_wall_tags list may contain four or more tags; the robot may start near any listed tag.",
+  "target_tag_id": 826,
+  "ordered_wall_tags": [823, 824, 825, 826, 827],
+  "tags": [
+    {
+      "id": 823,
+      "room_name": "Wall tag 823",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Example ordered-wall tag before the target."
+    },
+    {
+      "id": 824,
+      "room_name": "Wall tag 824",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Example ordered-wall tag before the target."
+    },
+    {
+      "id": 825,
+      "room_name": "Wall tag 825",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Observed live marker; ordered-wall index is before target 826."
+    },
+    {
+      "id": 826,
+      "room_name": "Room 826",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Ordered-wall target marker."
+    },
+    {
+      "id": 827,
+      "room_name": "Wall tag 827",
+      "target_tag_id": 826,
+      "target_room_name": "Room 826",
+      "notes": "Example ordered-wall tag after the target."
+    }
+  ]
+}

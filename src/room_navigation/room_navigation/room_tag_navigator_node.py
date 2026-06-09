@@ -17,7 +17,7 @@ from std_msgs.msg import String
 from perception_msgs.msg import ArucoDetection, ArucoDetections
 
 
-VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search", "center_unknown"}
+VALID_ACTIONS = {"stop", "rotate_search", "approach", "continue_search", "center_unknown", "move_left", "move_right"}
 VALID_NON_TARGET_ACTIONS = {"stop", "continue_search"}
 VALID_STATES = {
     "searching",
@@ -54,6 +54,16 @@ class RouteWaypoint:
     tag_id: int
     action: str = "continue_search"
     notes: str = ""
+
+
+@dataclass(frozen=True)
+class OrderedWallDecision:
+    current_index: int | None
+    target_index: int | None
+    direction: str
+    action: str
+    route_role: str
+    reason: str
 
 
 class RoomTagNavigatorNode(Node):
@@ -94,9 +104,11 @@ class RoomTagNavigatorNode(Node):
         )
 
         self.config_file = self._resolve_config_file()
-        self.rooms, self.default_target_tag_id, self.routes = self._load_config(self.config_file)
+        self.rooms, self.default_target_tag_id, self.routes, self.ordered_wall_tags = self._load_config(self.config_file)
         if self.explicit_target_tag_id is not None:
             self.default_target_tag_id = self.explicit_target_tag_id
+        self.ordered_wall_index = {tag_id: index for index, tag_id in enumerate(self.ordered_wall_tags)}
+        self._validate_ordered_wall_route()
 
         self.visible_history: deque[int] = deque(maxlen=self.stable_frames)
         self.current_tag_id: int | None = None
@@ -117,6 +129,7 @@ class RoomTagNavigatorNode(Node):
             f"stable_frames={self.stable_frames}, max_detection_age_sec={self.max_detection_age_sec}, "
             f"max_inter_detection_gap_sec={self.max_inter_detection_gap_sec}, "
             f"route_policy_enabled={self.route_policy_enabled}, non_target_action={self.non_target_action}, "
+            f"ordered_wall_tags={self.ordered_wall_tags}, "
             f"dry_run={self.dry_run}"
         )
         if not self.dry_run:
@@ -196,12 +209,18 @@ class RoomTagNavigatorNode(Node):
             target_id, target_room_name = self._target_for_room(nearest_room)
         target_found = stable and target_id is not None and nearest_id == target_id
         waypoint = self._route_waypoint(nearest_id, target_id)
+        ordered_wall = self._ordered_wall_decision(nearest_id, target_id) if stable else None
 
         if target_found:
             state = "target_found"
             action = "stop"
             route_role = "target"
             reason = "stable target tag matches requested target"
+        elif ordered_wall is not None and ordered_wall.route_role == "ordered_wall_waypoint":
+            state = "waypoint_visible"
+            action = ordered_wall.action
+            route_role = ordered_wall.route_role
+            reason = ordered_wall.reason
         elif stable and waypoint is not None:
             state = "waypoint_visible"
             action = waypoint.action
@@ -246,9 +265,14 @@ class RoomTagNavigatorNode(Node):
             "route_policy_enabled": self.route_policy_enabled,
             "route_role": route_role,
             "is_target": route_role == "target",
-            "is_waypoint": route_role == "waypoint",
+            "is_waypoint": route_role in {"waypoint", "ordered_wall_waypoint"},
             "waypoint_action": waypoint.action if waypoint is not None else None,
             "waypoint_notes": waypoint.notes if waypoint is not None else "",
+            "ordered_wall_tags": self.ordered_wall_tags,
+            "ordered_wall_current_index": ordered_wall.current_index if ordered_wall is not None else self.ordered_wall_index.get(nearest_id),
+            "ordered_wall_target_index": ordered_wall.target_index if ordered_wall is not None else self.ordered_wall_index.get(target_id),
+            "ordered_wall_direction": ordered_wall.direction if ordered_wall is not None else self._ordered_wall_direction_or_none(nearest_id, target_id),
+            "ordered_wall_route_step": ordered_wall.action if ordered_wall is not None else self._ordered_wall_route_step_or_none(nearest_id, target_id),
             "reason": reason,
         })
         return status
@@ -309,6 +333,11 @@ class RoomTagNavigatorNode(Node):
             "is_waypoint": False,
             "waypoint_action": None,
             "waypoint_notes": "",
+            "ordered_wall_tags": self.ordered_wall_tags,
+            "ordered_wall_current_index": None,
+            "ordered_wall_target_index": self.ordered_wall_index.get(self.default_target_tag_id),
+            "ordered_wall_direction": None,
+            "ordered_wall_route_step": None,
         }
         if msg is not None:
             stamp_ns = _stamp_ns(msg.header.stamp)
@@ -460,6 +489,86 @@ class RoomTagNavigatorNode(Node):
             return None
         return self.routes.get(target_id, {}).get(tag_id)
 
+    def _ordered_wall_decision(self, tag_id: int, target_id: int | None) -> OrderedWallDecision | None:
+        if not self.route_policy_enabled or not self.ordered_wall_tags or target_id is None or tag_id == target_id:
+            return None
+        current_index = self.ordered_wall_index.get(tag_id)
+        target_index = self.ordered_wall_index.get(target_id)
+        if current_index is None or target_index is None:
+            return None
+        if current_index < target_index:
+            return OrderedWallDecision(
+                current_index=current_index,
+                target_index=target_index,
+                direction="right",
+                action="move_right",
+                route_role="ordered_wall_waypoint",
+                reason="ordered wall route: current tag index is before target index",
+            )
+        if current_index > target_index:
+            return OrderedWallDecision(
+                current_index=current_index,
+                target_index=target_index,
+                direction="left",
+                action="move_left",
+                route_role="ordered_wall_waypoint",
+                reason="ordered wall route: current tag index is after target index",
+            )
+        return OrderedWallDecision(
+            current_index=current_index,
+            target_index=target_index,
+            direction="at_target",
+            action="stop",
+            route_role="target",
+            reason="ordered wall route: current tag is the target",
+        )
+
+    def _ordered_wall_direction_or_none(self, tag_id: int, target_id: int | None) -> str | None:
+        if not self.ordered_wall_tags:
+            return None
+        current_index = self.ordered_wall_index.get(tag_id)
+        target_index = self.ordered_wall_index.get(target_id)
+        if current_index is None:
+            return "unknown_tag"
+        if target_index is None:
+            return "target_not_in_route"
+        if current_index < target_index:
+            return "right"
+        if current_index > target_index:
+            return "left"
+        return "at_target"
+
+    def _ordered_wall_route_step_or_none(self, tag_id: int, target_id: int | None) -> str | None:
+        direction = self._ordered_wall_direction_or_none(tag_id, target_id)
+        if direction == "right":
+            return "move_right"
+        if direction == "left":
+            return "move_left"
+        if direction == "at_target":
+            return "stop"
+        if direction == "unknown_tag":
+            return "ignore_unknown"
+        if direction == "target_not_in_route":
+            return "preflight_failed"
+        return None
+
+    def _validate_ordered_wall_route(self) -> None:
+        if not self.ordered_wall_tags:
+            return
+        if len(self.ordered_wall_tags) < 4:
+            raise RuntimeError(
+                "ordered_wall_tags route preflight failed: list length must be >= 4"
+            )
+        if len(set(self.ordered_wall_tags)) != len(self.ordered_wall_tags):
+            raise RuntimeError(
+                "ordered_wall_tags route preflight failed: duplicate tag IDs are not allowed"
+            )
+        target_id = self.default_target_tag_id
+        if target_id is None or target_id not in self.ordered_wall_index:
+            raise RuntimeError(
+                "ordered_wall_tags route preflight failed: active target_tag_id must be present in ordered_wall_tags"
+            )
+
     def _room_for_tag(self, tag_id: int) -> RoomTag:
         room = self.rooms.get(tag_id)
         if room is not None:
@@ -477,13 +586,17 @@ class RoomTagNavigatorNode(Node):
             return Path(value).expanduser()
         return Path(get_package_share_directory("room_navigation")) / "config" / "rooms.json"
 
-    def _load_config(self, path: Path) -> tuple[dict[int, RoomTag], int | None, dict[int, dict[int, RouteWaypoint]]]:
+    def _load_config(
+        self,
+        path: Path,
+    ) -> tuple[dict[int, RoomTag], int | None, dict[int, dict[int, RouteWaypoint]], list[int]]:
         if not path.exists():
             self.get_logger().warning(f"room config file does not exist: {path}; using empty room map")
-            return {}, None, {}
+            return {}, None, {}, []
         with path.open("r", encoding="utf-8") as handle:
             data = json.load(handle)
-        default_target = data.get("default_target_tag_id")
+        default_target = data.get("target_tag_id", data.get("default_target_tag_id"))
+        ordered_wall_tags = [int(tag_id) for tag_id in data.get("ordered_wall_tags", [])]
         rooms: dict[int, RoomTag] = {}
         for item in data.get("tags", []):
             tag_id = int(item["id"])
@@ -514,7 +627,7 @@ class RoomTagNavigatorNode(Node):
                     notes=str(item.get("notes", "")),
                 )
             routes[target_tag_id] = waypoints
-        return rooms, int(default_target) if default_target is not None else None, routes
+        return rooms, int(default_target) if default_target is not None else None, routes, ordered_wall_tags
 
 
 def _polygon_area(corners: list[float]) -> float:
