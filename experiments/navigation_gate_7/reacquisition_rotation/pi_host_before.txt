@@ -1,0 +1,3 @@
+﻿host_start=2026-06-09T08:16:02,648211161+02:00
+vcgencmd_before=throttled=0x0
+temp_before=temp=59.3'C

@@ -1,0 +1,5 @@
+﻿[INFO] [launch]: All log files can be found below /root/.ros/log/2026-06-09-08-06-56-009860-objrec-pi-3551
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [rgb_camera_node-1]: process started with pid [3555]
+[rgb_camera_node-1] [INFO] [1780985216.680453441] [rgb_camera_node]: Trying to open camera device index 0
+[rgb_camera_node-1] [INFO] [1780985217.868103663] [rgb_camera_node]: RGB camera node started on device 0, publishing /camera/color/image_raw

@@ -1,0 +1,169 @@
+﻿container_date=2026-06-09T08:06:44,336914450+02:00
+ROS env:
+ROS_DOMAIN_ID=23
+CYCLONEDDS_URI=file:///tmp/cyclonedds_gate7_pi_usb_wifi.xml
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+
+Node list before camera:
+/_internal/composite_hazard
+/_internal/kinematics_engine
+/_internal/mobility
+/_internal/stasis
+/mobility_monitor
+/motion_control
+/robot_state
+/static_transform
+/system_health
+/ui_mgr
+
+/room_navigation/status before:
+
+/cmd_vel before:
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 0
+
+Subscription count: 1
+
+Node name: motion_control
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: SUBSCRIPTION
+GID: 01.10.29.9c.be.30.08.0a.30.d2.da.0d.00.00.9a.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (5)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+
+/battery_state:
+header:
+  stamp:
+    sec: 1780985212
+    nanosec: 934828155
+  frame_id: ''
+voltage: 14.267999649047852
+temperature: 37.75
+current: -0.628000020980835
+charge: 0.5440000295639038
+capacity: 1.8450000286102295
+design_capacity: 1.8450000286102295
+percentage: 0.28999999165534973
+power_supply_status: 0
+power_supply_health: 0
+power_supply_technology: 0
+present: true
+cell_voltage: []
+cell_temperature: []
+location: ''
+serial_number: ''
+---
+
+/odom:
+header:
+  stamp:
+    sec: 1780985214
+    nanosec: 291543280
+  frame_id: odom
+child_frame_id: base_link
+pose:
+  pose:
+    position:
+      x: 0.5620419383049011
+      y: -0.3044562339782715
+      z: -0.008002158254384995
+    orientation:
+      x: -0.006906492169946432
+      y: -0.003730568801984191
+      z: -0.023271875455975533
+      w: 0.9996983408927917
+  covariance:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+twist:
+  twist:
+    linear:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    angular:
+      x: 0.0
+      y: -2.3065682697165357e-09
+      z: 0.0
+  covariance:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+---

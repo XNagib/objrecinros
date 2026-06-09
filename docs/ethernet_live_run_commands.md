@@ -1682,3 +1682,157 @@ Final power: throttled=0x0, Pi temperature about 62 C.
 Limitation: run was intentionally short and did not attempt full target reacquisition.
 Decision: supervised SUT-only closed-loop micro-motion is validated; autonomous search/multi-room navigation is still deferred.
 ```
+
+## 20. Navigation Gate 7 SUT-Only Target Reacquisition Rotation
+
+Gate 7 validates a supervised rotate-only reacquisition of target tag `826`.
+
+Do not benchmark other detectors in this gate.
+Do not run OpenCV, DeepTag, or DeepArUco++ for navigation.
+Do not publish forward linear motion.
+Do not start autonomous or unsupervised floor driving.
+
+Required physical confirmation:
+
+```text
+CLEAN GATE 7 RERUN READY: only tag 826 will be revealed, clear area, power cutoff accessible, robot supervised
+```
+
+Use the Gate 5B/Gate 6 topology:
+
+```text
+Create 3 <-> Pi over USB-C for /cmd_vel, /odom, /battery_state
+Pi camera publishes /camera/color/image_raw
+Laptop GPU runs SUT-ArUcoNet v1 only
+Laptop publishes /sut_aruconet/detections only
+Pi runs room_tag_navigator and room_motion_controller
+Laptop must not publish /cmd_vel
+```
+
+Before every Gate 7 run, verify:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source /workspaces/ObjRecInROS/install/setup.bash
+export ROS_DOMAIN_ID=23
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_gate5b_pi_usb_wifi.xml
+
+ros2 node list --no-daemon | grep -E 'room_tag_navigator|room_motion_controller' || true
+ros2 topic info -v /room_navigation/status || true
+ros2 topic info -v /cmd_vel
+ros2 topic info -v /sut_aruconet/detections
+vcgencmd get_throttled
+vcgencmd measure_temp
+```
+
+Expected:
+
+```text
+No room_tag_navigator or room_motion_controller nodes before the test.
+/room_navigation/status has no publisher before starting the navigator.
+/cmd_vel Publisher count: 0.
+/cmd_vel Subscription count: 1 from /motion_control.
+/sut_aruconet/detections Publisher count: 1 from laptop SUT detector.
+vcgencmd get_throttled reports throttled=0x0.
+```
+
+Confirm target-hidden initial condition:
+
+```bash
+ros2 topic echo --once /sut_aruconet/detections perception_msgs/msg/ArucoDetections
+```
+
+Expected:
+
+```text
+decoded_count=0, or detections list has no decoded tag 826.
+```
+
+Navigator for the 1 FPS rotate-only reacquisition micro-run:
+
+```bash
+ros2 run room_navigation room_tag_navigator --ros-args \
+  -r __node:=room_tag_navigator \
+  -p detections_topic:=/sut_aruconet/detections \
+  -p status_topic:=/room_navigation/status \
+  -p target_tag_id:=826 \
+  -p stable_frames:=2 \
+  -p max_detection_age_sec:=2.0 \
+  -p max_inter_detection_gap_sec:=3.0 \
+  -p publish_period_sec:=0.25 \
+  -p dry_run:=false \
+  -p log_every_n_status:=1
+```
+
+Controller for rotate-only motion:
+
+```bash
+ros2 run room_navigation room_motion_controller --ros-args \
+  -r __node:=room_motion_controller \
+  -p status_topic:=/room_navigation/status \
+  -p cmd_vel_topic:=/cmd_vel \
+  -p motion_enabled:=true \
+  -p dry_run:=false \
+  -p max_linear_speed:=0.0 \
+  -p max_angular_speed:=0.08 \
+  -p status_timeout_sec:=1.2 \
+  -p publish_period_sec:=0.1 \
+  -p log_every_n_commands:=1
+```
+
+During the run:
+
+```text
+Start with tag 826 hidden.
+Robot should rotate slowly with linear.x=0.0 and angular.z=0.08.
+Reveal only tag 826.
+Navigator should transition to state=target_found and proposed_action=stop.
+Controller should publish linear.x=0.0 and angular.z=0.0.
+Stop all nodes after the short test.
+```
+
+Emergency/final zero:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}"
+```
+
+Post-run verification:
+
+```bash
+ros2 node list --no-daemon | grep -E 'room_tag_navigator|room_motion_controller' || true
+ros2 topic info -v /cmd_vel
+vcgencmd get_throttled
+vcgencmd measure_temp
+```
+
+Expected:
+
+```text
+No room navigation/controller nodes remain.
+/cmd_vel Publisher count: 0.
+/cmd_vel Subscription count: 1 from /motion_control.
+throttled=0x0.
+```
+
+Gate 7 observed result on 2026-06-09:
+
+```text
+First attempt: safe but did not pass because non-target tag 825 became visible/stable before target 826.
+First attempt cleanup: /cmd_vel Publisher count returned to 0.
+
+826-only rerun: PASS.
+Initial condition: decoded_count=0 with target hidden.
+Search command: linear.x=0.0, angular.z=0.08.
+Reacquisition: tag 826 decoded and stable for 2 frames.
+Navigator: state=target_found, proposed_action=stop.
+Controller: published_linear=0.000, published_angular=0.000 on target_found.
+/cmd_vel after target_found: zero Twist.
+Physical observation: robot rotated in uneven pulses and stopped after tag 826 was visible.
+Final cleanup: /cmd_vel Publisher count 0.
+Pi power: throttled=0x0 before and after.
+
+Limitation: Gate 7 passes for a single-target 826-only scene. Motion was pulsed because stale/timeout safety stops occurred between low-rate Wi-Fi detections. Multi-marker/non-target route behavior still needs an explicit target/route policy before autonomous multi-room navigation.
+```

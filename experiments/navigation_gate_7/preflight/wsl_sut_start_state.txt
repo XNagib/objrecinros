@@ -1,0 +1,7 @@
+﻿2026-06-09T08:08:25,429856611+02:00
+10.141.134.179 2a00:f44:c52:372a:6b92:6192:1753:714b 2a00:f44:c52:372a:919:bab2:f18d:3e40
+10.141.134.5 dev eth1 src 10.141.134.179 uid 1000
+    cache
+torch 2.11.0+cu128
+cuda_available True
+gpu NVIDIA GeForce RTX 5060 Laptop GPU

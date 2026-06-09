@@ -1,0 +1,16 @@
+﻿host_date=2026-06-09T08:06:35,799949508+02:00
+vcgencmd=throttled=0x0
+temp=temp=57.1'C
+lo               UNKNOWN        127.0.0.1/8
+usb0             UP             192.168.186.3/24
+wlan0            UP             10.141.134.5/24 metric 600
+docker0          DOWN           172.17.0.1/16
+PING 192.168.186.2 (192.168.186.2) 56(84) bytes of data.
+64 bytes from 192.168.186.2: icmp_seq=1 ttl=64 time=0.446 ms
+64 bytes from 192.168.186.2: icmp_seq=2 ttl=64 time=0.472 ms
+64 bytes from 192.168.186.2: icmp_seq=3 ttl=64 time=0.364 ms
+64 bytes from 192.168.186.2: icmp_seq=4 ttl=64 time=0.398 ms
+
+--- 192.168.186.2 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3070ms
+rtt min/avg/max/mdev = 0.364/0.420/0.472/0.041 ms

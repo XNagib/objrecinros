@@ -1,0 +1,2 @@
+﻿{"decoded_count": 0, "decoded_ids": [], "detections_count": 0, "image_height": 480, "image_width": 640, "stamp_nanosec": 867783176, "stamp_sec": 1780986210}
+NO_DECODED_MARKERS_READY

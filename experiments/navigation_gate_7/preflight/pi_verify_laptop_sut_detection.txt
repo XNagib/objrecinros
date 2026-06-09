@@ -1,0 +1,72 @@
+﻿date=2026-06-09T08:09:49,324281202+02:00
+nodes:
+/_internal/composite_hazard
+/_internal/kinematics_engine
+/_internal/mobility
+/_internal/stasis
+/mobility_monitor
+/motion_control
+/rgb_camera_node
+/robot_state
+/static_transform
+/sut_aruconet_detector_node
+/system_health
+/ui_mgr
+
+/sut_aruconet/detections info:
+Type: perception_msgs/msg/ArucoDetections
+
+Publisher count: 1
+
+Node name: sut_aruconet_detector_node
+Node namespace: /
+Topic type: perception_msgs/msg/ArucoDetections
+Topic type hash: RIHS01_8ea79d4f1c7664190ad33e5b9a386e4652815b4c14c3b53aba241ea91081e43f
+Endpoint type: PUBLISHER
+GID: 01.10.72.83.49.87.35.24.15.6e.3a.65.00.00.16.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (10)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 0
+
+
+/sut_aruconet/detections once:
+header:
+  stamp:
+    sec: 1780985392
+    nanosec: 867772099
+  frame_id: camera_color_optical_frame
+detections: []
+image_width: 640
+image_height: 480
+---
+
+/room_navigation/status info:
+
+/cmd_vel info:
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 0
+
+Subscription count: 1
+
+Node name: motion_control
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Topic type hash: RIHS01_9c45bf16fe0983d80e3cfe750d6835843d265a9a6c46bd2e609fcddde6fb8d2a
+Endpoint type: SUBSCRIPTION
+GID: 01.10.29.9c.be.30.08.0a.30.d2.da.0d.00.00.9a.04
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): KEEP_LAST (5)
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
