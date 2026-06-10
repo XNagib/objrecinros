@@ -117,7 +117,8 @@ target_candidate off-center -> angular only, linear.x=0.0
 target_candidate centered and far -> slow forward
 target_candidate centered and close -> stop
 target_found -> stop
-no_detection/stale/searching -> stop
+no_detection/searching -> search rotation when enable_search_rotation=true
+stale -> stop
 non_target/unknown/waypoint -> stop
 undecoded_candidate -> center only by default
 ```
@@ -191,7 +192,8 @@ tag right -> opposite angular correction
 centered far -> slow forward proposal
 centered close -> stop
 off-center far -> rotate only
-stale/no_detection -> stop
+stale -> stop
+no_detection/searching -> search rotation when enable_search_rotation=true
 decoded non-target -> stop
 undecoded left -> center only
 undecoded centered -> hold, no forward
@@ -469,7 +471,7 @@ navigator_stable_frames=999
 
 That keeps a visible target tag as `route_role=target_candidate` while the visual-servo controller performs centering/approach and stops using `stop_area_ratio` or `stop_distance_m`.
 
-This is intentional for Gate 13B. Full ordered-wall route movement and final target-arrival semantics are deferred.
+Full ordered-wall route movement and final target-arrival semantics are deferred.
 
 ## Preflight
 
@@ -554,24 +556,31 @@ throttled=0x0
 /robot_safety/status safety_state=clear
 ```
 
-For laptop GPU inference over Wi-Fi, the Pi RGB camera must publish raw images with sensor-style QoS. The tested Gate 13B transport setting is `320x240` at `1.0 FPS`; `640x480` over Wi-Fi/WSL produced intermittent delivery and is not used for the physical micro-approach.
+For laptop GPU inference, the Pi RGB camera must publish raw images with sensor-style QoS and enough frame rate for closed-loop motion. `1.0 FPS` caused late stops and tag overshoot. The supervised Gate 13B physical run worked better after increasing the RGB topic rate; use `fps:=8.0` as the current conservative setting and monitor Pi power/temperature.
 
 ```bash
-ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=320 height:=240 fps:=1.0 image_reliability:=best_effort image_queue_depth:=1
+ros2 launch camera_bridge camera_rgb.launch.py device_index:=0 width:=320 height:=240 fps:=8.0 image_reliability:=best_effort image_queue_depth:=1
 ```
 
 Stop if `/robot_safety/status` is not clear, unless the blocked reason is fully understood and the gate is kept in observation-only mode.
 
 ## Start Physical Gate
 
-Pi container:
+Pi container single-launch command:
 
 ```bash
-ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
+ros2 launch room_navigation gate13b_pi_camera_nav_feedback.launch.py \
   target_tag_id:=826 \
+  device_index:=0 \
+  width:=320 \
+  height:=240 \
+  fps:=8.0 \
   max_linear_speed:=0.05 \
-  max_angular_speed:=0.15 \
-  center_deadband_px:=35.0 \
+  max_angular_speed:=0.01 \
+  center_deadband_px:=50.0 \
+  angular_gain:=0.00035 \
+  enable_search_rotation:=true \
+  search_angular_speed:=0.01 \
   stop_area_ratio:=0.0065 \
   stop_distance_m:=0.35 \
   status_timeout_sec:=1.5 \
@@ -583,8 +592,49 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   block_on_stop_status:=false \
   allow_undecoded_approach:=false \
   warning_policy:=pass \
+  allow_rotation_in_warning:=true \
+  enable_feedback:=true \
+  enable_audio:=true \
+  enable_lightring:=true \
   log_every_n_commands:=1
 ```
+
+This starts the Pi-side camera, navigation, safety gate, and feedback nodes:
+
+```text
+camera_bridge RGB node
+room_tag_navigator
+robot_safety_monitor_node
+tag_approach_controller
+cmd_vel_safety_gate_node
+create3_feedback_node
+```
+
+Pi-only OpenCV baseline command:
+
+```bash
+ros2 launch room_navigation gate13b_pi_opencv_camera_nav_feedback.launch.py \
+  target_tag_id:=826 \
+  device_index:=0 \
+  width:=320 \
+  height:=240 \
+  fps:=8.0 \
+  max_linear_speed:=0.05 \
+  max_angular_speed:=0.01 \
+  center_deadband_px:=50.0 \
+  angular_gain:=0.00035 \
+  enable_search_rotation:=true \
+  search_angular_speed:=0.01 \
+  stop_area_ratio:=0.0065 \
+  safety_profile:=demo_supervised \
+  warning_policy:=pass \
+  enable_feedback:=true \
+  enable_audio:=true \
+  enable_lightring:=true \
+  log_every_n_commands:=1
+```
+
+Use either the SUT/laptop stack or the Pi-only OpenCV baseline, not both at the same time.
 
 Immediately verify:
 
@@ -600,6 +650,11 @@ Expected during Gate 13B:
 /cmd_vel publisher node: cmd_vel_safety_gate_node
 /cmd_vel subscriber node: motion_control
 room_motion_controller absent
+no target visible -> search rotation
+target detected off-center -> centering rotation
+target centered and far -> slow forward approach
+area_ratio >= stop_area_ratio -> stop
+feedback cues -> searching, detected/centering, navigating closer, arrived
 ```
 
 ## Evidence Recorder

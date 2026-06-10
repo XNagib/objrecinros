@@ -49,9 +49,54 @@ SCENARIOS = [
         "expected_event": "target_candidate",
     },
     {
+        "name": "approach_status_searching",
+        "status": {
+            "state": "searching",
+            "route_role": "none",
+            "decision": "search",
+            "reason": "search_rotation_no_target",
+            "dry_run": True,
+        },
+        "expected_event": "searching",
+    },
+    {
+        "name": "approach_status_detected_centering",
+        "status": {
+            "state": "tag_visible",
+            "route_role": "target_candidate",
+            "decision": "center",
+            "reason": "off_center_angular_only",
+            "dry_run": True,
+        },
+        "expected_event": "detected",
+    },
+    {
+        "name": "approach_status_navigating_closer",
+        "status": {
+            "state": "tag_visible",
+            "route_role": "target_candidate",
+            "decision": "approach",
+            "reason": "centered_far_slow_forward",
+            "dry_run": True,
+        },
+        "expected_event": "navigating_closer",
+    },
+    {
         "name": "target_found",
         "status": {"state": "target_found", "proposed_action": "stop", "route_role": "target", "dry_run": True},
         "expected_event": "target_found",
+    },
+    {
+        "name": "approach_close_enough",
+        "status": {
+            "state": "tag_visible",
+            "route_role": "target_candidate",
+            "decision": "stop",
+            "reason": "close_enough",
+            "close_enough": True,
+            "dry_run": True,
+        },
+        "expected_event": "arrived",
     },
     {
         "name": "stale",

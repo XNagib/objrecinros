@@ -1,5 +1,6 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -21,6 +22,8 @@ def generate_launch_description():
         DeclareLaunchArgument("angular_gain", default_value="0.001"),
         DeclareLaunchArgument("max_angular_speed", default_value="0.15"),
         DeclareLaunchArgument("max_linear_speed", default_value="0.05"),
+        DeclareLaunchArgument("enable_search_rotation", default_value="true"),
+        DeclareLaunchArgument("search_angular_speed", default_value="0.01"),
         DeclareLaunchArgument("stop_area_ratio", default_value="0.0065"),
         DeclareLaunchArgument("stop_distance_m", default_value="0.35"),
         DeclareLaunchArgument("allow_undecoded_approach", default_value="false"),
@@ -36,6 +39,11 @@ def generate_launch_description():
         DeclareLaunchArgument("block_on_stop_status", default_value="false"),
         DeclareLaunchArgument("warning_policy", default_value="pass"),
         DeclareLaunchArgument("allow_rotation_in_warning", default_value="true"),
+        DeclareLaunchArgument("enable_feedback", default_value="false"),
+        DeclareLaunchArgument("enable_audio", default_value="false"),
+        DeclareLaunchArgument("enable_lightring", default_value="false"),
+        DeclareLaunchArgument("feedback_event_cooldown_sec", default_value="2.0"),
+        DeclareLaunchArgument("feedback_auto_release_lightring_sec", default_value="1.0"),
         DeclareLaunchArgument("log_every_n_commands", default_value="1"),
         Node(
             package="room_navigation",
@@ -85,6 +93,8 @@ def generate_launch_description():
                 "angular_gain": LaunchConfiguration("angular_gain"),
                 "max_angular_speed": LaunchConfiguration("max_angular_speed"),
                 "max_linear_speed": LaunchConfiguration("max_linear_speed"),
+                "enable_search_rotation": LaunchConfiguration("enable_search_rotation"),
+                "search_angular_speed": LaunchConfiguration("search_angular_speed"),
                 "stop_area_ratio": LaunchConfiguration("stop_area_ratio"),
                 "stop_distance_m": LaunchConfiguration("stop_distance_m"),
                 "allow_undecoded_approach": LaunchConfiguration("allow_undecoded_approach"),
@@ -114,6 +124,23 @@ def generate_launch_description():
                 "max_angular_speed": LaunchConfiguration("max_angular_speed"),
                 "log_every_n_commands": LaunchConfiguration("log_every_n_commands"),
                 "allow_real_cmd_vel_topic": True,
+            }],
+        ),
+        Node(
+            package="create3_support",
+            executable="create3_feedback_node",
+            name="create3_feedback_node",
+            output="screen",
+            condition=IfCondition(LaunchConfiguration("enable_feedback")),
+            parameters=[{
+                "status_topic": LaunchConfiguration("approach_status_topic"),
+                "enable_audio": LaunchConfiguration("enable_audio"),
+                "enable_lightring": LaunchConfiguration("enable_lightring"),
+                "event_cooldown_sec": LaunchConfiguration("feedback_event_cooldown_sec"),
+                "dry_run": False,
+                "log_every_n_events": LaunchConfiguration("log_every_n_commands"),
+                "release_lightring_on_shutdown": True,
+                "auto_release_lightring_sec": LaunchConfiguration("feedback_auto_release_lightring_sec"),
             }],
         ),
     ])

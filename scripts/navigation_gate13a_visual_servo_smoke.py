@@ -81,9 +81,19 @@ COMMAND_SCENARIOS = [
         "expected": {"linear_x": 0.0, "angular_z": 0.0, "decision": "stop"},
     },
     {
-        "name": "no_detection_stop",
-        "status": {"state": "no_detection", "route_role": "none", "center_error_px": None, "area_ratio": None},
+        "name": "target_found_stop",
+        "status": {"state": "target_found", "route_role": "target", "center_error_px": 0.0, "area_ratio": FAR_AREA_RATIO},
         "expected": {"linear_x": 0.0, "angular_z": 0.0, "decision": "stop"},
+    },
+    {
+        "name": "no_detection_search_rotate",
+        "status": {"state": "no_detection", "route_role": "none", "center_error_px": None, "area_ratio": None},
+        "expected": {"linear_x": 0.0, "angular_z": 0.03, "decision": "search"},
+    },
+    {
+        "name": "searching_search_rotate",
+        "status": {"state": "searching", "route_role": "none", "center_error_px": None, "area_ratio": None},
+        "expected": {"linear_x": 0.0, "angular_z": 0.03, "decision": "search"},
     },
     {
         "name": "decoded_non_target_stop",
@@ -164,6 +174,8 @@ def main() -> int:
             Parameter("angular_gain", Parameter.Type.DOUBLE, 0.001),
             Parameter("max_angular_speed", Parameter.Type.DOUBLE, 0.15),
             Parameter("max_linear_speed", Parameter.Type.DOUBLE, 0.05),
+            Parameter("enable_search_rotation", Parameter.Type.BOOL, True),
+            Parameter("search_angular_speed", Parameter.Type.DOUBLE, 0.03),
             Parameter("stop_area_ratio", Parameter.Type.DOUBLE, 0.0065),
             Parameter("stop_distance_m", Parameter.Type.DOUBLE, 0.35),
             Parameter("allow_undecoded_approach", Parameter.Type.BOOL, False),

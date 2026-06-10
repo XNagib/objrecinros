@@ -33,6 +33,9 @@ class FeedbackCue:
 CUES: dict[str, FeedbackCue] = {
     "searching": FeedbackCue("searching", "neutral search light", (24, 32, 64), (), 0),
     "non_target": FeedbackCue("non_target", "amber non-target cue", (255, 128, 0), (440,), 120),
+    "detected": FeedbackCue("detected", "cyan detected/centering cue", (0, 255, 255), (659,), 100),
+    "navigating_closer": FeedbackCue("navigating_closer", "blue-green approach cue", (0, 128, 255), (659, 784), 90),
+    "arrived": FeedbackCue("arrived", "green arrived cue", (0, 255, 0), (784, 1047), 120),
     "target_candidate": FeedbackCue("target_candidate", "cyan target candidate cue", (0, 255, 255), (659,), 100),
     "target_found": FeedbackCue("target_found", "green success cue", (0, 255, 0), (784, 1047), 120),
     "stale_or_stop": FeedbackCue("stale_or_stop", "red/neutral warning cue", (96, 0, 0), (220,), 160),
@@ -166,7 +169,17 @@ class Create3FeedbackNode(Node):
         state = str(status.get("state", "unknown"))
         action = str(status.get("proposed_action", "stop"))
         route_role = str(status.get("route_role", "none"))
+        decision = str(status.get("decision", ""))
+        reason = str(status.get("reason", ""))
 
+        if status.get("close_enough") is True or (decision == "stop" and reason == "close_enough"):
+            return "arrived"
+        if decision == "search" or reason == "search_rotation_no_target":
+            return "searching"
+        if decision == "approach":
+            return "navigating_closer"
+        if decision in {"center", "centered_hold"}:
+            return "detected"
         if state == "target_found" or route_role == "target":
             return "target_found"
         if route_role == "target_candidate" or state == "target_candidate":

@@ -1,0 +1,118 @@
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    camera_launch = PathJoinSubstitution([
+        FindPackageShare("camera_bridge"),
+        "launch",
+        "camera_rgb.launch.py",
+    ])
+    gate13b_launch = PathJoinSubstitution([
+        FindPackageShare("room_navigation"),
+        "launch",
+        "gate13b_tag_approach_physical.launch.py",
+    ])
+
+    return LaunchDescription([
+        DeclareLaunchArgument("device_index", default_value="0"),
+        DeclareLaunchArgument("width", default_value="320"),
+        DeclareLaunchArgument("height", default_value="240"),
+        DeclareLaunchArgument("fps", default_value="8.0"),
+        DeclareLaunchArgument("image_reliability", default_value="best_effort"),
+        DeclareLaunchArgument("image_queue_depth", default_value="1"),
+        DeclareLaunchArgument("dictionary", default_value="DICT_4X4_1000"),
+        DeclareLaunchArgument("opencv_detections_topic", default_value="/opencv_aruco/detections"),
+        DeclareLaunchArgument("opencv_debug_topic", default_value="/opencv_aruco/debug_image"),
+        DeclareLaunchArgument("target_tag_id", default_value="826"),
+        DeclareLaunchArgument("navigator_stable_frames", default_value="999"),
+        DeclareLaunchArgument("navigator_max_detection_age_sec", default_value="1.5"),
+        DeclareLaunchArgument("navigator_publish_period_sec", default_value="0.2"),
+        DeclareLaunchArgument("max_linear_speed", default_value="0.05"),
+        DeclareLaunchArgument("max_angular_speed", default_value="0.01"),
+        DeclareLaunchArgument("center_deadband_px", default_value="50.0"),
+        DeclareLaunchArgument("angular_gain", default_value="0.00035"),
+        DeclareLaunchArgument("enable_search_rotation", default_value="true"),
+        DeclareLaunchArgument("search_angular_speed", default_value="0.01"),
+        DeclareLaunchArgument("stop_area_ratio", default_value="0.0065"),
+        DeclareLaunchArgument("stop_distance_m", default_value="0.35"),
+        DeclareLaunchArgument("status_timeout_sec", default_value="1.5"),
+        DeclareLaunchArgument("safety_timeout_sec", default_value="0.5"),
+        DeclareLaunchArgument("safety_stale_timeout_sec", default_value="12.0"),
+        DeclareLaunchArgument("hazard_block_latch_sec", default_value="2.0"),
+        DeclareLaunchArgument("proposed_cmd_timeout_sec", default_value="0.5"),
+        DeclareLaunchArgument("safety_profile", default_value="demo_supervised"),
+        DeclareLaunchArgument("block_on_stop_status", default_value="false"),
+        DeclareLaunchArgument("warning_policy", default_value="pass"),
+        DeclareLaunchArgument("allow_rotation_in_warning", default_value="true"),
+        DeclareLaunchArgument("allow_undecoded_approach", default_value="false"),
+        DeclareLaunchArgument("enable_feedback", default_value="true"),
+        DeclareLaunchArgument("enable_audio", default_value="true"),
+        DeclareLaunchArgument("enable_lightring", default_value="true"),
+        DeclareLaunchArgument("feedback_event_cooldown_sec", default_value="1.0"),
+        DeclareLaunchArgument("feedback_auto_release_lightring_sec", default_value="1.0"),
+        DeclareLaunchArgument("log_every_n_commands", default_value="1"),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(camera_launch),
+            launch_arguments={
+                "device_index": LaunchConfiguration("device_index"),
+                "width": LaunchConfiguration("width"),
+                "height": LaunchConfiguration("height"),
+                "fps": LaunchConfiguration("fps"),
+                "image_reliability": LaunchConfiguration("image_reliability"),
+                "image_queue_depth": LaunchConfiguration("image_queue_depth"),
+            }.items(),
+        ),
+        Node(
+            package="opencv_aruco_detector",
+            executable="opencv_aruco_detector_node",
+            name="opencv_aruco_detector_node",
+            output="screen",
+            parameters=[{
+                "image_topic": "/camera/color/image_raw",
+                "debug_topic": LaunchConfiguration("opencv_debug_topic"),
+                "detections_topic": LaunchConfiguration("opencv_detections_topic"),
+                "dictionary": LaunchConfiguration("dictionary"),
+                "image_queue_depth": LaunchConfiguration("image_queue_depth"),
+                "log_every_n_frames": LaunchConfiguration("log_every_n_commands"),
+            }],
+        ),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(gate13b_launch),
+            launch_arguments={
+                "target_tag_id": LaunchConfiguration("target_tag_id"),
+                "detections_topic": LaunchConfiguration("opencv_detections_topic"),
+                "navigator_stable_frames": LaunchConfiguration("navigator_stable_frames"),
+                "navigator_max_detection_age_sec": LaunchConfiguration("navigator_max_detection_age_sec"),
+                "navigator_publish_period_sec": LaunchConfiguration("navigator_publish_period_sec"),
+                "max_linear_speed": LaunchConfiguration("max_linear_speed"),
+                "max_angular_speed": LaunchConfiguration("max_angular_speed"),
+                "center_deadband_px": LaunchConfiguration("center_deadband_px"),
+                "angular_gain": LaunchConfiguration("angular_gain"),
+                "enable_search_rotation": LaunchConfiguration("enable_search_rotation"),
+                "search_angular_speed": LaunchConfiguration("search_angular_speed"),
+                "stop_area_ratio": LaunchConfiguration("stop_area_ratio"),
+                "stop_distance_m": LaunchConfiguration("stop_distance_m"),
+                "status_timeout_sec": LaunchConfiguration("status_timeout_sec"),
+                "safety_timeout_sec": LaunchConfiguration("safety_timeout_sec"),
+                "safety_stale_timeout_sec": LaunchConfiguration("safety_stale_timeout_sec"),
+                "hazard_block_latch_sec": LaunchConfiguration("hazard_block_latch_sec"),
+                "proposed_cmd_timeout_sec": LaunchConfiguration("proposed_cmd_timeout_sec"),
+                "safety_profile": LaunchConfiguration("safety_profile"),
+                "block_on_stop_status": LaunchConfiguration("block_on_stop_status"),
+                "warning_policy": LaunchConfiguration("warning_policy"),
+                "allow_rotation_in_warning": LaunchConfiguration("allow_rotation_in_warning"),
+                "allow_undecoded_approach": LaunchConfiguration("allow_undecoded_approach"),
+                "enable_feedback": LaunchConfiguration("enable_feedback"),
+                "enable_audio": LaunchConfiguration("enable_audio"),
+                "enable_lightring": LaunchConfiguration("enable_lightring"),
+                "feedback_event_cooldown_sec": LaunchConfiguration("feedback_event_cooldown_sec"),
+                "feedback_auto_release_lightring_sec": LaunchConfiguration("feedback_auto_release_lightring_sec"),
+                "log_every_n_commands": LaunchConfiguration("log_every_n_commands"),
+            }.items(),
+        ),
+    ])

@@ -13,7 +13,8 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
-STOP_STATES = {"stale", "target_found", "no_detection", "searching"}
+STOP_STATES = {"stale", "target_found"}
+SEARCH_STATES = {"no_detection", "searching"}
 TARGET_ROLES = {"target_candidate", "target"}
 UNDECODED_ROLES = {"undecoded_candidate"}
 
@@ -41,6 +42,8 @@ class TagApproachControllerNode(Node):
         self.declare_parameter("angular_gain", 0.001, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("max_angular_speed", 0.15, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("max_linear_speed", 0.05, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("enable_search_rotation", False, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter("search_angular_speed", 0.03, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("stop_area_ratio", 0.0065, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("stop_distance_m", 0.35, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("allow_undecoded_approach", False, ParameterDescriptor(dynamic_typing=True))
@@ -57,6 +60,8 @@ class TagApproachControllerNode(Node):
         self.angular_gain = max(0.0, _param_float(self.get_parameter("angular_gain").value))
         self.max_angular_speed = max(0.0, _param_float(self.get_parameter("max_angular_speed").value))
         self.max_linear_speed = max(0.0, _param_float(self.get_parameter("max_linear_speed").value))
+        self.enable_search_rotation = _param_bool(self.get_parameter("enable_search_rotation").value)
+        self.search_angular_speed = _param_float(self.get_parameter("search_angular_speed").value)
         self.stop_area_ratio = max(0.0, _param_float(self.get_parameter("stop_area_ratio").value))
         self.stop_distance_m = max(0.0, _param_float(self.get_parameter("stop_distance_m").value))
         self.allow_undecoded_approach = _param_bool(self.get_parameter("allow_undecoded_approach").value)
@@ -86,7 +91,8 @@ class TagApproachControllerNode(Node):
             f"status_topic={self.status_topic}, cmd_vel_topic={self.cmd_vel_topic}, "
             f"command_status_topic={self.command_status_topic}, center_deadband_px={self.center_deadband_px}, "
             f"angular_gain={self.angular_gain}, max_angular_speed={self.max_angular_speed}, "
-            f"max_linear_speed={self.max_linear_speed}, stop_area_ratio={self.stop_area_ratio}, "
+            f"max_linear_speed={self.max_linear_speed}, enable_search_rotation={self.enable_search_rotation}, "
+            f"search_angular_speed={self.search_angular_speed}, stop_area_ratio={self.stop_area_ratio}, "
             f"stop_distance_m={self.stop_distance_m}, "
             f"allow_undecoded_approach={self.allow_undecoded_approach}, "
             f"require_status_dry_run_false={self.require_status_dry_run_false}, "
@@ -134,6 +140,11 @@ class TagApproachControllerNode(Node):
         state = str(status.get("state", "unknown"))
         route_role = str(status.get("route_role", "none"))
         if state in STOP_STATES:
+            return _decision(0.0, 0.0, "stop", f"stop_state:{state}", False, self._is_close(status), False, status_age_sec)
+        if state in SEARCH_STATES:
+            if self.enable_search_rotation:
+                angular_z = _clamp(self.search_angular_speed, -self.max_angular_speed, self.max_angular_speed)
+                return _decision(0.0, angular_z, "search", "search_rotation_no_target", False, False, True, status_age_sec)
             return _decision(0.0, 0.0, "stop", f"stop_state:{state}", False, self._is_close(status), False, status_age_sec)
         if route_role in {"non_target", "non_target_candidate", "waypoint", "none"}:
             return _decision(0.0, 0.0, "stop", f"not_approach_role:{route_role}", False, self._is_close(status), False, status_age_sec)
@@ -196,6 +207,8 @@ class TagApproachControllerNode(Node):
             "area_ratio": source_status.get("area_ratio"),
             "pose_distance_m": source_status.get("pose_distance_m"),
             "allow_undecoded_approach": self.allow_undecoded_approach,
+            "enable_search_rotation": self.enable_search_rotation,
+            "search_angular_speed": self.search_angular_speed,
             "require_status_dry_run_false": self.require_status_dry_run_false,
             "status_dry_run": source_status.get("dry_run"),
             "cmd_vel_topic": self.cmd_vel_topic,

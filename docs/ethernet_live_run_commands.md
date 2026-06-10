@@ -569,17 +569,23 @@ Detector publishing decoded target 826
 /cmd_vel publisher count is 0 before launch
 ```
 
-Pi container:
+Pi container, SUT detector on laptop:
 
 ```bash
 export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_eth_usb.xml
 
-ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
+ros2 launch room_navigation gate13b_pi_camera_nav_feedback.launch.py \
   target_tag_id:=826 \
+  device_index:=0 \
+  width:=320 \
+  height:=240 \
+  fps:=8.0 \
   max_linear_speed:=0.05 \
-  max_angular_speed:=0.10 \
+  max_angular_speed:=0.01 \
   center_deadband_px:=50.0 \
   angular_gain:=0.00035 \
+  enable_search_rotation:=true \
+  search_angular_speed:=0.01 \
   stop_area_ratio:=0.0065 \
   stop_distance_m:=0.35 \
   status_timeout_sec:=1.5 \
@@ -592,6 +598,44 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   warning_policy:=pass \
   allow_rotation_in_warning:=true \
   allow_undecoded_approach:=false \
+  enable_feedback:=true \
+  enable_audio:=true \
+  enable_lightring:=true \
+  log_every_n_commands:=1
+```
+
+Pi-only OpenCV baseline. Do not run this at the same time as the SUT navigation stack:
+
+```bash
+export CYCLONEDDS_URI=file:///tmp/cyclonedds_create3_eth_usb.xml
+
+ros2 launch room_navigation gate13b_pi_opencv_camera_nav_feedback.launch.py \
+  target_tag_id:=826 \
+  device_index:=0 \
+  width:=320 \
+  height:=240 \
+  fps:=8.0 \
+  max_linear_speed:=0.05 \
+  max_angular_speed:=0.01 \
+  center_deadband_px:=50.0 \
+  angular_gain:=0.00035 \
+  enable_search_rotation:=true \
+  search_angular_speed:=0.01 \
+  stop_area_ratio:=0.0065 \
+  stop_distance_m:=0.35 \
+  status_timeout_sec:=1.5 \
+  safety_timeout_sec:=0.5 \
+  safety_stale_timeout_sec:=12.0 \
+  hazard_block_latch_sec:=2.0 \
+  proposed_cmd_timeout_sec:=0.5 \
+  safety_profile:=demo_supervised \
+  block_on_stop_status:=false \
+  warning_policy:=pass \
+  allow_rotation_in_warning:=true \
+  allow_undecoded_approach:=false \
+  enable_feedback:=true \
+  enable_audio:=true \
+  enable_lightring:=true \
   log_every_n_commands:=1
 ```
 
@@ -611,6 +655,7 @@ tag_approach_controller publishes only /gate13b/cmd_vel_proposed
 Robot rotates to center target.
 Robot moves forward only when target is centered and far.
 Robot stops on close_enough, stale/lost detection, safety block, or explicit zero.
+Feedback cues: searching, detected/centering, navigating closer, arrived.
 ```
 
 If `block_reasons` contains `battery:critical`, stop and charge. Do not bypass it.
