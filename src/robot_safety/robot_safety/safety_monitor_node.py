@@ -102,6 +102,7 @@ class RobotSafetyMonitorNode(Node):
         self.declare_parameter("ir_intensity_warning_threshold", -1)
         self.declare_parameter("cliff_intensity_warning_threshold", -1)
         self.declare_parameter("block_on_stop_status", False)
+        self.declare_parameter("hazard_block_latch_sec", 0.0)
         self.declare_parameter("log_every_n_status", 10)
 
         self.status_topic = str(self.get_parameter("status_topic").value)
@@ -122,6 +123,7 @@ class RobotSafetyMonitorNode(Node):
         self.ir_intensity_warning_threshold = int(self.get_parameter("ir_intensity_warning_threshold").value)
         self.cliff_intensity_warning_threshold = int(self.get_parameter("cliff_intensity_warning_threshold").value)
         self.block_on_stop_status = _param_bool(self.get_parameter("block_on_stop_status").value)
+        self.hazard_block_latch_sec = max(0.0, float(self.get_parameter("hazard_block_latch_sec").value))
         self.log_every_n_status = int(self.get_parameter("log_every_n_status").value)
 
         self.states: dict[str, TopicState] = {}
@@ -136,7 +138,8 @@ class RobotSafetyMonitorNode(Node):
             f"status_topic={self.status_topic}, stale_timeout_sec={self.stale_timeout_sec}, "
             f"safety_profile={self.safety_profile}, required_topics={sorted(self.required_topics)}, "
             f"optional_warning_topics={sorted(self.optional_warning_topics)}, "
-            f"block_on_stop_status={self.block_on_stop_status}"
+            f"block_on_stop_status={self.block_on_stop_status}, "
+            f"hazard_block_latch_sec={self.hazard_block_latch_sec}"
         )
 
     def _create_subscriptions(self) -> None:
@@ -288,10 +291,14 @@ class RobotSafetyMonitorNode(Node):
             warnings.extend(f"stale:{topic}" for topic in stale_warning_topics)
 
         hazard_summary = self._summary("hazard_detection", {"count": 0, "detections": []})
+        hazard_active = self._hazard_summary_is_active(now_ns)
         for detection in hazard_summary.get("detections", []):
             hazard_type = str(detection.get("type"))
             if hazard_type in BLOCKING_HAZARDS:
-                reasons.append(f"hazard:{hazard_type}")
+                if hazard_active:
+                    reasons.append(f"hazard:{hazard_type}")
+                else:
+                    warnings.append(f"stale_hazard:{hazard_type}")
             elif hazard_type in WARNING_HAZARDS:
                 warnings.append(f"hazard:{hazard_type}")
 
@@ -369,6 +376,15 @@ class RobotSafetyMonitorNode(Node):
     def _summary(self, topic_key: str, default: dict[str, Any]) -> dict[str, Any]:
         state = self.states.get(topic_key)
         return state.summary if state is not None else default
+
+    def _hazard_summary_is_active(self, now_ns: int) -> bool:
+        if self.hazard_block_latch_sec <= 0.0:
+            return True
+        state = self.states.get("hazard_detection")
+        if state is None:
+            return False
+        age_sec = (now_ns - state.received_ns) / 1_000_000_000.0
+        return age_sec <= self.hazard_block_latch_sec
 
     def _stale_topic_is_warning(self, topic: str) -> bool:
         return self.safety_profile == "demo_supervised" and topic in self.demo_warning_stale_topics

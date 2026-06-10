@@ -585,6 +585,7 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
   safety_stale_timeout_sec:=12.0 \
+  hazard_block_latch_sec:=2.0 \
   proposed_cmd_timeout_sec:=0.5 \
   safety_profile:=demo_supervised \
   block_on_stop_status:=false \
@@ -613,6 +614,8 @@ Robot stops on close_enough, stale/lost detection, safety block, or explicit zer
 ```
 
 If `block_reasons` contains `battery:critical`, stop and charge. Do not bypass it.
+
+If `/hazard_detection` is sparse and does not answer `ros2 topic echo --once`, an old hazard event is only treated as active for `hazard_block_latch_sec`. After that, Gate 13B reports it as a `stale_hazard:*` warning rather than a live hard block. Fresh `BACKUP_LIMIT`, bumper, cliff, stall, or wheel-drop events still hard-block immediately.
 
 ## 12. Evidence Recording Without Many Windows
 
@@ -819,7 +822,7 @@ Do not bypass hard blocks such as:
 
 ```text
 battery:critical
-hazard:BACKUP_LIMIT
+fresh hazard:BACKUP_LIMIT
 cliff/wheel drop
 kidnap/lifted robot
 wheel fault

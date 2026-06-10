@@ -427,6 +427,8 @@ warnings, not motion blockers in demo_supervised:
   stale or missing optional obstacle topics
 ```
 
+Create 3 `/hazard_detection` behaved as a sparse/event-like topic during testing. To avoid treating one old event as a live hard block forever, Gate 13B uses `hazard_block_latch_sec=2.0`. A fresh blocking hazard still stops the robot immediately; after the latch window expires without fresh hazard messages, the old event is reported as `stale_hazard:*` warning.
+
 The safety monitor publishes both compatibility fields and explicit reason fields:
 
 ```text
@@ -448,6 +450,7 @@ stop_area_ratio=0.0065
 stop_distance_m=0.35
 status_timeout_sec=1.5
 safety_stale_timeout_sec=12.0
+hazard_block_latch_sec=2.0
 proposed_cmd_timeout_sec=0.5
 safety_profile=demo_supervised
 warning_policy=pass
@@ -574,6 +577,7 @@ ros2 launch room_navigation gate13b_tag_approach_physical.launch.py \
   status_timeout_sec:=1.5 \
   safety_timeout_sec:=0.5 \
   safety_stale_timeout_sec:=12.0 \
+  hazard_block_latch_sec:=2.0 \
   proposed_cmd_timeout_sec:=0.5 \
   safety_profile:=demo_supervised \
   block_on_stop_status:=false \

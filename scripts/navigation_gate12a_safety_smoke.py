@@ -292,6 +292,7 @@ def _run_monitor_smoke() -> list[dict[str, Any]]:
                 Parameter("safety_profile", Parameter.Type.STRING, "demo_supervised"),
                 Parameter("required_topics", Parameter.Type.STRING, "stop_status,kidnap_status,slip_status,wheel_status,battery_state,dock_status,odom"),
                 Parameter("stale_timeout_sec", Parameter.Type.DOUBLE, 0.4),
+                Parameter("hazard_block_latch_sec", Parameter.Type.DOUBLE, 0.4),
                 Parameter("log_every_n_status", Parameter.Type.INTEGER, 0),
             ]
         )
@@ -314,6 +315,29 @@ def _run_monitor_smoke() -> list[dict[str, Any]]:
                     and "stale:battery_state" in status["warn_reasons"]
                     and "stale:dock_status" in status["warn_reasons"]
                     and "stale:odom" in status["warn_reasons"]
+                ),
+                "observed": status,
+            })
+
+            demo_states["hazard_detection"] = {
+                "count": 1,
+                "detections": [{"type": "BACKUP_LIMIT", "frame_id": "base_link"}],
+            }
+            demo_monitor.states = {
+                topic: TopicState(
+                    received_ns=now_ns - 1_000_000_000 if topic in {"battery_state", "dock_status", "odom", "hazard_detection"} else now_ns,
+                    summary=summary,
+                )
+                for topic, summary in demo_states.items()
+            }
+            status = demo_monitor.compute_status()
+            results.append({
+                "name": "demo_supervised_stale_hazard_warning_not_block",
+                "passed": (
+                    status["safety_state"] == "warning"
+                    and status["stop_required"] is False
+                    and "hazard:BACKUP_LIMIT" not in status["block_reasons"]
+                    and "stale_hazard:BACKUP_LIMIT" in status["warn_reasons"]
                 ),
                 "observed": status,
             })
